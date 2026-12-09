@@ -1,0 +1,19 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: cpfish
+      POSTGRES_PASSWORD: cpfish
+      POSTGRES_DB: cpfish
+    ports:
+      - "5434:5432"
+    volumes:
+      - cpfish-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cpfish -d cpfish"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  cpfish-db:

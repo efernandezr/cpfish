@@ -1,0 +1,796 @@
+// Every user-facing string in one place. English only. No em dashes or en dashes.
+import { teamDisplayName } from '../../shared/team-rules.js';
+
+// The HUD's controls hint (bottom center since Plan 4f, between the Bridge console and the crew
+// radio): the short reminder; the How to play cards teach the full set.
+export const CONTROLS_LINE = 'Arrows move · W/S rise and dive · Space fires · Esc pauses · H hides this';
+
+export const TITLE_COPY = {
+  name: 'Deep Harvest',
+  tagline: 'Dive into the GDM year',
+  // The title logo's alt text: the name and the tagline painted on its board (Task 16).
+  logoAlt: 'Deep Harvest: Dive into the GDM year',
+  // The menu bar (Plan 4i): START DIVE behind the cursor glyph; START with the window tag when
+  // the game is closed; Share's visible label, with its full action as the item's accessible name.
+  start: 'START DIVE',
+  startClosed: 'START',
+  howTo: 'How to play',
+  leaderboard: 'Leaderboard',
+  share: 'Share',
+  shareLabel: 'Share the game',
+  offline: 'Scoreboard offline. Start plays a practice dive; it is not ranked.',
+  comingSoon: 'coming soon',
+  menuLabel: 'Main menu',
+  gdmLogoAlt: 'GDM, Global Digital Marketing',
+  syngentaLogoAlt: 'Syngenta',
+  menuCursor: '>',
+};
+
+export const CANVAS_LABEL = 'Deep Harvest aquarium';
+
+// The loading screen (Task 15). index.html carries these words too, so they show before the
+// bundle runs; tests/ui/copy.test.js keeps the two in step, as it does for the page title.
+export const LOADING_COPY = { label: 'Loading' };
+
+// The controls as keys, for the keyboard picture on the Pause card (Task 18, src/ui/keys-figure.js,
+// which reads `keys` and `label`) and for Steer the sub on How to play (src/ui/how-to-play.js,
+// which reads `howToKeys` when present, else `keys`, and `howToLabel`, and skips the `hint` row). The arrows are plain Unicode arrows, not dashes.
+export const CONTROLS_KEYS = [
+  { id: 'move', keys: ['↑', '↓'], label: 'Forward and back', howToLabel: 'Forward and back' },
+  { id: 'turn', keys: ['←', '→'], label: 'Turn (or A/D)', howToLabel: 'Turn (or A and D)' },
+  { id: 'climb', keys: ['W', 'S'], label: 'Rise and dive', howToLabel: 'Rise and dive' },
+  { id: 'look', keys: [], mouse: true, howToKeys: ['Drag'], label: 'Drag to look', howToLabel: 'Look around with the mouse' },
+  { id: 'fire', keys: ['Space'], label: 'Fire (hold)', howToLabel: 'Fire (hold it down)' },
+  { id: 'pause', keys: ['Esc'], label: 'Pause', howToLabel: 'Pause' },
+  { id: 'hint', keys: ['H'], label: 'Hide hint', howToLabel: 'Hide hint' },
+];
+
+// What a screen reader reads for the keyboard picture.
+export const CONTROLS_FIGURE_LABEL =
+  'Controls: Up and Down arrows forward and back, Left and Right arrows or A and D turn, W rise, S dive, Space fire, drag with the mouse to look, Esc pause, H hide the hint.';
+
+// How to play (revision 8a, Claude Design handoff of 2026-10-05): one screen over the dimmed tank,
+// the mission card (the videos) on the left, the controls and How you win on the right. The steer
+// rows are CONTROLS_KEYS in `controls` order (two columns, read across). The pill comes from
+// config.scoring.video through missionPoints, so the points are not typed in here. The `id` of a chip
+// or a win line picks its colour in styles.css. Golden Eggs stay in the game, not on this screen.
+export const HOW_TO_PLAY = {
+  title: 'Your mission: discover our 2026',
+  mission: {
+    head: 'Find the videos. Watch them all.',
+    text: 'Each of the 5 puzzle pieces hides a video on what GDM achieved in 2026. Watch each one to the end.',
+    extrasLabel: 'Extra points:',
+    extras: [
+      { id: 'rings', name: 'Rings' },
+      { id: 'bugs', name: 'Bugs' },
+      { id: 'quiz', name: 'Challenges' },
+    ],
+  },
+  steerTitle: 'Steer the sub',
+  controls: ['move', 'turn', 'climb', 'fire', 'look', 'pause'],
+  winTitle: 'How you win',
+  wins: [
+    { id: 'videos', head: 'Watch all 5 videos' },
+    { id: 'extras', head: 'Grab extra points' },
+    { id: 'team', head: 'Bring your team' },
+  ],
+  needAccount: 'You need an account to get on the board.',
+  // Between the team's display name and its functional name in the player line.
+  playerSeparator: ' · ',
+  buttons: { back: 'Back', dive: 'Dive in', login: 'Log in' },
+};
+
+// The mission pill from config.scoring: '+1,000 each'.
+export const missionPoints = (scoring) => `${signedPoints(scoring.video)} each`;
+
+export const PAUSE_CARD = {
+  title: 'Paused',
+  lines: ['The tank waits for you.'],
+  buttons: [
+    { id: 'resume', label: 'Resume' },
+    { id: 'restart', label: 'Restart' },
+    { id: 'menu', label: 'Main menu' },
+  ],
+};
+
+// Low-detail mode (Plan 4b spec 7): the toast when the game switches by itself, and the Pause card's
+// toggle, which names the level now.
+export const LOW_DETAIL_TOAST = 'Low detail on for a smoother dive';
+export const detailButton = (level) => ({ id: 'detail', label: level === 'low' ? 'Detail: Low' : 'Detail: High' });
+
+// The Pause card of a bonus dive (Plan 4c spec 5.4): the score is already on the board, so there is
+// no Restart and no Stop confirmation; Surface and save sends the finish and shows the End card.
+export const BONUS_PAUSE_CARD = {
+  title: 'Paused',
+  lines: ['Bonus dive: your score is saved. Surface whenever you like.'],
+  buttons: [
+    { id: 'resume', label: 'Resume' },
+    { id: 'surface', label: 'Surface and save' },
+    { id: 'menu', label: 'Main menu' },
+  ],
+};
+
+// Shown before Restart or Main menu from the Pause card; the safe choice comes first and takes Esc (Enrique, 2026-10-01).
+export const CONFIRM_STOP_CARD = {
+  title: 'Stop this dive?',
+  lines: ['The run stops here and all points are lost.'],
+  buttons: [
+    { id: 'back', label: 'Keep playing' },
+    { id: 'stop', label: 'Yes, stop the dive' },
+  ],
+};
+
+export const teamVideoLabel = (title) => `Team video: ${title}`;
+
+export const piecesFoundLabel = (count, total) => `Pieces found: ${count} of ${total}`;
+
+export const formatScore = (score) => score.toLocaleString('en-US');
+
+export const scoreLabel = (score) => `Score: ${formatScore(score)}`;
+
+export const VIDEO_COPY = {
+  play: 'Play',
+  pause: 'Pause',
+  mute: 'Mute',
+  unmute: 'Unmute',
+  volume: 'Volume',
+  close: 'Close',
+  retry: 'Try again',
+  loading: 'Loading...',
+  pressPlay: 'Press Play to start the video.',
+  keepWatching: 'Keep watching to the end to count this piece.',
+  failed: 'The video could not load.',
+};
+
+// Toast text for points, with a plain hyphen-minus for losses: '+50', '-25', '+1,000 Team 3'.
+export const signedPoints = (points) => `${points < 0 ? '-' : '+'}${formatScore(Math.abs(points))}`;
+
+export const pointsToast = (points, label = '') => (label ? `${signedPoints(points)} ${label}` : signedPoints(points));
+
+// The End card (Plan 4c): the celebration over the stopped tank.
+// The total comes from scoreRun, so the card never repeats Enrique's rule; each cell shows the
+// points one source earned and its count.
+export const END_CARD = {
+  badge: 'Dive complete',
+  title: 'All 5 pieces found!',
+  bonusTitle: 'Bonus dive done!',
+  newBest: 'New best',
+  // Under the two main buttons. Only pests score in a bonus dive (spec decision 1).
+  keepHint: 'Keep diving: same tank, pests still score.',
+  // The HUD tag beside the score during a bonus dive.
+  bonusTag: 'Bonus dive',
+  buttons: {
+    keep: 'Keep diving',
+    again: 'Play again',
+    share: 'Share score',
+    leaderboard: 'Leaderboard',
+    menu: 'Main menu',
+  },
+};
+
+const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
+
+// The breakdown cells: videos, Golden Eggs, rings (only when the dive passed one), quiz (only
+// with a right answer, Plan 4d), pests hit, pest touches. tone names the cell's color in styles.css.
+export function endCard(counts, score, scoring, { bonus = false } = {}) {
+  const cells = [
+    { id: 'videos', points: counts.videos * scoring.video, label: plural(counts.videos, 'video watched', 'videos watched'), tone: 'videos' },
+    { id: 'eggs', points: counts.eggs * scoring.goldenEgg, label: plural(counts.eggs, 'Golden Egg', 'Golden Eggs'), tone: 'eggs' },
+  ];
+  if (counts.rings > 0) {
+    const chained = counts.chainRings > 0 ? `, ${counts.chainRings} chained` : '';
+    cells.push({
+      id: 'rings',
+      points: counts.rings * scoring.ring + counts.chainRings * (scoring.chainRing - scoring.ring),
+      label: `${plural(counts.rings, 'ring', 'rings')}${chained}`,
+      tone: 'rings',
+    });
+  }
+  if (counts.quizCorrect > 0) {
+    cells.push({ id: 'quiz', points: counts.quizCorrect * scoring.quizCorrect, label: plural(counts.quizCorrect, 'right answer', 'right answers'), tone: 'quiz' });
+  }
+  cells.push(
+    { id: 'pestHits', points: counts.pestHits * scoring.pestHit, label: plural(counts.pestHits, 'pest hit', 'pests hit'), tone: 'pests' },
+    { id: 'pestTouches', points: counts.pestTouches * scoring.pestTouch, label: plural(counts.pestTouches, 'pest touch', 'pest touches'), tone: 'touches' },
+  );
+  return {
+    badge: END_CARD.badge,
+    title: bonus ? END_CARD.bonusTitle : END_CARD.title,
+    score,
+    cells,
+    hint: END_CARD.keepHint,
+    // In tab order (spec 4.1). Keep diving is first: focused on open, Enter and Escape choose it.
+    // Share copies the dive's text and keeps the card open (stay, Plan 4 spec 4.4).
+    buttons: [
+      { id: 'keep', label: END_CARD.buttons.keep },
+      { id: 'again', label: END_CARD.buttons.again },
+      { id: 'share', label: END_CARD.buttons.share, stay: true },
+      { id: 'leaderboard', label: END_CARD.buttons.leaderboard },
+      { id: 'menu', label: END_CARD.buttons.menu },
+    ],
+  };
+}
+
+export const GPU_COPY = {
+  title: 'Graphics acceleration is off',
+  intro: 'This game needs your browser to use the graphics chip. Turn it on, then reload this page.',
+  chrome: 'Chrome: open Settings, then System, turn on "Use graphics acceleration when available", then Relaunch.',
+  edge: 'Edge: open Settings, then System and performance, turn on "Use graphics acceleration when available", then Restart.',
+  softwareBanner:
+    'Your browser is drawing without the graphics chip, so the game may run slowly. Turning on graphics acceleration in your browser settings fixes this.',
+  dismiss: 'OK',
+};
+
+// The zone 5 projector screen (Plan 4 spec 5.2): the title card's words, and the card shown for
+// a highlight whose image has not arrived.
+export const PROJECTOR_TITLE = 'GDM Crazy 2026';
+export const projectorPlaceholder = (number) => `Highlight ${number}`;
+
+// The zone 3 sign (Plan 4h): the Flagship University neon sign on the field school's ridge. The
+// scene reads the two words at build: top in script in the green cloud, band in the red band.
+export const SIGN_COPY = { top: 'FLAGSHIP', band: 'UNIVERSITY' };
+
+// Crew radio dive notes (Plan 2b): the content, a list a non-developer can edit. Each note has an
+// id (unique), a category ('tip', 'fact' or 'alert'), a speaker ('skipper' for tips, 'doc' for
+// facts, 'lookout' for alerts), an icon (src/ui/note-icons.js: 'bug', 'ring', 'play', 'balloon',
+// 'warning', 'jelly' and 'egg' sit as a badge on the speaker's portrait; 'virestina', a brand mark, and 'doc-old', the Doc's old
+// man portrait, take the portrait's place) and a text of at most 80 characters (two lines). An
+// alert also has a trigger: 'swarm' (first time near a pest swarm), 'eggs' (first time near a
+// Golden Egg) or 'jellyfish' (first time near the jellyfish, Plan 4b). Tips and facts show on a
+// timer in this order; alerts show when their trigger holds.
+export const DIVE_NOTES = [
+  { id: 'bugs', category: 'tip', speaker: 'skipper', icon: 'bug', text: 'Squash the bugs! Shoot them with the space bar.' },
+  { id: 'rings', category: 'tip', speaker: 'skipper', icon: 'ring', text: 'Follow the rings. Pass the next one within 3 seconds and it counts double.' },
+  {
+    id: 'videos',
+    category: 'tip',
+    speaker: 'skipper',
+    icon: 'play',
+    text: 'Watch each team video to the end. Closing early does not count the piece.',
+  },
+  // The quiz balloons (Plan 4d, renamed Challenges in Plan 4h): 100 points is config.scoring.quizCorrect.
+  { id: 'quiz', category: 'tip', speaker: 'skipper', icon: 'balloon', text: 'Look up. The challenge balloons in the corners pay 100 points an answer.' },
+  {
+    id: 'virestina',
+    category: 'fact',
+    speaker: 'doc',
+    icon: 'virestina',
+    text: 'Did you know? VIRESTINA® (Authence®) launched in Argentina in September 2026.',
+  },
+  { id: 'marco', category: 'fact', speaker: 'doc', icon: 'doc-old', text: 'Did you know? Marco Issenmann is just 29 years old. Tough life!' },
+  {
+    id: 'swarm',
+    category: 'alert',
+    speaker: 'lookout',
+    icon: 'warning',
+    text: 'Careful, Captain! Those bugs will try to sink you. Keep moving and fire.',
+    trigger: 'swarm',
+  },
+  { id: 'eggs', category: 'alert', speaker: 'lookout', icon: 'egg', text: 'Look around! Golden Eggs are hidden near here.', trigger: 'eggs' },
+  {
+    id: 'jellyfish',
+    category: 'alert',
+    speaker: 'lookout',
+    icon: 'jelly',
+    text: 'Jellyfish ahead. They are harmless. So is most of marketing.',
+    trigger: 'jellyfish',
+  },
+];
+
+// The crew radio's labels (src/ui/dive-radio.js).
+export const DIVE_RADIO_COPY = {
+  speakers: { skipper: 'Skipper', doc: 'Doc', lookout: 'Lookout' },
+  categories: { tip: 'tip', fact: 'fact', alert: 'alert' },
+  close: 'Esc to close',
+  regionLabel: 'Crew radio',
+};
+
+// The speaker line over a note's text: 'Lookout · alert'.
+export const radioSpeakerLine = (note) =>
+  `${DIVE_RADIO_COPY.speakers[note.speaker]} · ${DIVE_RADIO_COPY.categories[note.category]}`;
+
+// The sound button, the dial (Plan 4i, src/ui/sound-button.js): the three modes' names, read on
+// the chip and by screen readers; M moves to the next mode too.
+export const SOUND_COPY = {
+  names: { song: 'Deep Harvest Song', jingle: 'Jingle Bells', water: 'Relaxing Water', off: 'No sound (Boring)' },
+  title: 'Sound (M)',
+};
+// The Christmas season (spec 2026-11-24): the greeting the season's scene shows.
+export const SEASON_COPY = {
+  christmas: { greeting: "Season's Greetings from GDM", chalkboard: 'Merry Christmas' },
+};
+export const soundButtonLabel = (mode) => `Sound: ${SOUND_COPY.names[mode]}. Click for the next mode`;
+
+// The rings (Plan 4b, main design 4.8): the toasts '+25 ring' and '+50 chain'. No ring counter in
+// the HUD (its corner holds the score and the pieces); the End card lists them.
+export const RING_TOAST = 'ring';
+export const CHAIN_TOAST = 'chain';
+
+// Golden Eggs (Plan 2b): the toast ('+250 Golden Egg'), the HUD counter and its screen-reader label.
+export const EGG_TOAST = 'Golden Egg';
+export const eggsCounter = (found, total) => `eggs ${found}/${total}`;
+export const eggsFoundLabel = (found, total) => `Golden Eggs found: ${found} of ${total}`;
+
+// The quiz balloons (Plan 4d spec 5, src/ui/quiz-card.js): the card over the frozen tank, the
+// toast ('+100 quiz') and the line a balloon says in a bonus dive. The practice and offline lines
+// explain why a choice scores nothing then: the server holds the right answers (spec 7).
+export const QUIZ_COPY = {
+  another: 'Another question',
+  back: 'Back to the dive',
+  noMore: 'This challenge has no more questions for you in this dive.',
+  closed: 'Quiz closed in a bonus dive: only pests score now.',
+  practice: 'Practice dive: the board checks answers, so this one does not count.',
+  offline: 'The board is offline: this answer does not count.',
+  optionsLabel: 'Answers',
+};
+export const QUIZ_TOAST = 'quiz';
+export const quizBalloonTitle = (id) => `Challenge ${id}`;
+export const quizQuestionOf = (number, total) => `Question ${number} of ${total}`;
+export const quizRightLine = (points) => `${signedPoints(points)} Right!`;
+// answer: the right option's number as the card shows it, 1 to 4.
+export const quizWrongLine = (answer) => `Not this one. The answer was ${answer}.`;
+
+// The Account card (Plan 4 spec 4.2 and 4.9, src/ui/account-screen.js): Log in and Register tabs,
+// between Start and Pick a team.
+export const ACCOUNT_COPY = {
+  title: 'Who is diving?',
+  tabsLabel: 'Log in or register',
+  logIn: 'Log in',
+  register: 'Register',
+  emailLabel: 'Work email',
+  passwordLabel: 'Password',
+  nameLabel: 'Display name',
+  continue: 'Continue',
+  back: 'Back',
+  forgot: 'Forgot your password?',
+  forgotLink: 'Email the organizer',
+  emailTaken: 'That email already has an account. Log in instead.',
+  credentials: 'That email and password do not match.',
+  offline: 'The server could not be reached. Try again in a moment.',
+};
+export const accountPasswordHint = (min, max) => `Pick a password you use nowhere else. ${min} to ${max} characters.`;
+export const accountPasswordError = (min, max) => `Use ${min} to ${max} characters for your password.`;
+export const accountNameHint = (max) => `How the boards show you. 1 to ${max} characters.`;
+export const registerNameError = (max) => `Type your name, 1 to ${max} characters.`;
+
+// Pick a team (Plan 4 spec 4.3, src/ui/team-picker.js).
+export const PICK_COPY = {
+  title: 'Pick your team',
+  intro: 'Find your team in the list and join it. You stay in it for the whole game; only your captain can remove you.',
+  searchLabel: 'Search teams',
+  searchPlaceholder: 'Search by nickname or team name',
+  team: 'Team',
+  members: 'Members',
+  finished: 'Finished',
+  join: 'Join',
+  full: 'Full',
+  noNickname: 'No nickname yet',
+  empty: 'No teams yet, ask Enrique',
+  noMatch: 'No team matches that search.',
+  loading: 'Loading the teams...',
+  offline: 'The team list could not load.',
+  retry: 'Try again',
+  filled: 'That team just filled up. Pick another one.',
+  back: 'Back',
+};
+export const pickMembers = (members, max) => `${members} of ${max}`;
+export const pickFinished = (count) => `${count} finished`;
+export const pickCount = (count) => `${count} team${count === 1 ? '' : 's'}`;
+export const joinLabel = (teamName) => `Join ${teamName}`;
+
+// The How to play strip for a player in a team (spec 4.9): "Diving as Ana Silva for Los Gauchos".
+export const divingFor = (name, teamName) => `Diving as ${name} for ${teamName}`;
+
+// The Bridge console (Plan 4f, src/ui/bridge-console.js): who is diving, on the title under the
+// menu and in the dive's bottom left corner. Uppercase is written here, never with CSS, so screen
+// readers read the names as names. `team` and `next` are team objects (nickname, else the
+// functional name, shared/team-rules.js).
+const upper = (team) => teamDisplayName(team).toUpperCase();
+export const BRIDGE = {
+  label: 'BRIDGE',
+  status: { online: 'ONLINE', standby: 'STANDBY', offline: 'OFFLINE', guest: 'NO CAPTAIN' },
+  cardLabel: 'Your captain card',
+  guestCardLabel: 'Guest captain card',
+  diveLabel: 'Bridge console',
+  captain: (name) => `CAPT. ${name.toUpperCase()}`,
+  team: (team, rank) => (rank ? `${upper(team)} · RANK ${rank}` : upper(team)),
+  rank: (rank) => `RANK ${rank}`,
+  ranked: (average, gap, next) => (next ? `AVG ${formatScore(average)} · ${formatScore(gap)} TO ${upper(next)}` : `AVG ${formatScore(average)} · TOP TEAM`),
+  unranked: (count) => `NEEDS ${count} MORE FINISHER${count === 1 ? '' : 'S'}`,
+  noTeam: ['NO TEAM YET', 'PICK A TEAM TO RANK'],
+  opens: (iso) => `TANK OPENS ${formatDay(iso).toUpperCase()}`,
+  closedAfter: (iso) => `TANK CLOSED ${formatDay(iso).toUpperCase()}`,
+  offline: 'PRACTICE ONLY · NOT RANKED',
+  logOut: 'Not you? Log out',
+  guest: { name: 'GUEST DIVER', text: "Log in to take command. Guest dives don't count.", logIn: 'Log in', register: 'Register' },
+  pieces: 'PIECES',
+  piecesCount: (found, total) => `${found} / ${total}`,
+  sonarLabel: (found, total) => `Sonar: ${found} of ${total} pieces found`,
+  comms: {
+    prefix: 'COMMS › ',
+    gap: (gap, next) => `${formatScore(gap)} to pass ${teamDisplayName(next)}`,
+    top: 'Top team',
+    needs: (team, count) => `${teamDisplayName(team)} needs ${count} more finisher${count === 1 ? '' : 's'}`,
+    noTeam: 'No team yet. Your score still counts.',
+    started: (name) => `${name} is diving too`,
+    finished: (name, score) => `${name} finished: ${formatScore(score)}`,
+    rankUp: (team, rank) => `${teamDisplayName(team)} moved up to rank ${rank}`,
+    practice: 'Practice dive. Not ranked.',
+    guest: 'Log in after this dive to save it',
+  },
+};
+
+// The scoreboard in the HUD during a dive (Plan 3): practice when the server never started the
+// run, pending while the dive's events wait for a retry.
+export const NET_COPY = {
+  practice: 'scoreboard offline · practice run',
+  pending: 'scoreboard offline · your dive is saved',
+};
+
+// The End card's status line (Plan 3, redrawn in Plan 4c spec 4.2). dive: { mode ('starting',
+// 'online' or 'practice'), pending (an event is waiting for a retry), result (finishOutcome in
+// src/net/reporter.js), score (the score this finish carried) }.
+export const END_STATUS = {
+  sending: 'Saving your score...',
+  pending: 'Score pending: the scoreboard is offline. Your score goes up as soon as it is back.',
+  practice: 'Practice dive, not on the board.',
+  unranked: 'This run could not be ranked.',
+};
+export const rankText = (rank) => `Rank ${rank}`;
+export const rankBestText = (rank, best) => `Rank ${rank} · best ${formatScore(best)}`;
+export const bestOnlyText = (best) => `Your best ${formatScore(best)}`;
+// "▲ 6 places": how many places this finish climbed (previousRank minus rank), never for 0 or less.
+export const climbText = (places) => `▲ ${plural(places, 'place', 'places')}`;
+
+// The status line as parts for src/ui/end-card.js: `parts` in order, each { type: 'pill' | 'text' |
+// 'climb', text }; `muted` for the waiting states; `team` when the team part may follow (a ranked
+// finish), so the card hides it otherwise.
+export function endStatusView({ mode, pending, result, score }) {
+  if (mode === 'practice') return { parts: [{ type: 'text', text: END_STATUS.practice }], muted: true, team: false };
+  if (result?.state === 'ranked') {
+    const parts = [];
+    const newBest = result.bestScore === score;
+    if (result.rank === null) parts.push({ type: 'text', text: bestOnlyText(result.bestScore) });
+    else if (newBest) parts.push({ type: 'pill', text: END_CARD.newBest }, { type: 'text', text: rankText(result.rank) });
+    else parts.push({ type: 'text', text: rankBestText(result.rank, result.bestScore) });
+    const climb = result.previousRank !== null && result.previousRank !== undefined && result.rank !== null ? result.previousRank - result.rank : 0;
+    if (climb > 0) parts.push({ type: 'climb', text: climbText(climb) });
+    return { parts, muted: false, team: true };
+  }
+  if (result) return { parts: [{ type: 'text', text: END_STATUS.unranked }], muted: true, team: false };
+  return { parts: [{ type: 'text', text: pending ? END_STATUS.pending : END_STATUS.sending }], muted: true, team: false };
+}
+
+// The team part of the status line: "Los Gauchos rank 4", or what the team still needs.
+export function endTeamText(team) {
+  const name = teamDisplayName(team);
+  if (team.rank === null || team.rank === undefined) return `${name} needs ${finishersWord(team.behind?.finishersNeeded ?? 0)}`;
+  return `${name} rank ${team.rank}`;
+}
+
+// The title's line once a dive from an earlier visit reached the board (Plan 3).
+export const lastDiveNotice = ({ rank, bestScore }) => `Your last dive reached the board: rank ${rank}, best score ${formatScore(bestScore)}.`;
+
+// The Leaderboard screen (Plans 3 and 4, src/ui/leaderboard-screen.js): two tabs, Players and Teams.
+export const LEADERBOARD_COPY = {
+  title: 'Leaderboard',
+  tabsLabel: 'Leaderboard views',
+  players: 'Players',
+  teams: 'Teams',
+  rank: 'Rank',
+  name: 'Name',
+  team: 'Team',
+  bestScore: 'Best score',
+  finishers: 'Finished',
+  average: 'Average',
+  loading: 'Loading the board...',
+  offline: 'The scoreboard is offline right now.',
+  retry: 'Try again',
+  empty: 'No finished dives yet. Be the first!',
+  noTeams: 'No teams yet.',
+  back: 'Back',
+};
+export const leaderboardYou = (rank, bestScore) => `You: rank ${rank}, best score ${formatScore(bestScore)}.`;
+// The Teams tab (Plan 4 spec 4.9): "7 of 12" finished of members, "needs 2 more" for an unranked team.
+export const finishedOf = (finishers, members) => `${finishers} of ${members}`;
+export const needsMore = (count) => `needs ${count} more`;
+export const teamsFootnote = (min) => `A team is ranked once ${min} members have finished a dive. Average of members' best scores.`;
+
+// Plan 4: teams on screen. The icons' names for screen readers (src/ui/team-icons.js), by id.
+export const TEAM_ICON_NAMES = {
+  anchor: 'anchor',
+  lighthouse: 'lighthouse',
+  wave: 'wave',
+  shell: 'shell',
+  starfish: 'starfish',
+  crab: 'crab',
+  octopus: 'octopus',
+  'whale-tail': 'whale tail',
+  dolphin: 'dolphin',
+  turtle: 'turtle',
+  seahorse: 'seahorse',
+  jellyfish: 'jellyfish',
+  submarine: 'submarine',
+  'ship-wheel': 'ship wheel',
+  compass: 'compass',
+  buoy: 'buoy',
+  coral: 'coral',
+  kelp: 'kelp',
+  pearl: 'pearl',
+  trident: 'trident',
+};
+
+// "Los Gauchos (DM Argentina)", or the functional name alone while the team has no nickname.
+export const teamFullName = (team) => (team.nickname ? `${team.nickname} (${team.name})` : team.name);
+
+const finishersWord = (count) => `${count} more finisher${count === 1 ? '' : 's'}`;
+
+// The team rank line (spec 4.4). team: the `me` answer's team ({ name, nickname, rank, average,
+// behind }). Ranked: "Los Gauchos, rank 4, average 5,120. 180 behind Drupal." (the behind part only
+// with withBehind and a team above); unranked: "Los Gauchos needs 1 more finisher to be ranked."
+export function teamRankLine(team, { withBehind = true } = {}) {
+  const name = teamDisplayName(team);
+  if (team.rank === null || team.rank === undefined) {
+    return `${name} needs ${finishersWord(team.behind?.finishersNeeded ?? 0)} to be ranked.`;
+  }
+  const line = `${name}, rank ${team.rank}, average ${formatScore(team.average)}.`;
+  if (!withBehind || !team.behind?.team) return line;
+  return `${line} ${formatScore(team.behind.points)} behind ${teamDisplayName(team.behind.team)}.`;
+}
+
+// The Share buttons (spec 4.4): what goes to the clipboard, the toast and the button labels.
+export const SHARE_COPY = { copied: 'Copied', button: 'Share', failed: 'Copy did not work. Select the text below and copy it.' };
+// The End card's five piece tiles (Plan 4c).
+export const pieceTileLabel = (id) => `Piece ${id}, found`;
+
+const comeAndDive = (url) => `Come and dive: ${url}`;
+
+// After a dive: "I scored 6,450 in Deep Harvest. Los Gauchos (DM Argentina) is rank 4. Come and dive: <url>".
+export function shareDiveText({ score, team }, url) {
+  const parts = [`I scored ${formatScore(score)} in Deep Harvest.`];
+  if (team && team.rank) parts.push(`${teamFullName(team)} is rank ${team.rank}.`);
+  else if (team) parts.push(`${teamFullName(team)} needs ${finishersWord(team.behind?.finishersNeeded ?? 0)}.`);
+  parts.push(comeAndDive(url));
+  return parts.join(' ');
+}
+
+// From the team page: "Los Gauchos (DM Argentina) is rank 4 in Deep Harvest. Come and dive: <url>".
+export function shareTeamText(team, url) {
+  const where = team.rank ? `is rank ${team.rank} in Deep Harvest.` : `needs ${finishersWord(team.behind?.finishersNeeded ?? 0)} in Deep Harvest.`;
+  return `${teamFullName(team)} ${where} ${comeAndDive(url)}`;
+}
+
+// Email fields (spec 4.2): the player types the part before the fixed suffix.
+export const emailSuffix = (domain) => `@${domain}`;
+export const emailLocalError = (domain) => `Type the part of your work email before @${domain}.`;
+
+// The open window (Plan 4 spec 4.5): "7 December" in the player's own time zone.
+export const formatDay = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
+export const opensOnLine = (iso) => `Deep Harvest opens on ${formatDay(iso)}.`;
+export const closedOnLine = (iso) => `Deep Harvest closed on ${formatDay(iso)}.`;
+// The board panel's tag in place of its live line.
+export const windowTag = (window, iso) => `${window === 'before' ? 'opens' : 'closed'} ${formatDay(iso)}`;
+// Start's tag on the menu bar outside the window (Plan 4i): "OPENS 7 DEC".
+export const windowBarTag = (window, iso) =>
+  `${window === 'before' ? 'OPENS' : 'CLOSED'} ${new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }).toUpperCase()}`;
+
+// The title's docked board (Plan 4 spec 4.9, src/ui/title-board.js).
+export const TITLE_BOARD_COPY = {
+  title: 'Leaderboard',
+  teams: 'Teams',
+  teamsNote: 'average best score',
+  players: 'Players',
+  playersNote: 'best score',
+  loading: 'Loading the board...',
+  empty: 'No finished dives yet. Be the first!',
+  offline: 'The scoreboard is offline right now.',
+  retry: 'Try again',
+  full: 'Full leaderboard',
+  logIn: 'Log in to see your rank.',
+  noRank: 'Finish a dive to get your rank.',
+  offlineTag: 'offline',
+};
+export const liveLine = (count) => `live, ${formatScore(count)} dive${count === 1 ? '' : 's'} finished`;
+export const noRankedTeams = (min) => `No team has ${min} finishers yet.`;
+
+// The News drawer (Plan 4 spec 4.5, src/ui/news-drawer.js).
+export const NEWS_COPY = {
+  tab: 'News',
+  tabUnread: 'News, new items',
+  title: 'News',
+  close: 'Esc or N to close',
+  fresh: 'New',
+  empty: 'No news yet.',
+  loading: 'Loading the news...',
+  offline: 'The news could not load.',
+};
+export const newsDate = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+
+// The team page (Plan 4 spec 4.3, team.html, src/pages/team-page.js; mockups 13 and 14).
+export const TEAM_PAGE_COPY = {
+  pageTitle: 'Deep Harvest team',
+  back: 'Back to the game',
+  logOut: 'Log out',
+  captainTag: 'Captain',
+  youTag: 'You',
+  members: 'Members',
+  name: 'Name',
+  finished: 'Finished',
+  bestScore: 'Best score',
+  lastDive: 'Last dive',
+  yes: 'Yes',
+  no: 'No',
+  notYet: 'Not yet',
+  makeCaptain: 'Make captain',
+  remove: 'Remove',
+  confirm: 'Sure?',
+  rank: 'Rank',
+  average: 'Average',
+  none: '-',
+  nicknameLabel: 'Edit nickname',
+  save: 'Save',
+  saved: 'Saved.',
+  nicknameTaken: 'Another team already has that nickname.',
+  captainNote: 'Make captain hands the role over; you then see the member view.',
+  leading: 'Leading the board.',
+  noTeam: 'You are not in a team yet. Start a dive in the game to pick one.',
+  loading: 'Loading the team...',
+  offline: 'The team could not load. Try again in a moment.',
+  failed: 'That did not work. Try again in a moment.',
+};
+export const nicknameHint = (min, max, name) => `${min} to ${max} characters. Shown big on every board; ${name} stays under it.`;
+export const nicknameError = (min, max) => `Use ${min} to ${max} characters.`;
+export const membersCount = (members, max, finishers) => `${members} of ${max} · ${finishers} finished`;
+export const teamBehindLine = (team) => {
+  if (team.rank === null || team.rank === undefined) return `Needs ${finishersWord(team.behind?.finishersNeeded ?? 0)} to be ranked.`;
+  if (!team.behind?.team) return TEAM_PAGE_COPY.leading;
+  return `${formatScore(team.behind.points)} behind ${teamDisplayName(team.behind.team)}.`;
+};
+export const shareCopiesLine = (text) => `Copies: ${text}`;
+// The Finished stat tile's small part: "7" then " of 12".
+export const ofTotal = (total) => ` of ${total}`;
+// "3 Dec 14:20" in the viewer's time zone.
+export const diveTime = (iso) => {
+  const date = new Date(iso);
+  const day = date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  const time = date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  return `${day} ${time}`;
+};
+
+// The admin page (Plan 4 spec 4.6, admin.html, src/pages/admin-page.js; mockups 15 to 18).
+export const ADMIN_COPY = {
+  pageTitle: 'Deep Harvest admin',
+  tabs: { teams: 'Teams', players: 'Players', news: 'News', questions: 'Questions', settings: 'Settings', report: 'Report' },
+  tabsLabel: 'Admin sections',
+  adminTag: 'admin',
+  logOut: 'Log out',
+  notAdmin: 'This page is for the organizers. Log in with an admin account.',
+  loading: 'Loading...',
+  offline: 'The server could not be reached. Try again in a moment.',
+  failed: 'That did not work. Try again in a moment.',
+  saved: 'Saved.',
+  confirm: 'Sure?',
+  cancel: 'Cancel',
+  save: 'Save',
+  // Teams
+  teamsTitle: 'Teams',
+  teamSearch: 'Search by nickname or team name',
+  nickname: 'Nickname',
+  functionalName: 'Functional name',
+  captain: 'Captain',
+  members: 'Members',
+  finished: 'Finished',
+  average: 'Average',
+  noNickname: '(none)',
+  noCaptain: 'Not set',
+  edit: 'Edit',
+  setCaptain: 'Set captain',
+  delete: 'Delete',
+  onlyEmpty: 'Only empty teams',
+  createTeam: 'Create team',
+  editTeam: 'Edit team',
+  optional: '(optional)',
+  nicknameHint: 'The captain can set or change it later. 2 to 24 characters.',
+  icon: 'Icon',
+  color: 'Color',
+  captainEmail: 'Captain email',
+  captainHint: 'Must be a registered player. They move into this team.',
+  captainPick: 'Captain',
+  captainNone: 'No captain',
+  nameTaken: 'Another team already has that functional name.',
+  nicknameTaken: 'Another team already has that nickname.',
+  captainUnknown: 'No player has that email yet.',
+  badName: 'Use 2 to 40 characters for the functional name.',
+  badNickname: 'Use 2 to 24 characters for the nickname.',
+  pickIcon: 'Pick an icon.',
+  pickColor: 'Pick a color.',
+  notEmpty: 'Only an empty team can be deleted.',
+  // Players
+  playersTitle: 'Players',
+  playerSearch: 'Search by name or email',
+  name: 'Name',
+  email: 'Email',
+  team: 'Team',
+  role: 'Role',
+  runs: 'Runs',
+  best: 'Best',
+  lastDive: 'Last dive',
+  hiddenTag: 'Hidden',
+  noTeam: 'No team',
+  editPlayer: 'Edit player',
+  pickPlayer: 'Pick a player in the list to edit them.',
+  displayName: 'Display name',
+  rolePlayer: 'Player',
+  roleAdmin: 'Admin',
+  hidden: 'Hidden from the boards',
+  newPassword: 'New password',
+  newPasswordPlaceholder: 'Type a new password',
+  passwordHint: "Ends this player's sessions. Tell them the new one in Teams.",
+  emailTaken: 'Another player already has that email.',
+  badPassword: 'Use 8 to 72 characters for the password.',
+  // News
+  newsTitle: 'News',
+  newsNote: 'newest first · the drawer shows the latest 10 published',
+  draft: 'Draft',
+  published: 'Published',
+  notPublished: 'Not published',
+  writeNews: 'Write news',
+  text: 'Text',
+  publish: 'Publish',
+  saveDraft: 'Save as draft',
+  badText: 'Write 1 to 280 characters.',
+  // Questions (Plan 4d spec 8)
+  questionsTitle: 'Questions',
+  question: 'Question',
+  answers: 'Answers',
+  rightAnswer: 'Right answer',
+  balloon: 'Challenge',
+  addQuestion: 'Add question',
+  editQuestion: 'Edit question',
+  up: 'Up',
+  down: 'Down',
+  unpublish: 'Unpublish',
+  publishedCheck: 'Published (reaches the game)',
+  noQuestions: 'No questions yet.',
+  badQuestion: 'Check the question (1 to 160 characters), the four answers (1 to 60 each) and the right one.',
+  // Settings
+  settingsTitle: 'Settings',
+  settingsIntro: 'Outside the window the title says when the game opens, and Start is off for players. Admins can always dive.',
+  opensAt: 'Opens at',
+  closesAt: 'Closes at',
+  cap: 'Team size cap',
+  capHint: 'Join turns into "Full" once a team reaches it.',
+  badSettings: 'Check the dates and the cap (a whole number from 1).',
+  badWindow: 'The game must open before it closes. Check the two dates.',
+  isOpen: 'The game is open.',
+  // Report
+  reportTitle: 'Report',
+  reportIntro:
+    'One row per player: name, email, team, hidden, runs, finished runs, flagged runs, best score, videos watched, eggs found, rings passed, chain rings, time played.',
+  download: 'Download CSV',
+  downloaded: 'Downloaded.',
+  flagNote: 'A gamed run is flagged in Neon with the SQL in docs/organizer-playbook.md.',
+};
+export const newsMeta = (dateText, length, max) => `${dateText} · ${length} / ${max}`;
+// The Questions tab (Plan 4d): the four corners by balloon id, the note under the title, a balloon's
+// count, a question's line ("3 · Published · answer 2") and the line a full balloon answers Add with.
+export const QUIZ_BALLOON_CORNERS = { 1: 'back left, by the jellyfish', 2: 'back right', 3: 'front left', 4: 'front right' };
+export const questionsNote = (max) => `up to ${max} a challenge · published questions reach the game`;
+export const questionsCount = (count, max) => `${count} of ${max}`;
+export const questionMeta = (number, published, correct) => `${number} · ${published ? ADMIN_COPY.published : ADMIN_COPY.draft} · answer ${correct + 1}`;
+export const balloonFull = (id, max) => `Challenge ${id} has its ${max} questions.`;
+export const charCount = (length, max) => `${length} / ${max}`;
+export const teamsCount = (teams, players) => `${teams} team${teams === 1 ? '' : 's'} · ${players} player${players === 1 ? '' : 's'}`;
+export const playersCount = (count) => `${count} player${count === 1 ? '' : 's'}`;
+export const whoLine = (name, role) => (role === 'admin' ? `${name} · ${ADMIN_COPY.adminTag}` : name);
+export const reportError = (status) => `The report could not be made (error ${status}).`;
+
+// The intro video (Plan 4g): the Skip button, the Play button shown when the browser refuses to
+// start the video, the loading ring's label, the layer's name. No caption: the video speaks alone
+// (Enrique, 2026-10-04).
+export const INTRO_COPY = {
+  skip: 'Skip intro',
+  play: 'Play intro',
+  loading: 'Loading the intro',
+  label: 'Intro video',
+};

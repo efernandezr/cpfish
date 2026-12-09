@@ -1,0 +1,13 @@
+Farm Buildings Bundle by Quaternius
+License: CC0 1.0 (public domain). Free for personal and commercial use, no attribution required.
+Source: https://poly.pizza/bundle/Farm-Buildings-Bundle-ppbnhEfNEt (also https://quaternius.com/packs/farmbuildings.html)
+Files used: barn.glb, fence.glb, open-barn.glb.
+
+Martech zone logos (public/brand/martech/), 3D logo plants in zone 5, downloaded 2026-09-30 with the owner's permission:
+- facebook.svg: Simple Icons (https://simpleicons.org, icon paths CC0 1.0), the Facebook "f" mark, a trademark of Meta Platforms, Inc.
+- canva.svg: Simple Icons via jsDelivr (https://cdn.jsdelivr.net/npm/simple-icons/icons/canva.svg, icon paths CC0 1.0), the Canva mark, a trademark of Canva Pty Ltd.
+- salesforce.svg: Wikimedia Commons, File:Salesforce.com_logo.svg (https://commons.wikimedia.org/wiki/File:Salesforce.com_logo.svg), the Salesforce logo, a trademark of Salesforce, Inc.
+Logos are used to name the marketing tools the Martech team works with; they are not endorsements.
+
+public/brand/stickers/logo-01.png to logo-10.png: Syngenta marks supplied by the owner (Enrique Fernandez, 2026-10-03), ids pending confirmed names, shown as glass and landmark stickers (Task 8b).
+

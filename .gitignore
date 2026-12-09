@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.vercel/
+.env*
+!.env.example
+.DS_Store
+
+# Local tooling and session notes (agent skills, worktrees, the dev server list, the local handoff)
+.agents/
+.claude/
+skills-lock.json
+CLAUDE.local.md
+.superpowers/
+
+# Source photos for the zone 5 projector (originals); the resized frames live in public/highlights/
+docs/GDM-photos/

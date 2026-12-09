@@ -1,0 +1,528 @@
+/* The plain pages, team.html and admin.html (Plan 4 spec 4.6 and 4.9, mockups 13 to 18): Arial
+   on the water blue, a header bar in the frame color with the game logo, panels in the frame
+   color. They load src/styles.css first for the tokens, the buttons, the fields and the cards;
+   this file lets the page scroll (the game's html and body never do) and lays it out. */
+html.page,
+html.page body {
+  height: auto;
+  min-height: 100%;
+  overflow: auto;
+}
+
+html.page body {
+  background: var(--color-water);
+}
+
+.page-shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 16px var(--space-page);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-frame);
+}
+
+.page-header__logo {
+  height: 48px;
+  width: auto;
+}
+
+.page-header__link {
+  font-weight: 700;
+  color: var(--color-title-top);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.page-header__who {
+  margin-left: auto;
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
+.page-header__out {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-title-top);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.page-nav {
+  display: flex;
+  gap: 8px;
+}
+
+.page-note {
+  margin: 28px var(--space-page);
+  color: var(--color-frame-text);
+}
+
+.page-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 420px;
+  gap: 28px;
+  align-items: start;
+  padding: 28px var(--space-page);
+}
+
+.page-split--admin {
+  grid-template-columns: minmax(0, 1fr) 440px;
+  gap: 24px;
+  padding: 24px 32px;
+}
+
+.page-panel {
+  padding: 26px 28px;
+  border-radius: var(--radius);
+  background: var(--color-frame);
+}
+
+.page-panel--side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.page-panel__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.page-panel__head h1,
+.page-panel__head h2,
+.page-panel h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.page-muted {
+  color: var(--color-muted);
+}
+
+.page-table {
+  width: 100%;
+  margin-top: 14px;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.page-table th {
+  padding: 6px 10px;
+  font-size: 13px;
+  font-weight: 400;
+  text-align: left;
+  color: var(--color-muted);
+}
+
+.page-table td {
+  padding: 9px 10px;
+  border-top: 1px solid var(--color-line);
+}
+
+.page-table tr.is-you td {
+  background: rgba(255, 170, 0, 0.14);
+}
+
+.page-num {
+  text-align: right;
+  font-family: var(--font-hud);
+}
+
+.page-yes {
+  color: var(--color-success);
+}
+
+.page-tag {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+.page-actions {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.page-action {
+  margin-left: 14px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-title-top);
+  font: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.page-action--remove {
+  color: var(--color-error);
+}
+
+.page-action:disabled {
+  color: rgba(255, 255, 255, 0.4);
+  cursor: default;
+}
+
+.page-team {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.page-team__nickname {
+  display: block;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.page-team__name {
+  display: block;
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
+.page-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  font-family: var(--font-hud);
+}
+
+.page-stat {
+  padding: 12px;
+  border-radius: 8px;
+  background: rgba(4, 20, 31, 0.45);
+}
+
+.page-stat__label {
+  display: block;
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+.page-stat__value {
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.page-stat.is-rank .page-stat__value {
+  color: var(--color-accent);
+}
+
+.page-stat__small {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--color-muted);
+}
+
+.page-behind {
+  margin: 0;
+}
+
+.page-form {
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.page-form .register__label:first-child {
+  margin-top: 0;
+}
+
+.page-form__row {
+  display: flex;
+  gap: 10px;
+}
+
+.page-form__row .register__field {
+  flex: 1;
+}
+
+.page-share {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.page-share__button {
+  justify-self: start;
+  border-color: var(--color-title-top);
+  color: var(--color-title-top);
+}
+
+.page-share__text {
+  font-size: 13px;
+}
+
+@media (max-width: 1279px) {
+  .page-split,
+  .page-split--admin {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The admin page (mockups 15 to 18). */
+.page-nav .board__tab[aria-current='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+.page-panel--list > .register__field {
+  margin-top: 14px;
+}
+
+.admin-table td {
+  padding: 7px 8px;
+  font-size: 14px;
+}
+
+.admin-table tr.is-pickable {
+  cursor: pointer;
+}
+
+.admin-table tr.is-pickable:hover td {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.admin-team {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.page-action--off {
+  color: rgba(255, 255, 255, 0.4);
+  text-decoration: none;
+  cursor: default;
+}
+
+.admin-form .card__actions {
+  margin-top: 18px;
+}
+
+.admin-icons {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 6px;
+}
+
+.admin-icon {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--color-frame-text);
+  cursor: pointer;
+}
+
+.admin-icon[aria-pressed='true'] {
+  border-color: var(--color-accent);
+}
+
+.admin-colors {
+  display: flex;
+  gap: 10px;
+}
+
+.admin-color {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 3px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.admin-color[aria-pressed='true'] {
+  border-color: #ffffff;
+}
+
+.admin-pill {
+  padding: 2px 8px;
+  border: 1px solid var(--color-field-border);
+  border-radius: 999px;
+  font-size: 12px;
+}
+
+.admin-pill.is-admin {
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+.admin-hidden {
+  font-size: 12px;
+  color: var(--color-error);
+}
+
+.admin-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  font-weight: 700;
+}
+
+/* The Questions tab (Plan 4d): four balloon sections, one row per question, the form's four answers
+   each with its "right answer" radio. */
+.admin-balloon {
+  margin-top: 18px;
+}
+
+.admin-balloon h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+
+.admin-balloon__corner {
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.admin-balloon__empty {
+  margin: 8px 0 0;
+  padding: 0 8px;
+}
+
+.admin-question {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 18px;
+  align-items: center;
+  padding: 10px 8px;
+  border-top: 1px solid var(--color-line);
+}
+
+.admin-question__text p {
+  margin: 4px 0 0;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.admin-question__controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.admin-options {
+  display: grid;
+  gap: 8px;
+}
+
+.admin-option {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+}
+
+.admin-option input[type='radio'] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
+.admin-reset {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.admin-news {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 18px;
+  align-items: center;
+  padding: 16px 8px;
+  border-top: 1px solid var(--color-line);
+}
+
+.admin-news__text p {
+  margin: 6px 0 0;
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.admin-news__controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 13px;
+}
+
+.admin-news__state {
+  width: 92px;
+  text-align: right;
+}
+
+.admin-toggle {
+  position: relative;
+  width: 44px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+  cursor: pointer;
+}
+
+.admin-toggle::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+.admin-toggle[aria-checked='true'] {
+  background: var(--color-success);
+}
+
+.admin-toggle[aria-checked='true']::after {
+  left: 20px;
+}
+
+.admin-textarea {
+  min-height: 150px;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.admin-counter {
+  text-align: right;
+}
+
+.admin-settings {
+  width: min(560px, 100%);
+  margin: 24px 32px;
+}
+
+.admin-status {
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-success);
+}

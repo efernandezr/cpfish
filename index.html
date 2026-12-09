@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Deep Harvest</title>
+    <!-- The title logo, prefetched while the loading screen runs (Task 16). -->
+    <link rel="prefetch" href="/brand/game/logo.png" />
+    <!-- The loading screen's own style, inline so it paints before the bundle runs (Task 15). -->
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #04141f;
+      }
+      .loading {
+        position: fixed;
+        inset: 0;
+        z-index: 10;
+        overflow: hidden;
+        background: #04141f;
+        font-family: Arial, Helvetica, sans-serif;
+        color: #ffffff;
+        transition: opacity var(--loading-fade-ms, 600ms) ease;
+      }
+      .loading.is-leaving {
+        opacity: 0;
+        pointer-events: none;
+      }
+      .loading__art img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        /* The wide banner's logo sits on its left: crop more from the right. */
+        object-position: 18% 50%;
+      }
+      @media (max-aspect-ratio: 11/10) {
+        /* The square banner's logo sits near its top: crop more from the sand. */
+        .loading__art img {
+          object-position: 50% 30%;
+        }
+      }
+      .loading__shade {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 180px;
+        background: linear-gradient(180deg, rgba(3, 16, 28, 0) 0%, rgba(3, 16, 28, 0.78) 100%);
+      }
+      .loading__bottom {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        display: flex;
+        align-items: flex-end;
+        gap: 24px;
+        padding: 0 max(16px, 4vw) 24px;
+      }
+      .loading__status {
+        flex: 1;
+        min-width: 0;
+      }
+      .loading__label {
+        margin: 0 0 10px;
+        font-size: 14px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .loading__bar {
+        height: 8px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.22);
+        overflow: hidden;
+      }
+      .loading__fill {
+        height: 100%;
+        border-radius: inherit;
+        background: #ffaa00;
+        transform: scaleX(0);
+        transform-origin: left center;
+        transition: transform 200ms linear;
+      }
+      .loading__logos {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+      }
+      .loading__syngenta {
+        height: 20px;
+        width: auto;
+      }
+      .loading__gdm {
+        height: 40px;
+        width: auto;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .loading,
+        .loading__fill {
+          transition: none;
+        }
+        .loading__fill {
+          transform: none;
+          opacity: 0.55;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="tank"></canvas>
+    <div id="ui"></div>
+    <!-- The loading screen (Task 15). Its three strings match src/ui/copy.js (tests/ui/copy.test.js). -->
+    <div id="loading" class="loading">
+      <picture class="loading__art">
+        <source media="(max-aspect-ratio: 11/10)" srcset="/brand/game/banner-square.jpg" />
+        <img src="/brand/game/banner.jpg" alt="" fetchpriority="high" />
+      </picture>
+      <div class="loading__shade"></div>
+      <div class="loading__bottom">
+        <div class="loading__status">
+          <p class="loading__label" id="loading-label">Loading</p>
+          <div class="loading__bar" role="progressbar" aria-labelledby="loading-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="loading__fill"></div>
+          </div>
+        </div>
+        <div class="loading__logos">
+          <img class="loading__syngenta" src="/brand/syngenta-logo-white.png" alt="Syngenta" />
+          <img class="loading__gdm" src="/brand/gdm-logo-white.png" alt="GDM, Global Digital Marketing" />
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

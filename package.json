@@ -1,0 +1,35 @@
+{
+  "name": "cpfish",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "vercel-build": "pnpm db:migrate && pnpm build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "db:up": "docker compose up -d --wait db",
+    "db:down": "docker compose down",
+    "db:migrate": "node scripts/db-migrate.js",
+    "db:seed:quiz": "node scripts/db-seed-quiz.js",
+    "dev:full": "node scripts/dev-full.js",
+    "videos:placeholder": "sh scripts/make-placeholder-videos.sh",
+    "sync:github": "sh scripts/sync-github.sh",
+    "deploy:prod": "sh scripts/sync-github.sh && vercel deploy --prod --yes"
+  },
+  "dependencies": {
+    "@vercel/functions": "^3.9.9",
+    "pg": "^8.23.0",
+    "three": "^0.186.1"
+  },
+  "devDependencies": {
+    "jsdom": "^30.1.1",
+    "vite": "^8.3.1",
+    "vitest": "^5.0.2"
+  }
+}
