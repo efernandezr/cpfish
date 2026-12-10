@@ -4,6 +4,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { HttpError } from './http.js';
 import { normalizeEmail } from '../../shared/accounts.js';
+import { config } from '../../shared/config.js';
 
 export const SESSION_COOKIE = 'dh_session';
 const COOKIE_FLAGS = 'Path=/; HttpOnly; Secure; SameSite=Lax';
@@ -47,16 +48,18 @@ export function sessionToken(request) {
   return parseCookies(request.headers.get('cookie'))[SESSION_COOKIE] || null;
 }
 
-// ADMIN_EMAILS (comma separated, set in Vercel and .env.local, never in git) as a set of
-// normalized emails. Those accounts become admins at register or login.
-export function adminEmails(env = process.env) {
-  return new Set((env.ADMIN_EMAILS ?? '').split(',').map(normalizeEmail).filter(Boolean));
+// The admin emails as a set of normalized emails, the owners first: config.accounts.ownerEmails
+// (in the code, so every host has them) and then ADMIN_EMAILS (comma separated, set on each host
+// and in .env.local, never in git). Those accounts become admins at register or login.
+export function adminEmails(env = process.env, owners = config.accounts.ownerEmails) {
+  return new Set([...owners, ...(env.ADMIN_EMAILS ?? '').split(',')].map(normalizeEmail).filter(Boolean));
 }
 
-// The organizer's address for a lost password: the first email in ADMIN_EMAILS, or null (the Log in
-// card then shows the line without a link). Enrique's decision of 2026-10-02: an email, not a channel.
-export function supportEmail(env = process.env) {
-  return adminEmails(env).values().next().value ?? null;
+// The organizer's address for a lost password: the first admin email (an owner when the config
+// names one), or null (the Log in card then shows the line without a link). Enrique's decision of
+// 2026-10-02: an email, not a channel.
+export function supportEmail(env = process.env, owners = config.accounts.ownerEmails) {
+  return adminEmails(env, owners).values().next().value ?? null;
 }
 
 // What the API says about a player: never the password hash.

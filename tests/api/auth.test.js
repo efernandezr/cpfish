@@ -55,6 +55,12 @@ describe.skipIf(!db)('POST /api/auth/register', () => {
     process.env.ADMIN_EMAILS = `${email('someone.else')}, ${ana.email.toUpperCase()}`;
     expect((await call('register', ana)).body.player.role).toBe('admin');
   });
+
+  it('makes the config owner an admin with no ADMIN_EMAILS set, on any host', async () => {
+    delete process.env.ADMIN_EMAILS;
+    const owner = { ...ana, email: config.accounts.ownerEmails[0].toUpperCase(), name: 'Game Owner' };
+    expect((await call('register', owner)).body.player).toMatchObject({ email: config.accounts.ownerEmails[0], role: 'admin' });
+  });
 });
 
 describe.skipIf(!db)('POST /api/auth/login and logout', () => {
@@ -114,7 +120,7 @@ describe.skipIf(!db)('GET /api/auth/me', () => {
     expect(await me(null)).toEqual({
       status: 401,
       cache: 'no-store',
-      body: { error: 'auth', settings: { opensAt: '2026-11-24T09:00:00.000Z', closesAt: null, maxTeamMembers: 12 }, news: { latestId: 2 }, support: { email: null }, quiz: [] },
+      body: { error: 'auth', settings: { opensAt: '2026-11-24T09:00:00.000Z', closesAt: null, maxTeamMembers: 12 }, news: { latestId: 2 }, support: { email: config.accounts.ownerEmails[0] }, quiz: [] },
     });
   });
 
@@ -125,7 +131,7 @@ describe.skipIf(!db)('GET /api/auth/me', () => {
       team: null,
       settings: { opensAt: null, closesAt: null, maxTeamMembers: config.teams.maxMembers },
       news: { latestId: null },
-      support: { email: null },
+      support: { email: config.accounts.ownerEmails[0] },
       quiz: [],
     });
   });

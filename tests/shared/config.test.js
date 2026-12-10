@@ -766,7 +766,15 @@ describe('config', () => {
       sessionCleanupEvery: 100,
       failDelayMs: 500,
       allowedDomains: ['syngenta.com'],
+      ownerEmails: ['gdmgameadmin@syngenta.com'],
     });
+  });
+
+  it('keeps every owner email lowercased and inside an allowed domain, so the owner can register', () => {
+    for (const owner of config.accounts.ownerEmails) {
+      expect(owner).toBe(owner.trim().toLowerCase());
+      expect(config.accounts.allowedDomains).toContain(owner.split('@')[1]);
+    }
   });
 
   it('has the team settings of the Plan 4 spec: sizes, ranking, the 8 colors and the title panel', () => {

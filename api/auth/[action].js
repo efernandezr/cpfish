@@ -8,11 +8,11 @@
 //                            401 { error: 'auth', settings, news, quiz } without a valid session
 // player: { id, name, email, role, hidden }. team: { id, name, nickname, icon, color, captainId,
 // members, finishers, average, rank, behind } or null (api/_lib/ranking.js, teamStanding).
-// settings: { opensAt, closesAt, maxTeamMembers }. support: { email }, the first ADMIN_EMAILS address
-// or null, for the Log in card's lost-password link. quiz: the published quiz questions for the
+// settings: { opensAt, closesAt, maxTeamMembers }. support: { email }, the first admin address
+// (an owner of config.accounts.ownerEmails) or null, for the Log in card's lost-password link. quiz: the published quiz questions for the
 // balloons, [{ id, balloon, body, options }] by balloon and position, never the right answer (Plan
 // 4d spec 7: the server checks every answer; the game keeps this copy for an offline title). An
-// email in ADMIN_EMAILS becomes an admin at register or login. Any other action answers
+// owner email (config.accounts.ownerEmails) or one in ADMIN_EMAILS becomes an admin at register or login. Any other action answers
 // 404 { error: 'action' }.
 import { config } from '../../shared/config.js';
 import { normalizeEmail, validEmail, validPassword } from '../../shared/accounts.js';

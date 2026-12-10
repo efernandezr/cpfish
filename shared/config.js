@@ -1033,8 +1033,10 @@ export const config = {
   // sessionDays (about one call to `me` in sessionCleanupEvery also deletes the expired ones); a
   // wrong password waits failDelayMs before the answer; registration takes an email
   // whose domain is in allowedDomains (the email fields show the first one as a fixed suffix). A lost
-  // password: the Log in card links to the first address in ADMIN_EMAILS (api/_lib/session.js,
-  // supportEmail), never a value in this file.
+  // password: the Log in card links to the first admin address (api/_lib/session.js, supportEmail).
+  // ownerEmails (Enrique, 2026-12-10): the accounts that are admins in every copy of the game, on
+  // Vercel and on Syngenta's own servers, with no environment setup; ADMIN_EMAILS on each host adds
+  // more. An email only, never a password: the owner registers on each database with their own.
   accounts: {
     passwordMin: 8,
     passwordMax: 72,
@@ -1042,6 +1044,7 @@ export const config = {
     sessionCleanupEvery: 100,
     failDelayMs: 500,
     allowedDomains: ['syngenta.com'],
+    ownerEmails: ['gdmgameadmin@syngenta.com'],
   },
   // Teams (Plan 4 spec 4.3 and 4.4). Made by the admin: a functional name of nameMin to nameMax
   // characters and a nickname of nicknameMin to nicknameMax, one icon (shared/team-icons.js) and one

@@ -45,14 +45,27 @@ describe('session tokens and cookies', () => {
 
   it('reads ADMIN_EMAILS as a set of normalized emails', () => {
     const domain = config.accounts.allowedDomains[0];
-    expect(adminEmails({ ADMIN_EMAILS: ` Boss@${domain}, ,second@${domain}` })).toEqual(new Set([`boss@${domain}`, `second@${domain}`]));
-    expect(adminEmails({})).toEqual(new Set());
+    expect(adminEmails({ ADMIN_EMAILS: ` Boss@${domain}, ,second@${domain}` }, [])).toEqual(new Set([`boss@${domain}`, `second@${domain}`]));
+    expect(adminEmails({}, [])).toEqual(new Set());
   });
 
-  it('gives the first ADMIN_EMAILS address for the lost-password line, or null without one', () => {
+  it('puts the owners first, before ADMIN_EMAILS, without duplicates', () => {
     const domain = config.accounts.allowedDomains[0];
-    expect(supportEmail({ ADMIN_EMAILS: ` Boss@${domain}, ,second@${domain}` })).toBe(`boss@${domain}`);
-    expect(supportEmail({})).toBeNull();
+    const owners = [` Owner@${domain} `];
+    expect([...adminEmails({ ADMIN_EMAILS: `boss@${domain},OWNER@${domain}` }, owners)]).toEqual([`owner@${domain}`, `boss@${domain}`]);
+    expect(adminEmails({}, owners)).toEqual(new Set([`owner@${domain}`]));
+  });
+
+  it('makes the owners in the config admins with no ADMIN_EMAILS set', () => {
+    expect(config.accounts.ownerEmails.length).toBeGreaterThan(0);
+    for (const owner of config.accounts.ownerEmails) expect(adminEmails({}).has(owner)).toBe(true);
+  });
+
+  it('gives the first admin address for the lost-password line, or null without one', () => {
+    const domain = config.accounts.allowedDomains[0];
+    expect(supportEmail({ ADMIN_EMAILS: ` Boss@${domain}, ,second@${domain}` }, [])).toBe(`boss@${domain}`);
+    expect(supportEmail({ ADMIN_EMAILS: `boss@${domain}` }, [`owner@${domain}`])).toBe(`owner@${domain}`);
+    expect(supportEmail({}, [])).toBeNull();
   });
 
   it('never shows the password hash of a player', () => {

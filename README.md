@@ -48,7 +48,7 @@ on Neon Postgres. The only Vercel-specific code is `attachDatabasePool` in
 | `DATABASE_URL` | Postgres connection string |
 | `DATABASE_URL_UNPOOLED` | Optional direct connection for migrations (when `DATABASE_URL` goes through a pooler) |
 | `ADMIN_KEY` | Organizer key for `GET /api/report.csv` from a terminal |
-| `ADMIN_EMAILS` | Comma-separated accounts that become admins |
+| `ADMIN_EMAILS` | Comma-separated accounts that become admins, beside the owners in `config.accounts.ownerEmails` (admins on every host with no setup) |
 
 Copy `.env.example` to `.env.local` for local work. Never commit real values.
 

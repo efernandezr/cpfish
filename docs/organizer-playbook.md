@@ -6,7 +6,7 @@ name, flagging a run that cannot be honest, and where the admin key lives.
 ## The report
 
 Open `/admin.html` on the live link and log in with your admin account (the
-email in `ADMIN_EMAILS`), then Report, Download CSV. From a terminal, with
+owner email in `config.accounts.ownerEmails`, or one in `ADMIN_EMAILS`), then Report, Download CSV. From a terminal, with
 the organizer key: `curl -H "Authorization: Bearer <ADMIN_KEY>" -o
 deep-harvest-report.csv https://deep-harvest.vercel.app/api/report.csv`.
 Columns, in order: name, email, team, hidden, runs, finished runs, flagged
@@ -89,6 +89,8 @@ minute dive.
 
 Vercel project `deep-harvest`, Environment Variables, `ADMIN_KEY`
 (Production); `.env.local` on the developer's machine for the local full stack.
-Never in git. `ADMIN_EMAILS` (the admin accounts, comma separated) sits
+Never in git. `ADMIN_EMAILS` (more admin accounts, comma separated) sits
 next to it in Vercel (Production and Preview) and in `.env.local`. Never
-in git.
+in git. The owner email in `config.accounts.ownerEmails` is an admin on
+every host (Vercel and Syngenta's own) with no setup: register it first
+on each new database, since registration does not check who owns an email.
