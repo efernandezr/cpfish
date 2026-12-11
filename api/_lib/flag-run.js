@@ -38,6 +38,10 @@ import { minRunSeconds, runCaps } from './limits.js';
 export function flagReason(run, videoEvents, submitted, config, answerEvents = []) {
   if (run.status !== 'active') return 'not-active';
   const videos = new Set(videoEvents.map((event) => event.piece)).size;
+  // TODO(Enrique), partial dives (docs/plans/partial-dive-points.md): a finish with fewer videos
+  // than pieces ranks now, so 'missing-videos' goes, and 'short-run' measures the run against the
+  // videos it watched: minRunSeconds(config, pieceIds) takes the watched piece ids. The failing
+  // tests in tests/api/flag-run.test.js ("partial dives") describe the rules.
   if (videos < config.pieces.length) return 'missing-videos';
   const durationSec = (run.finishedAt - run.startedAt) / 1000;
   if (durationSec < minRunSeconds(config)) return 'short-run';

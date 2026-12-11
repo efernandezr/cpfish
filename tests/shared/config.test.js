@@ -808,8 +808,11 @@ describe('config', () => {
       pingSec: 60,
       retryDelaysSec: [5, 15, 30, 60],
       maxQueue: 60,
-      storageKeys: { me: 'deep-harvest-me', news: 'deep-harvest-news', queue: 'deep-harvest-queue' },
+      storageKeys: { me: 'deep-harvest-me', news: 'deep-harvest-news', queue: 'deep-harvest-queue', checkpoint: 'deep-harvest-checkpoint' },
+      // Partial dives (2026-12-11): over two missed heartbeats of pingSec.
+      checkpointStaleSec: 150,
     });
+    expect(config.net.checkpointStaleSec).toBeGreaterThan(2 * config.net.pingSec);
   });
 
   it('has the projector rhythm of the Plan 4 spec, the six highlight frames at 512 by 288', () => {

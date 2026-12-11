@@ -111,14 +111,21 @@ export const BONUS_PAUSE_CARD = {
 };
 
 // Shown before Restart or Main menu from the Pause card; the safe choice comes first and takes Esc (Enrique, 2026-10-01).
-export const CONFIRM_STOP_CARD = {
-  title: 'Stop this dive?',
-  lines: ['The run stops here and all points are lost.'],
-  buttons: [
-    { id: 'back', label: 'Keep playing' },
-    { id: 'stop', label: 'Yes, stop the dive' },
-  ],
-};
+// The Stop confirmation (Enrique, 2026-10-01; partial dives 2026-12-11): an online dive that scored
+// keeps its points; a practice dive (no server run) still loses them; with nothing scored the card
+// only asks. score: the dive's score now; saved: whether leaving sends it to the board.
+export function confirmStopCard({ score, saved }) {
+  const lines =
+    score <= 0 ? ['Nothing scored yet.'] : saved ? [`Your ${formatScore(score)} points are saved to the board.`] : ['This is a practice dive: its points are not saved.'];
+  return {
+    title: 'Stop this dive?',
+    lines,
+    buttons: [
+      { id: 'back', label: 'Keep playing' },
+      { id: 'stop', label: 'Yes, stop the dive' },
+    ],
+  };
+}
 
 export const teamVideoLabel = (title) => `Team video: ${title}`;
 

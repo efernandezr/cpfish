@@ -1106,7 +1106,11 @@ export const config = {
     maxQueue: 60,
     // me: the last `me` answer (Plan 4); news: the newest news id seen; queue: the events waiting
     // to be sent.
-    storageKeys: { me: 'deep-harvest-me', news: 'deep-harvest-news', queue: 'deep-harvest-queue' },
+    storageKeys: { me: 'deep-harvest-me', news: 'deep-harvest-news', queue: 'deep-harvest-queue', checkpoint: 'deep-harvest-checkpoint' },
+    // Partial dives (2026-12-11, src/net/checkpoint.js): the open dive's counts are kept under
+    // storageKeys.checkpoint and refreshed every pingSec; one not refreshed for checkpointStaleSec
+    // belongs to a dive that ended with no exit, and goes to the server as its finish.
+    checkpointStaleSec: 150,
   },
   // The Bridge console's comms line (Plan 4f spec 4.5 and 4.6): during an online dive the game asks
   // GET /api/team/comms every pollSec; the server reports the team's runs of the last recentMinutes

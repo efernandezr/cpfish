@@ -11,7 +11,7 @@ import { createSchool, stepSchool } from './school.js';
 import { createTriggerState, checkTriggers } from './pieces.js';
 import { createQuiz, nextQuestion, spendQuestion, questionCount, balloonState, createBalloonTriggers, checkBalloons } from './quiz.js';
 import { createPests, stepPests, bumpSub, visiblePests, livePests, removePest, reviveSwarms } from './pests.js';
-import { createRunState, completePiece, recordPestTouch, recordPestHit, completeEgg, beginBonus, scoresPests, recordQuizCorrect } from './run-state.js';
+import { createRunState, completePiece, recordPestTouch, recordPestHit, completeEgg, beginBonus, scoresPests, recordQuizCorrect, savesOnLeave, finishBreakdown } from './run-state.js';
 import { checkEggs } from './eggs.js';
 import { ringTrails, checkRings, ringPass } from './rings.js';
 import { jellyPoses } from './jelly-drift.js';
@@ -66,6 +66,7 @@ import { createComms, newDive, receiveEvents, stepComms, defaultComms } from './
 import { browserStorage, loadMe, saveMe, clearMe } from '../net/session.js';
 import { createApi } from '../net/api.js';
 import { createReporter, finishOutcome } from '../net/reporter.js';
+import { dropCheckpoint, loadCheckpoints, staleCheckpoints, writeCheckpoint } from '../net/checkpoint.js';
 import {
   CONTROLS_LINE,
   CONTROLS_KEYS,
@@ -74,7 +75,7 @@ import {
   endCard,
   PAUSE_CARD,
   BONUS_PAUSE_CARD,
-  CONFIRM_STOP_CARD,
+  confirmStopCard,
   LOW_DETAIL_TOAST,
   detailButton,
   TITLE_COPY,
@@ -216,6 +217,10 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
   let endScreen = null;
   let sentFinish = null;
   let titleNotice = null;
+  // Partial dives (2026-12-11): the dive just left and the resolver of its notice, so the answer
+  // to its finish reaches the title (or the next dive's HUD) when it arrives. Null otherwise.
+  let leaving = null;
+  const checkpointKey = config.net.storageKeys.checkpoint;
   const api = createApi({ timeoutMs: config.net.timeoutMs });
   const reporter = createReporter({ api, storage, net: config.net, onDelivered });
 
@@ -301,6 +306,31 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
   // The HUD always shows Enrique's scoreRun over the run's counts.
   function refreshScore() {
     hud.setScore(scoreRun(run.counts, config));
+    keepCheckpoint();
+  }
+
+  // Partial dives, decision D3 (src/net/checkpoint.js): while an online dive is open and has
+  // scored, its counts wait in localStorage, so a dive that ends with no exit at all reaches the
+  // board on the next visit. Anything else drops this run's entry.
+  function keepCheckpoint() {
+    const runId = dive?.runId;
+    if (!runId) return;
+    const score = scoreRun(run.counts, config);
+    const breakdown = finishBreakdown(run.counts);
+    // Counts already in a finish (the queue holds it) need no checkpoint: a bonus dive writes one
+    // again only once its counts move on.
+    if (savesOnLeave(run, score) && sentFinish?.key !== JSON.stringify(breakdown)) writeCheckpoint(storage, checkpointKey, runId, { score, breakdown }, Date.now());
+    else dropCheckpoint(storage, checkpointKey, runId);
+  }
+
+  // Sends the finish of every checkpoint no tab has refreshed for checkpointStaleSec: dives that
+  // ended with no exit, here or in another tab.
+  function sendStaleCheckpoints() {
+    const stale = staleCheckpoints(loadCheckpoints(storage, checkpointKey), Date.now(), config.net.checkpointStaleSec * 1000, dive?.runId ?? null);
+    for (const { runId, score, breakdown } of stale) {
+      dropCheckpoint(storage, checkpointKey, runId);
+      reporter.send(runId, { type: 'finish', score, breakdown });
+    }
   }
 
   // Where the Golden Eggs the player has not found yet hide (the crew radio's eggs alert).
@@ -430,6 +460,16 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
     if (reporter.pending() === 0 && dive?.mode === 'online') hud.setNetStatus(null);
     if (item.event.type !== 'finish') return;
     const result = finishOutcome(answer);
+    // The finish of a dive just left: its rank goes to the title it left for, or to the HUD of the
+    // dive that Restart began.
+    // Matched on the counts too: a bonus dive's earlier finish may answer first.
+    if (leaving && leaving.dive.runId === item.runId && leaving.key === JSON.stringify(item.event.breakdown) && !(dive && dive.runId === item.runId)) {
+      const line = result.state === 'ranked' && result.rank !== null ? lastDiveNotice(result) : null;
+      if (line && dive) hud.showToast(line, 'notice');
+      leaving.resolve(line);
+      leaving = null;
+      return;
+    }
     // Only the answer to the finish the card shows counts (a bonus dive may have sent a newer one).
     const current = dive && dive.runId === item.runId && (!sentFinish || JSON.stringify(item.event.breakdown) === sentFinish.key);
     if (current) {
@@ -537,7 +577,9 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
   // the guest console's Log in and Register (Plan 4f) open the Account card on that tab and come
   // back to the title. The title opens at once with what the game knows and shows the fresh
   // account when `me` answers (src/ui/title-screen.js).
-  async function openTitle() {
+  // noticeReady (partial dives): a promise of the line for the dive just left, shown when the
+  // server answers its finish; only the first title of this call shows it.
+  async function openTitle({ noticeReady = null } = {}) {
     for (;;) {
       const ready = refreshAccount();
       news?.show('panel', latestNewsId());
@@ -550,11 +592,13 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
         notice: titleNotice,
         account,
         accountReady: ready,
+        noticeReady,
         greeting: SEASON_COPY[config.seasonal?.name]?.greeting ?? null,
         board: { load: (view) => api.leaderboard(view) },
         config,
       });
       titleNotice = null;
+      noticeReady = null;
       news?.hide();
       await ready;
       if (choice === 'leaderboard') {
@@ -699,14 +743,38 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
   // from a bonus dive (Plan 4c) when the diver surfaces, leaves for the title or closes the tab.
   // The same counts are never sent twice; the server keeps the higher score (spec 6).
   function sendFinish() {
-    const { pestHits, pestTouches, eggs, rings, chainRings, quizCorrect } = run.counts;
-    const breakdown = { pestHits, pestTouches, eggs, rings, chainRings, quizCorrect };
+    const breakdown = finishBreakdown(run.counts);
     const key = JSON.stringify(breakdown);
-    if (sentFinish?.key === key) return;
+    if (sentFinish?.key === key) {
+      if (dive?.runId) dropCheckpoint(storage, checkpointKey, dive.runId);
+      return;
+    }
     sentFinish = { key, score: scoreRun(run.counts, config) };
     // The card shows "Saving" until this finish's own answer arrives.
     if (dive) dive.result = null;
+    // The queue holds the finish from here (it writes localStorage first): no checkpoint needed.
+    if (dive?.runId) dropCheckpoint(storage, checkpointKey, dive.runId);
     report(dive, { type: 'finish', score: sentFinish.score, breakdown });
+  }
+
+  // Partial dives (Enrique, 2026-12-11, docs/plans/partial-dive-points.md): Restart, Main menu and
+  // a closed tab save an open dive's points with a finish for the counts as they are; the server
+  // ranks it by its score like any dive. A practice dive or one at 0 points sends nothing.
+  // Returns a promise of the notice line for the title (the finish's rank, or null), or null when
+  // nothing was sent.
+  function leaveDive() {
+    if (!dive || dive.mode === 'practice' || !savesOnLeave(run, scoreRun(run.counts, config))) return null;
+    const key = JSON.stringify(finishBreakdown(run.counts));
+    // Counts already sent (a bonus dive that scored nothing since): nothing new to wait for.
+    if (sentFinish?.key === key) {
+      sendFinish();
+      return null;
+    }
+    const notice = new Promise((resolve) => {
+      leaving = { dive, key, resolve };
+    });
+    sendFinish();
+    return notice;
   }
 
   // After the last video: let its zone bloom, then open the End card over the stopped tank. From a
@@ -964,21 +1032,24 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
             choice = null;
           }
           if (!run.bonus && (choice === 'restart' || choice === 'menu')) {
-            // Enrique, 2026-10-01: stopping a dive loses the points, so ask first; "back" and Esc return to the Pause card.
-            const sure = await showCard(uiRoot, CONFIRM_STOP_CARD, { closeOnEscape: true });
+            // Enrique, 2026-10-01: ask before stopping a dive; "back" and Esc return to the Pause
+            // card. Partial dives (2026-12-11): the card says the points are saved.
+            const score = scoreRun(run.counts, config);
+            const sure = await showCard(uiRoot, confirmStopCard({ score, saved: Boolean(dive) && dive.mode !== 'practice' }), { closeOnEscape: true });
             if (sure !== 'stop') choice = null;
           }
         } while (choice === null);
         news?.hide();
         if (choice === 'restart') {
+          leaveDive();
           reset();
           hud.startHintTimer();
           beginDive();
         } else if (choice === 'menu') {
-          if (run.bonus) sendFinish();
+          const noticeReady = leaveDive();
           reset();
           applyFlow(sendFlow(flow, 'menu'));
-          openTitle();
+          openTitle({ noticeReady });
         }
         return choice;
       }).then((choice) => (
@@ -1003,19 +1074,33 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
       // config.net.pingSec while the tab is visible and the dive's run is still open (the server
       // refuses pings once the run is finished, bonus dive included; the second finish moves its
       // last_seen_at instead).
+      // Partial dives: a dive an earlier visit left with no exit goes out as its finish first.
+      sendStaleCheckpoints();
       reporter.resume();
       setInterval(() => {
         if (document.visibilityState === 'visible' && dive?.runId && !run.finished) reporter.ping(dive.runId);
+      }, config.net.pingSec * 1000);
+      // The checkpoint heartbeat (visible or not, so a tab in the background is not taken for a
+      // dead one): this dive's entry stays fresh, and another tab's dead dive goes out.
+      setInterval(() => {
+        keepCheckpoint();
+        sendStaleCheckpoints();
       }, config.net.pingSec * 1000);
       // The comms poll (Plan 4f): the team's recent dives for the console while the player drives.
       setInterval(() => {
         if (document.visibilityState === 'visible' && acceptsInput(flow)) pollComms();
       }, config.comms.pollSec * 1000);
-      // A tab closed or left during a bonus dive sends its finish on the way out (Plan 4c spec 5.4):
-      // the queue saves it to localStorage first, the fetch asks to outlive the page (keepalive),
-      // and what does not get through goes on the next load through reporter.resume().
+      // A tab closed or left during an open dive sends its finish on the way out (Plan 4c spec 5.4
+      // for the bonus dive; partial dives, 2026-12-11, for any open dive): the queue saves it to
+      // localStorage first, the fetch asks to outlive the page (keepalive), and what does not get
+      // through goes on the next load through reporter.resume().
       window.addEventListener('pagehide', () => {
-        if (run.bonus && dive?.runId) sendFinish();
+        if (dive?.runId) leaveDive();
+      });
+      // A tab back from sleep or the background refreshes its checkpoint at once, so a tab loaded
+      // meanwhile does not take its live dive for a dead one before the next heartbeat.
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') keepCheckpoint();
       });
       titleAfter.then(() => {
         // The sound button and the sound arrive with the title screen. The browser may hold the

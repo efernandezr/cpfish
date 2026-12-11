@@ -30,9 +30,12 @@ const LABELS = { start: TITLE_COPY.start, howto: TITLE_COPY.howTo, leaderboard: 
 // arrow-key loop. board: { load } for the docked leaderboard (src/ui/title-board.js), shown from
 // config.teams.titlePanel.minWidthPx of window width; its Full leaderboard resolves 'leaderboard'.
 // greeting: the season's line above the console (string), or null for none. copy: the clipboard helper (a fake in tests).
+// noticeReady (partial dives, 2026-12-11): a promise of a notice that arrives after the title opened
+// (the answer to the finish of a dive just left), shown when it resolves to a line; null keeps the
+// line as it is.
 export function showTitleScreen(
   root,
-  { artUrl, logoUrl, endorseUrl, reducedMotion = false, notice = null, account = { mode: 'offline', me: null }, greeting = null, accountReady = null, board = null, config, now = () => new Date(), copy = copyText, doc = document } = {},
+  { artUrl, logoUrl, endorseUrl, reducedMotion = false, notice = null, account = { mode: 'offline', me: null }, greeting = null, accountReady = null, noticeReady = null, board = null, config, now = () => new Date(), copy = copyText, doc = document } = {},
 ) {
   return new Promise((resolve) => {
     let current = account;
@@ -239,6 +242,11 @@ export function showTitleScreen(
       if (done || !fresh) return;
       current = fresh;
       view = titleView(current, now());
+      apply();
+    });
+    noticeReady?.then((line) => {
+      if (done || !line) return;
+      notice = line;
       apply();
     });
   });

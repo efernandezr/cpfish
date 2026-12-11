@@ -1,7 +1,8 @@
 # Partial dive points: plan for Enrique's approval
 
-Status: proposal, 2026-12-11. Nothing in the game or the API has changed. Branch
-`claude/partial-points-986ce3`.
+Status: approved by Enrique on 2026-12-11 with the five recommended options (D1 to D5) and
+built on branch `claude/partial-points-986ce3`, except his `flagReason` rule (see "Built" at the
+end). Not pushed, merged or deployed.
 
 ## L0 Outcome
 
@@ -236,3 +237,39 @@ Risks:
 3. CSV column; system map line for the finish's new callers.
 4. Full test run, the pane check on port 3002, commit on this branch. No push,
    merge or deploy without his word.
+
+## Built (2026-12-11)
+
+- `api/_lib/limits.js`: `minRunSeconds(config, pieceIds)`, the watched pieces only (all when left
+  out).
+- `src/game/run-state.js`: `savesOnLeave(run, score)` and `finishBreakdown(counts)`.
+- `src/net/checkpoint.js`: one localStorage entry per run, refreshed on every score change and
+  every `net.pingSec`; entries older than `net.checkpointStaleSec` (150 s) go out as finishes on
+  load and on each heartbeat, never the run this tab plays.
+- `src/game/game.js`: `leaveDive()` from Pause, Restart; Pause, Main menu; and `pagehide` for any
+  open dive. The title shows the rank when the finish's answer arrives (`noticeReady` in
+  `src/ui/title-screen.js`); after Restart the new dive's HUD shows it as a toast.
+- `src/ui/copy.js`: `confirmStopCard({ score, saved })`: "Your N points are saved to the board.",
+  the practice line, or "Nothing scored yet."
+- CSV: "complete runs" after "finished runs" (`reportRows(db, pieceCount)`).
+- `docs/system-map.md`: the Network and Functions rows.
+
+Waiting on Enrique: `flagReason` in `api/_lib/flag-run.js` (the TODO marks the place). Until he
+writes it, a partial finish is still flagged `missing-videos`, and 10 tests fail on purpose (7 in
+`tests/api/flag-run.test.js`, 3 in `tests/api/events.test.js`). A trial rule (drop the
+`missing-videos` line; pass the watched pieces to `minRunSeconds`) made all 49 of those tests pass
+and was then removed again.
+
+Checked on port 3002 with that trial rule in place for the check only: the confirmation card
+reads "Nothing scored yet." at 0 points and a 0-point leave sent no finish; a checkpoint for a dead
+dive with two videos went out on reload, ranked 3rd with 2,100, and the title showed "Your last
+dive reached the board: rank 3, best score 2,100." Not checked in the pane: a leave with points from
+the Pause card or a closed tab (driving the sub in a hidden pane moves it one frame per key press);
+the unit tests and the review cover that path.
+
+Review (one fresh reviewer, 2026-12-11), fixed: a checkpoint no longer holds counts already sent in
+a finish (a bonus dive writes one again only when its counts move on); the title notice after a
+bonus leave matches the finish by its counts, not only its run; a tab back from sleep or the
+background refreshes its checkpoint at once (`visibilitychange`). Left as is: a dive that scored
+while its server run is still starting (the first second or two) and whose tab closes then sends
+nothing.

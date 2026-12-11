@@ -69,12 +69,6 @@ describe('flagReason (baseline)', () => {
     expect(flagReason(run(300, 'flagged'), allVideos, honest, config)).toBe('not-active');
   });
 
-  it('flags a run with fewer video events than pieces, counting each piece once', () => {
-    expect(flagReason(run(), allVideos.slice(0, 4), honest, config)).toBe('missing-videos');
-    const repeated = [...allVideos.slice(0, 4), { ...allVideos[0] }];
-    expect(flagReason(run(), repeated, honest, config)).toBe('missing-videos');
-  });
-
   it('flags a run shorter than the team videos laid end to end', () => {
     expect(flagReason(run(39.9), allVideos, honest, config)).toBe('short-run');
     expect(flagReason(run(40), allVideos, honest, config)).toBeNull();
@@ -102,6 +96,51 @@ describe('flagReason (baseline)', () => {
   it('never trusts a client video count: the score is checked against the server events', () => {
     const claimed = { score: honest.score, breakdown: { ...honest.breakdown, videos: 5 } };
     expect(flagReason(run(), allVideos, claimed, config)).toBeNull();
-    expect(flagReason(run(), allVideos.slice(0, 4), claimed, config)).toBe('missing-videos');
+    // Four server videos: the five-video score no longer adds up.
+    expect(flagReason(run(), allVideos.slice(0, 4), claimed, config)).toBe('score-mismatch');
+  });
+});
+
+// Partial dives (Enrique, 2026-12-11, docs/plans/partial-dive-points.md): a player who leaves before
+// the fifth piece keeps the points. These describe the rules Enrique writes into flagReason:
+// no 'missing-videos' any more, and 'short-run' measured against the videos the run watched.
+describe('flagReason (partial dives)', () => {
+  // Pieces 1 and 3 watched, each counted once however often its event came.
+  const twoVideos = [allVideos[0], allVideos[2]];
+  const partial = (breakdown, videos = 2) => {
+    const full = { pestHits: 0, pestTouches: 0, eggs: 0, rings: 0, chainRings: 0, quizCorrect: 0, ...breakdown };
+    return { score: scoreRun({ videos, ...full }, config), breakdown: full };
+  };
+
+  it('ranks a dive left after two videos, scored with two videos', () => {
+    const left = partial({ pestHits: 12, pestTouches: 1, eggs: 1, rings: 4, chainRings: 2 });
+    expect(left.score).toBe(2000 + 12 * 50 - 25 + 250 + 4 * 25 + 2 * 25);
+    expect(flagReason(run(), twoVideos, left, config)).toBeNull();
+  });
+
+  it('ranks a dive left before any video, from its pests, rings and answers alone', () => {
+    const answers = [{ questionId: 1, correct: true }];
+    expect(flagReason(run(120), [], partial({ pestHits: 20, rings: 3, quizCorrect: 1 }, 0), config, answers)).toBeNull();
+  });
+
+  it('counts a repeated video event once', () => {
+    expect(flagReason(run(), [allVideos[0], { ...allVideos[0] }], partial({}, 1), config)).toBeNull();
+  });
+
+  it('measures short-run against the watched videos only', () => {
+    // Two 8 s videos: 16 s at least.
+    expect(flagReason(run(15.9), twoVideos, partial({}), config)).toBe('short-run');
+    expect(flagReason(run(16), twoVideos, partial({}), config)).toBeNull();
+    expect(flagReason(run(0.5), [], partial({ pestHits: 1 }, 0), config)).toBeNull();
+  });
+
+  it('flags a partial score that claims more videos than the server holds', () => {
+    expect(flagReason(run(), twoVideos, partial({ pestHits: 3 }, 5), config)).toBe('score-mismatch');
+  });
+
+  it('keeps every cap for a partial dive', () => {
+    expect(flagReason(run(60), twoVideos, partial({ pestHits: 41 }), config)).toBe('too-many-hits');
+    expect(flagReason(run(60), twoVideos, partial({ pestTouches: 61 }), config)).toBe('too-many-touches');
+    expect(flagReason(run(), twoVideos, partial({ eggs: 3 }), config)).toBe('too-many-eggs');
   });
 });

@@ -8,6 +8,8 @@ export function reportColumns(config) {
     'hidden',
     'runs',
     'finished runs',
+    // Partial dives (2026-12-11): finished with every video; finished runs also count dives left early.
+    'complete runs',
     'flagged runs',
     'best score',
     `videos watched (max ${config.pieces.length})`,
@@ -30,7 +32,7 @@ export function csvCell(value) {
 }
 
 // rows: one per player (api/_lib/boards.js, reportRows): { name, email, team (null without one), hidden, runs,
-// finishedRuns, flaggedRuns, bestScore (null without a finished run), videosWatched, eggsFound,
+// finishedRuns, completeRuns, flaggedRuns, bestScore (null without a finished run), videosWatched, eggsFound,
 // ringsPassed, chainRings, quizCorrect (Plans 4b and 4d: the most of each in one finished run),
 // minutesPlayed }. A byte order mark first, so Excel reads accented names as UTF-8; lines end in
 // CRLF; minutes with one decimal.
@@ -44,6 +46,7 @@ export function reportCsv(rows, config) {
       row.hidden ? 'yes' : 'no',
       row.runs,
       row.finishedRuns,
+      row.completeRuns,
       row.flaggedRuns,
       row.bestScore,
       row.videosWatched,

@@ -46,6 +46,20 @@ export function scoresPests(run) {
   return !run.finished || run.bonus;
 }
 
+// Partial dives (Enrique, 2026-12-11, docs/plans/partial-dive-points.md): leaving a dive (Restart,
+// Main menu, a closed tab) saves its points when the dive is still open (before the finish, or a
+// bonus dive) and has scored. A dive left at 0 points sends nothing, so no 0-point row reaches the
+// board. score: scoreRun over run.counts.
+export function savesOnLeave(run, score) {
+  return scoresPests(run) && score > 0;
+}
+
+// The finish event's breakdown: the counts without videos (the server counts its own video events).
+export function finishBreakdown(counts) {
+  const { pestHits, pestTouches, eggs, rings, chainRings, quizCorrect } = counts;
+  return { pestHits, pestTouches, eggs, rings, chainRings, quizCorrect };
+}
+
 export function recordPestHit(run, count = 1) {
   if (!scoresPests(run) || count <= 0) return run;
   return { ...run, counts: { ...run.counts, pestHits: run.counts.pestHits + count } };
