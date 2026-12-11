@@ -9,12 +9,13 @@ import {
   membersCount,
   teamBehindLine,
   shareCopiesLine,
-  shareTeamText,
+  inviteText,
   diveTime,
 } from '../ui/copy.js';
 import { teamTile } from '../ui/team-icons.js';
 import { copyText, showCopied, LINK_ICON } from '../ui/share.js';
 import { showAccountScreen } from '../ui/account-screen.js';
+import { inviteLink } from '../../shared/invite-code.js';
 import { teamDisplayName, teamSubName, cleanTeamName, validNickname } from '../../shared/team-rules.js';
 
 // The team page, team.html (Plan 4 spec 4.3, mockups 13 and 14), a plain page without three.js.
@@ -23,7 +24,10 @@ import { teamDisplayName, teamSubName, cleanTeamName, validNickname } from '../.
 // click confirms either) and Edit nickname. Without a session the Account card opens first; a
 // player without a team gets a line pointing back to the game. api: src/net/api.js; config: the
 // shared config; copy: the clipboard helper (a fake in tests). Resolves once the first view shows.
-export async function mountTeamPage(root, { api, config, copy = copyText, doc = document }) {
+export async function mountTeamPage(
+  root,
+  { api, config, copy = copyText, doc = document, origin = doc.defaultView?.location?.origin ?? window.location.origin, navigate = (url) => { doc.defaultView.location.href = url; } },
+) {
   doc.title = TEAM_PAGE_COPY.pageTitle;
   root.className = 'page-shell';
 
@@ -240,14 +244,14 @@ export async function mountTeamPage(root, { api, config, copy = copyText, doc = 
     behind.textContent = teamBehindLine(team);
     aside.append(identity, stats, behind);
     if (isCaptain) aside.append(nicknameForm(team));
-    const text = shareTeamText(team, config.share.url);
+    const text = inviteText(team, inviteLink(origin, team.inviteCode));
     const share = doc.createElement('div');
     share.className = 'page-share';
     const button = doc.createElement('button');
     button.type = 'button';
     button.className = 'card__button card__button--secondary card__button--icon page-share__button';
     button.innerHTML = LINK_ICON;
-    button.append(SHARE_COPY.button);
+    button.append(TEAM_PAGE_COPY.invite);
     const copies = doc.createElement('span');
     copies.className = 'page-muted page-share__text';
     copies.textContent = shareCopiesLine(text);
@@ -257,6 +261,33 @@ export async function mountTeamPage(root, { api, config, copy = copyText, doc = 
     });
     share.append(button, copies);
     aside.append(share);
+    const leaveError = doc.createElement('p');
+    leaveError.className = 'account__error';
+    leaveError.setAttribute('role', 'alert');
+    const leave = doc.createElement('button');
+    leave.type = 'button';
+    leave.className = 'page-action page-action--remove page-leave';
+    leave.textContent = TEAM_PAGE_COPY.leave;
+    let armed = false;
+    leave.addEventListener('click', async () => {
+      if (!armed) {
+        armed = true;
+        leave.textContent = TEAM_PAGE_COPY.leaveConfirm;
+        return;
+      }
+      leave.disabled = true;
+      leaveError.textContent = '';
+      const answer = await api.leaveTeam();
+      if (answer.status === 204 || answer.status === 200) {
+        navigate('/');
+        return;
+      }
+      leaveError.textContent = TEAM_PAGE_COPY.failed;
+      leave.disabled = false;
+      armed = false;
+      leave.textContent = TEAM_PAGE_COPY.leave;
+    });
+    aside.append(leave, leaveError);
     return aside;
   }
 

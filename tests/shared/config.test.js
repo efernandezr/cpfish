@@ -799,8 +799,8 @@ describe('config', () => {
     expect(new Set(config.teams.colors).size).toBe(8);
   });
 
-  it('has the share link and the news limits', () => {
-    expect(config.share).toEqual({ url: 'https://deep-harvest.vercel.app' });
+  it('has the news limits and no fixed share link', () => {
+    expect(config.share).toBeUndefined();
     expect(config.news).toEqual({ maxChars: 280, show: 10 });
   });
 

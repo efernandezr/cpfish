@@ -10,8 +10,8 @@ const flush = async () => {
 };
 const domain = config.accounts.allowedDomains[0];
 const ADMIN = { player: { id: 'boss', name: 'Org Admin', email: `org.admin@${domain}`, role: 'admin', hidden: false }, team: null, settings: {}, news: {} };
-const GAUCHOS = { id: 't1', name: 'DM Argentina', nickname: 'Los Gauchos', icon: 'compass', color: '#eb8200', captain: { id: 'lucia', name: 'Lucia Romero' }, members: 2, finishers: 1, total: 5120 };
-const EMPTY = { id: 't2', name: 'Drupal', nickname: null, icon: 'wave', color: '#ffaa00', captain: null, members: 0, finishers: 0, total: 0 };
+const GAUCHOS = { id: 't1', name: 'DM Argentina', nickname: 'Los Gauchos', icon: 'compass', color: '#eb8200', captain: { id: 'lucia', name: 'Lucia Romero' }, inviteCode: 'K7QM2P', madeByPlayer: true, members: 2, finishers: 1, total: 5120 };
+const EMPTY = { id: 't2', name: 'Drupal', nickname: null, icon: 'wave', color: '#ffaa00', captain: null, inviteCode: 'ZZ2222', madeByPlayer: false, members: 0, finishers: 0, total: 0 };
 const ANA = { id: 'ana', name: 'Ana Silva', email: `ana.silva@${domain}`, team: { id: 't1', name: 'DM Argentina', nickname: 'Los Gauchos', icon: 'compass', color: '#eb8200' }, role: 'player', hidden: false, runs: 4, bestScore: 6450, lastDiveAt: '2026-12-04T09:40:00.000Z' };
 const LUCIA = { ...ANA, id: 'lucia', name: 'Lucia Romero', email: `lucia.romero@${domain}` };
 
@@ -99,6 +99,15 @@ describe('mountAdminPage: Teams', () => {
     expect([...rows[1].cells].slice(1, 4).map((cell) => cell.textContent)).toEqual([ADMIN_COPY.noNickname, 'Drupal', ADMIN_COPY.noCaptain]);
     expect(rows[0].querySelector('.page-action--off').title).toBe(ADMIN_COPY.onlyEmpty);
     expect(rows[1].querySelector('.page-action--remove')).not.toBeNull();
+  });
+
+  it('shows each teams invite link from the pages origin and marks player-made teams', async () => {
+    await open(fakeApi(), { origin: 'https://test.example' });
+    const rows = [...root.querySelectorAll('.admin-table tbody tr')];
+    expect(rows[0].cells[7].textContent).toBe(`https://test.example/?join=K7QM2P ${ADMIN_COPY.playerMade}`);
+    expect(rows[1].cells[7].textContent).toBe('https://test.example/?join=ZZ2222');
+    expect(rows[0].textContent).toContain(ADMIN_COPY.playerMade);
+    expect(rows[1].textContent).not.toContain(ADMIN_COPY.playerMade);
   });
 
   it('creates a team with icon, color and a captain email', async () => {

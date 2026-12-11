@@ -499,7 +499,7 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
   async function shareDive() {
     if (!endScreen) return;
     const team = account.mode === 'in' ? account.me?.team : null;
-    const text = shareDiveText({ score: sentFinish?.score ?? scoreRun(run.counts, config), team }, config.share.url);
+    const text = shareDiveText({ score: sentFinish?.score ?? scoreRun(run.counts, config), team }, window.location.origin);
     const copied = await copyText(text);
     if (copied) showCopied(uiRoot, { ms: config.hud.toastMs });
     else endScreen?.showShareFallback(text);

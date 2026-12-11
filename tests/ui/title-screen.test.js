@@ -258,10 +258,10 @@ describe('showTitleScreen', () => {
 
   it('copies the game link from Share and shows Copied, staying on the title', async () => {
     const copy = vi.fn(async () => true);
-    const { settled } = open({ copy });
+    const { settled } = open({ copy, origin: 'https://test.example' });
     item('share').click();
     await flush();
-    expect(copy).toHaveBeenCalledWith(config.share.url, expect.anything());
+    expect(copy).toHaveBeenCalledWith('https://test.example', expect.anything());
     expect(root.querySelector('.copied-toast').textContent).toBe(SHARE_COPY.copied);
     expect(settled()).toBeNull();
     expect(root.querySelector('.title-screen')).not.toBeNull();

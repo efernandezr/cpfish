@@ -33,7 +33,7 @@ import {
   TITLE_BOARD_COPY,
   TEAM_PAGE_COPY,
   shareDiveText,
-  shareTeamText,
+  inviteText,
   emailLocalError,
   LOADING_COPY,
   DIVE_NOTES,
@@ -404,14 +404,14 @@ describe('copy', () => {
   });
 
   it('words the Share texts with the game link', () => {
-    const url = config.share.url;
+    const url = 'https://test.example';
     const gauchos = { name: 'DM Argentina', nickname: 'Los Gauchos', rank: 4 };
     expect(shareDiveText({ score: 6450, team: gauchos }, url)).toBe(`I scored 6,450 in Deep Harvest. Los Gauchos (DM Argentina) is rank 4. Come and dive: ${url}`);
     expect(shareDiveText({ score: 6450, team: { ...gauchos, rank: null, behind: null } }, url)).toBe(
       `I scored 6,450 in Deep Harvest. Come and dive: ${url}`,
     );
     expect(shareDiveText({ score: 100, team: null }, url)).toBe(`I scored 100 in Deep Harvest. Come and dive: ${url}`);
-    expect(shareTeamText(gauchos, url)).toBe(`Los Gauchos (DM Argentina) is rank 4 in Deep Harvest. Come and dive: ${url}`);
+    expect(inviteText(gauchos, `${url}/?join=K7QM2P`)).toBe('Join Los Gauchos (DM Argentina) in Deep Harvest: https://test.example/?join=K7QM2P');
   });
 
   it('words the email field error with the domain', () => {

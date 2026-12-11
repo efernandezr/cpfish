@@ -558,11 +558,8 @@ export function shareDiveText({ score, team }, url) {
   return parts.join(' ');
 }
 
-// From the team page: "Los Gauchos (DM Argentina) is rank 4 in Deep Harvest. Come and dive: <url>".
-export function shareTeamText(team, url) {
-  const where = team.rank ? `is rank ${team.rank} in Deep Harvest.` : `is in Deep Harvest.`;
-  return `${teamFullName(team)} ${where} ${comeAndDive(url)}`;
-}
+// From the team page: "Join Los Gauchos (DM Argentina) in Deep Harvest: <link>".
+export const inviteText = (team, link) => `Join ${teamFullName(team)} in Deep Harvest: ${link}`;
 
 // Email fields (spec 4.2): the player types the part before the fixed suffix.
 export const emailSuffix = (domain) => `@${domain}`;
@@ -642,6 +639,9 @@ export const TEAM_PAGE_COPY = {
   loading: 'Loading the team...',
   offline: 'The team could not load. Try again in a moment.',
   failed: 'That did not work. Try again in a moment.',
+  invite: 'Copy invite link',
+  leave: 'Leave team',
+  leaveConfirm: 'Sure? Leave',
 };
 export const nicknameHint = (min, max, name) => `${min} to ${max} characters. Shown big on every board; ${name} stays under it.`;
 export const nicknameError = (min, max) => `Use ${min} to ${max} characters.`;
@@ -679,6 +679,8 @@ export const ADMIN_COPY = {
   save: 'Save',
   // Teams
   teamsTitle: 'Teams',
+  inviteLink: 'Invite link',
+  playerMade: 'Player-made',
   teamSearch: 'Search by nickname or team name',
   nickname: 'Nickname',
   functionalName: 'Functional name',

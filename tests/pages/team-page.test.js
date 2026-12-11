@@ -3,10 +3,10 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { config } from '../../shared/config.js';
 import { mountTeamPage } from '../../src/pages/team-page.js';
-import { TEAM_PAGE_COPY, ACCOUNT_COPY, TITLE_COPY, shareTeamText, nicknameHint } from '../../src/ui/copy.js';
+import { TEAM_PAGE_COPY, ACCOUNT_COPY, TITLE_COPY, nicknameHint } from '../../src/ui/copy.js';
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
-const TEAM = { id: 't1', name: 'DM Argentina', nickname: 'Los Gauchos', icon: 'compass', color: '#eb8200', captainId: 'lucia' };
+const TEAM = { inviteCode: 'K7QM2P', id: 't1', name: 'DM Argentina', nickname: 'Los Gauchos', icon: 'compass', color: '#eb8200', captainId: 'lucia' };
 const ME = (id) => ({
   player: { id, name: id === 'ana' ? 'Ana Silva' : 'Lucia Romero', email: 'x', role: 'player', hidden: false },
   team: { ...TEAM, members: 3, finishers: 2, total: 25600, rank: 4, behind: { team: { id: 'd', name: 'Drupal', nickname: null, icon: 'wave', color: '#ffaa00' }, points: 180 } },
@@ -73,7 +73,7 @@ describe('mountTeamPage', () => {
     expect([...root.querySelectorAll('.page-stat')].map((tile) => tile.textContent)).toEqual(['Rank4', 'Total25,600', 'Members3 of 20']);
     expect(root.querySelector('.page-behind').textContent).toBe('180 behind Drupal.');
     expect(root.querySelector('.page-form')).toBeNull();
-    expect(root.querySelector('.page-action')).toBeNull();
+    expect(root.querySelector('.page-table .page-action')).toBeNull();
   });
 
   it('gives the captain Make captain and Remove on the other rows, each asking a second click', async () => {
@@ -138,15 +138,42 @@ describe('mountTeamPage', () => {
     expect(root.querySelector('.page-form .account__error').textContent).toMatch(/2 to 24/);
   });
 
-  it('copies the team Share text and shows it', async () => {
+  it('lets every member copy the invite link', async () => {
     const copy = vi.fn(async () => true);
-    await mountTeamPage(root, { api: fakeApi('ana'), config, copy });
-    const text = shareTeamText({ ...TEAM, rank: 4 }, config.share.url);
+    await mountTeamPage(root, { api: fakeApi('ana'), config, copy, origin: 'https://test.example' });
+    const text = 'Join Los Gauchos (DM Argentina) in Deep Harvest: https://test.example/?join=K7QM2P';
+    expect(root.querySelector('.page-share__button').textContent).toBe(TEAM_PAGE_COPY.invite);
     expect(root.querySelector('.page-share__text').textContent).toBe(`Copies: ${text}`);
     root.querySelector('.page-share__button').click();
     await flush();
     expect(copy).toHaveBeenCalledWith(text, expect.anything());
     expect(document.querySelector('.copied-toast')).not.toBeNull();
+  });
+
+  it('leaves the team on a second click and goes to the game', async () => {
+    const api = fakeApi('ana', { leaveTeam: vi.fn(async () => ({ status: 204, body: null })) });
+    const navigate = vi.fn();
+    await mountTeamPage(root, { api, config, navigate });
+    const leave = root.querySelector('.page-leave');
+    expect(leave.textContent).toBe(TEAM_PAGE_COPY.leave);
+    leave.click();
+    expect(leave.textContent).toBe(TEAM_PAGE_COPY.leaveConfirm);
+    expect(api.leaveTeam).not.toHaveBeenCalled();
+    leave.click();
+    await flush();
+    expect(api.leaveTeam).toHaveBeenCalledTimes(1);
+    expect(navigate).toHaveBeenCalledWith('/');
+  });
+
+  it('stays and says so when leaving fails', async () => {
+    const api = fakeApi('ana', { leaveTeam: vi.fn(async () => ({ status: 500, body: null })) });
+    const navigate = vi.fn();
+    await mountTeamPage(root, { api, config, navigate });
+    root.querySelector('.page-leave').click();
+    root.querySelector('.page-leave').click();
+    await flush();
+    expect(navigate).not.toHaveBeenCalled();
+    expect(root.querySelector('.page-panel--side .account__error').textContent).toBe(TEAM_PAGE_COPY.failed);
   });
 
   it('opens the Account card without a session, and points a player without a team back to the game', async () => {
