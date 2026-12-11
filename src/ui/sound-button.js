@@ -1,22 +1,19 @@
-import { SOUND_COPY, soundButtonLabel } from './copy.js';
+import { SOUND_COPY, soundButtonLabel, soundButtonTitle } from './copy.js';
 import { nextMode, readMode, writeMode } from '../game/sound-mode.js';
 
-// The sound button, the dial (Plan 4i spec 3.4, from Plan 2b's mute button): a round button at the
-// top right, over every other layer of the UI, so it is there on the title, in the tank, during a
-// video or a card and on the End card. One click moves to the next mode (song, jingle in the season, water, off);
-// cycle() does the same for the M key. data-mode carries the mode for the styles (one of three
-// icons shows, the ring takes the mode's colour). On every change a chip to the left names the
-// mode for audio.chipMs, and a live region reads it to screen readers. The choice is kept in
-// localStorage (src/game/sound-mode.js, which also migrates the Plan 2b mute key); a browser that
-// refuses storage just forgets it.
-const ICONS = {
-  song: '<svg class="sound-button__icon sound-button__icon--song" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
-  jingle:
-    '<svg class="sound-button__icon sound-button__icon--jingle" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17c1-2 1-4 1-7a5 5 0 0 1 10 0c0 3 0 5 1 7z"/><path d="M4 17h16"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>',
-  water:
-    '<svg class="sound-button__icon sound-button__icon--water" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 8c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2 13c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2 18c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></svg>',
-  off: '<svg class="sound-button__icon sound-button__icon--off" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M16 9l5 5M21 9l-5 5"/></svg>',
-};
+// The sound button, the now playing pill (the Plan 4i dial, redrawn on 2026-12-11 so players notice
+// it and know what it does): a pill at the top right, over every other layer of the UI, so it is
+// there on the title, in the tank, during a video or a card and on the End card. It shows four
+// equalizer bars in the mode's colour, the mode's name and an M key cap. One click moves to the
+// next mode (song, jingle in the season, water, off); cycle() does the same for the M key; the
+// hover hint names the next mode. The bars move only while the sound really plays (isPlaying,
+// asked every audio.playingPollMs; the browser may hold the sound until the first gesture), and
+// lie flat on off. On narrow screens the pill folds to a round button with the bars, and the chip
+// to its left names the new mode for audio.chipMs instead. A live region reads every change to
+// screen readers. On a browser's first visit a tag under the pill points at it for audio.nudgeMs or
+// until the first change; audio.nudgeKey marks it seen. The choice is kept in localStorage
+// (src/game/sound-mode.js, which also migrates the Plan 2b mute key); a browser that refuses
+// storage just forgets it.
 
 function browserStorage() {
   try {
@@ -26,46 +23,95 @@ function browserStorage() {
   }
 }
 
+function nudgeSeen(storage, key) {
+  try {
+    if (storage?.getItem(key) != null) return true;
+    storage?.setItem(key, '1');
+  } catch {
+    // Storage refused: the nudge shows on this visit and may show again on the next.
+  }
+  return false;
+}
+
 export function createSoundButton(
   root,
-  { audio, onChange = () => {}, storage = browserStorage(), doc = document, setTimer = (fn, ms) => setTimeout(fn, ms), clearTimer = (id) => clearTimeout(id) },
+  {
+    audio,
+    onChange = () => {},
+    isPlaying = () => true,
+    storage = browserStorage(),
+    doc = document,
+    setTimer = (fn, ms) => setTimeout(fn, ms),
+    clearTimer = (id) => clearTimeout(id),
+    setEvery = (fn, ms) => setInterval(fn, ms),
+    clearEvery = (id) => clearInterval(id),
+  },
 ) {
   const wrap = doc.createElement('div');
   wrap.className = 'sound';
   wrap.innerHTML = `
     <span class="sound__chip" aria-hidden="true"></span>
-    <button type="button" class="sound-button">${ICONS.song}${ICONS.jingle}${ICONS.water}${ICONS.off}</button>
+    <button type="button" class="sound-button">
+      <span class="sound-button__eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span class="sound-button__name" aria-hidden="true"></span>
+      <span class="sound-button__key" aria-hidden="true">M</span>
+    </button>
+    <span class="sound__nudge" aria-hidden="true"></span>
     <span class="sound__live" role="status" aria-live="polite"></span>`;
   const chip = wrap.querySelector('.sound__chip');
   const button = wrap.querySelector('.sound-button');
+  const name = wrap.querySelector('.sound-button__name');
+  const nudge = wrap.querySelector('.sound__nudge');
   const live = wrap.querySelector('.sound__live');
-  button.title = SOUND_COPY.title;
+  nudge.textContent = SOUND_COPY.nudge;
   root.append(wrap);
 
   let mode = readMode(storage, audio);
   let chipTimer = null;
+  let nudgeTimer = null;
+
+  function showPlaying() {
+    button.classList.toggle('is-playing', mode !== 'off' && Boolean(isPlaying()));
+  }
 
   function show() {
     button.dataset.mode = mode;
     button.setAttribute('aria-label', soundButtonLabel(mode));
+    button.title = soundButtonTitle(nextMode(mode, audio));
+    name.textContent = SOUND_COPY.names[mode];
+    showPlaying();
   }
   show();
+  const poll = setEvery(showPlaying, audio.playingPollMs);
+
+  function hideNudge() {
+    clearTimer(nudgeTimer);
+    nudgeTimer = null;
+    nudge.classList.remove('is-shown');
+  }
+
+  if (!nudgeSeen(storage, audio.nudgeKey)) {
+    nudge.classList.add('is-shown');
+    nudgeTimer = setTimer(hideNudge, audio.nudgeMs);
+  }
 
   function announce() {
-    const name = SOUND_COPY.names[mode];
-    chip.textContent = name;
+    const label = SOUND_COPY.names[mode];
+    chip.textContent = label;
     chip.classList.add('is-shown');
-    live.textContent = name;
+    live.textContent = label;
     clearTimer(chipTimer);
     chipTimer = setTimer(() => chip.classList.remove('is-shown'), audio.chipMs);
   }
 
   function setMode(next) {
     mode = next;
+    // The new mode's source answers isPlaying() once onChange has switched it.
+    onChange(mode);
     show();
     announce();
+    hideNudge();
     writeMode(storage, audio, mode);
-    onChange(mode);
   }
 
   const cycle = () => setMode(nextMode(mode, audio));
@@ -83,6 +129,8 @@ export function createSoundButton(
     cycle,
     dispose: () => {
       clearTimer(chipTimer);
+      clearTimer(nudgeTimer);
+      clearEvery(poll);
       wrap.remove();
     },
   };

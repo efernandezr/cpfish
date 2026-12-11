@@ -1022,6 +1022,7 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
         // sound until the first key press or click; the player shell waits for it.
         soundButton = createSoundButton(uiRoot, {
           audio: config.audio,
+          isPlaying: () => sound.playing(),
           onChange: (mode) => {
             sound.setMode(mode);
             introHandle?.setMuted(isSilent(mode));

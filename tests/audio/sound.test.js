@@ -103,6 +103,17 @@ describe('createSound', () => {
     expect(sound.status().water.state).toBe('none');
   });
 
+  it('says whether the chosen mode really plays: running and not muted', () => {
+    const sound = make();
+    expect(sound.playing()).toBe(false);
+    sound.start();
+    expect(sound.playing()).toBe(true);
+    sound.setMode('off');
+    expect(sound.playing()).toBe(false);
+    sound.setMode('water');
+    expect(sound.playing()).toBe(true);
+  });
+
   it('stays silent in every mode without Web Audio', () => {
     const sound = createSound({ song: SEA_THEME }, audio, { AudioContextClass: null, gestureTarget: gestures });
     expect(() => sound.start()).not.toThrow();
@@ -110,6 +121,7 @@ describe('createSound', () => {
     expect(() => sound.duck()).not.toThrow();
     expect(sound.status().song.state).toBe('none');
     expect(sound.status().water.state).toBe('none');
+    expect(sound.playing()).toBe(false);
   });
 });
 

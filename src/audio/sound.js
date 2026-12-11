@@ -40,6 +40,13 @@ export function createSound(themes, audio, options = {}) {
     unduck() {
       for (const player of players()) player.unduck();
     },
+    // True while the chosen mode's source really sounds: its context running (the browser may hold
+    // it until a gesture) and not muted. The sound button's bars move only then.
+    playing() {
+      const player = { song, jingle, water }[mode];
+      const status = player?.status();
+      return Boolean(status && !status.muted && status.state === 'running');
+    },
     status: () => ({ mode, song: song.status(), ...(jingle ? { jingle: jingle.status() } : {}), water: water.status() }),
     dispose() {
       for (const player of players()) player.dispose();

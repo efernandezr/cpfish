@@ -996,9 +996,11 @@ body {
   opacity: 0;
 }
 
-/* The sound button, the dial (Plan 4i, src/ui/sound-button.js; the mute button's place since
-   Plan 2b): a round button at the top right over every layer. data-mode picks the icon and the
-   ring colour; the chip to its left names the mode for config.audio.chipMs. */
+/* The sound button, the now playing pill (src/ui/sound-button.js; the Plan 4i dial, redrawn
+   2026-12-11): at the top right over every layer. data-mode picks the colour of the ring and the
+   bars; is-playing makes the bars dance (only while the sound really plays); off keeps them flat.
+   Under 720 px wide the pill folds to a round button with the bars, and the chip to its left names
+   a new mode for config.audio.chipMs. The nudge under it shows once per browser. */
 .sound {
   position: fixed;
   top: 20px;
@@ -1011,46 +1013,104 @@ body {
 }
 
 .sound-button {
-  width: 40px;
+  --sound-color: var(--color-accent);
   height: 40px;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border: 2px solid rgba(255, 255, 255, 0.25);
-  border-radius: 50%;
-  background: var(--color-frame);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 7px 0 14px;
+  border: 2px solid var(--sound-color);
+  border-radius: 999px;
+  background: var(--color-panel);
   color: var(--color-frame-text);
+  font-family: var(--font-hud);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
   cursor: pointer;
   pointer-events: auto;
+  box-shadow: 0 0 14px color-mix(in srgb, var(--sound-color) 40%, transparent);
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
 }
 
-.sound-button__icon {
-  display: none;
-  width: 22px;
-  height: 22px;
-}
-
-.sound-button[data-mode='song'] {
-  border-color: var(--color-accent);
+.sound-button:hover {
+  box-shadow: 0 0 22px color-mix(in srgb, var(--sound-color) 70%, transparent);
 }
 
 .sound-button[data-mode='jingle'] {
-  border-color: var(--color-jingle);
+  --sound-color: var(--color-jingle);
 }
 
 .sound-button[data-mode='water'] {
-  border-color: var(--color-note-fact);
+  --sound-color: var(--color-note-fact);
 }
 
 .sound-button[data-mode='off'] {
-  border-color: var(--color-alert);
+  --sound-color: var(--color-alert);
+  box-shadow: none;
 }
 
-.sound-button[data-mode='song'] .sound-button__icon--song,
-.sound-button[data-mode='jingle'] .sound-button__icon--jingle,
-.sound-button[data-mode='water'] .sound-button__icon--water,
-.sound-button[data-mode='off'] .sound-button__icon--off {
-  display: block;
+.sound-button__eq {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 16px;
+}
+
+.sound-button__eq i {
+  width: 4px;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--sound-color);
+  transform: scaleY(0.3);
+  transform-origin: bottom;
+}
+
+.sound-button[data-mode='off'] .sound-button__eq i {
+  transform: scaleY(0.18);
+}
+
+.sound-button.is-playing .sound-button__eq i {
+  animation: sound-eq 0.9s ease-in-out infinite;
+}
+
+.sound-button.is-playing .sound-button__eq i:nth-child(2) {
+  animation-duration: 0.7s;
+  animation-delay: -0.3s;
+}
+
+.sound-button.is-playing .sound-button__eq i:nth-child(3) {
+  animation-duration: 1.1s;
+  animation-delay: -0.6s;
+}
+
+.sound-button.is-playing .sound-button__eq i:nth-child(4) {
+  animation-duration: 0.8s;
+  animation-delay: -0.15s;
+}
+
+@keyframes sound-eq {
+  0%,
+  100% {
+    transform: scaleY(0.25);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.sound-button__key {
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  border: 1.5px solid rgba(255, 255, 255, 0.5);
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--color-muted);
 }
 
 .sound-button:focus-visible {
@@ -1058,7 +1118,53 @@ body {
   outline-offset: 2px;
 }
 
+/* The first-visit nudge: a white tag under the pill, its arrow pointing up at it. */
+.sound__nudge {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #ffffff;
+  color: var(--color-dim);
+  font-family: var(--font-hud);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.sound__nudge::before {
+  content: '';
+  position: absolute;
+  top: -7px;
+  right: 16px;
+  border: 7px solid transparent;
+  border-top: 0;
+  border-bottom-color: #ffffff;
+}
+
+.sound__nudge.is-shown {
+  visibility: visible;
+  opacity: 1;
+  animation: sound-nudge 1.6s ease-in-out infinite;
+}
+
+@keyframes sound-nudge {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(4px);
+  }
+}
+
+/* The chip names a new mode only where the pill hides the name. */
 .sound__chip {
+  display: none;
   padding: 6px 12px;
   border: 1px solid var(--color-border);
   border-radius: 999px;
@@ -1080,9 +1186,37 @@ body {
   transform: none;
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (max-width: 720px) {
+  .sound-button {
+    width: 40px;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .sound-button__name,
+  .sound-button__key {
+    display: none;
+  }
+
   .sound__chip {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sound-button,
+  .sound__chip,
+  .sound__nudge {
     transition: none;
+  }
+
+  .sound-button.is-playing .sound-button__eq i {
+    animation: none;
+    transform: scaleY(0.7);
+  }
+
+  .sound__nudge.is-shown {
+    animation: none;
   }
 }
 

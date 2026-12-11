@@ -41,6 +41,7 @@ import {
   SOUND_COPY,
   SEASON_COPY,
   soundButtonLabel,
+  soundButtonTitle,
   EGG_TOAST,
   eggsCounter,
   eggsFoundLabel,
@@ -241,8 +242,9 @@ describe('copy', () => {
   });
 
   it('labels the mute button and names its key', () => {
-    expect(SOUND_COPY).toEqual({ names: { song: 'Deep Harvest Song', jingle: 'Jingle Bells', water: 'Relaxing Water', off: 'No sound (Boring)' }, title: 'Sound (M)' });
+    expect(SOUND_COPY).toEqual({ names: { song: 'Deep Harvest Song', jingle: 'Jingle Bells', water: 'Relaxing Water', off: 'No sound (Boring)' }, nudge: 'Pick the music here' });
     expect(soundButtonLabel('off')).toBe('Sound: No sound (Boring). Click for the next mode');
+    expect(soundButtonTitle('water')).toBe('Next: Relaxing Water (M)');
   });
 
   it('names the ring and chain toasts of the main design (Plan 4b)', () => {
