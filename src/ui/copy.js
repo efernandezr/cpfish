@@ -402,8 +402,8 @@ export const BRIDGE = {
   captain: (name) => `CAPT. ${name.toUpperCase()}`,
   team: (team, rank) => (rank ? `${upper(team)} · RANK ${rank}` : upper(team)),
   rank: (rank) => `RANK ${rank}`,
-  ranked: (average, gap, next) => (next ? `AVG ${formatScore(average)} · ${formatScore(gap)} TO ${upper(next)}` : `AVG ${formatScore(average)} · TOP TEAM`),
-  unranked: (count) => `NEEDS ${count} MORE FINISHER${count === 1 ? '' : 'S'}`,
+  ranked: (total, gap, next) => (next ? `TOTAL ${formatScore(total)} · ${formatScore(gap)} TO ${upper(next)}` : `TOTAL ${formatScore(total)} · TOP TEAM`),
+  unranked: 'NO POINTS YET · DIVE TO SCORE',
   noTeam: ['NO TEAM YET', 'PICK A TEAM TO RANK'],
   opens: (iso) => `TANK OPENS ${formatDay(iso).toUpperCase()}`,
   closedAfter: (iso) => `TANK CLOSED ${formatDay(iso).toUpperCase()}`,
@@ -417,7 +417,7 @@ export const BRIDGE = {
     prefix: 'COMMS › ',
     gap: (gap, next) => `${formatScore(gap)} to pass ${teamDisplayName(next)}`,
     top: 'Top team',
-    needs: (team, count) => `${teamDisplayName(team)} needs ${count} more finisher${count === 1 ? '' : 's'}`,
+    noPoints: (team) => `${teamDisplayName(team)} has no points yet`,
     noTeam: 'No team yet. Your score still counts.',
     started: (name) => `${name} is diving too`,
     finished: (name, score) => `${name} finished: ${formatScore(score)}`,
@@ -468,10 +468,10 @@ export function endStatusView({ mode, pending, result, score }) {
   return { parts: [{ type: 'text', text: pending ? END_STATUS.pending : END_STATUS.sending }], muted: true, team: false };
 }
 
-// The team part of the status line: "Los Gauchos rank 4", or what the team still needs.
+// The team part of the status line: "Los Gauchos rank 4", or that the team has no points.
 export function endTeamText(team) {
   const name = teamDisplayName(team);
-  if (team.rank === null || team.rank === undefined) return `${name} needs ${finishersWord(team.behind?.finishersNeeded ?? 0)}`;
+  if (team.rank === null || team.rank === undefined) return `${name} has no points yet`;
   return `${name} rank ${team.rank}`;
 }
 
@@ -489,7 +489,8 @@ export const LEADERBOARD_COPY = {
   team: 'Team',
   bestScore: 'Best score',
   finishers: 'Finished',
-  average: 'Average',
+  total: 'Total',
+  noPoints: 'no points yet',
   loading: 'Loading the board...',
   offline: 'The scoreboard is offline right now.',
   retry: 'Try again',
@@ -498,10 +499,9 @@ export const LEADERBOARD_COPY = {
   back: 'Back',
 };
 export const leaderboardYou = (rank, bestScore) => `You: rank ${rank}, best score ${formatScore(bestScore)}.`;
-// The Teams tab (Plan 4 spec 4.9): "7 of 12" finished of members, "needs 2 more" for an unranked team.
+// The Teams tab (Plan 4 spec 4.9): "7 of 12" finished of members, "no points yet" for an unranked team.
 export const finishedOf = (finishers, members) => `${finishers} of ${members}`;
-export const needsMore = (count) => `needs ${count} more`;
-export const teamsFootnote = (min) => `A team is ranked once ${min} members have finished a dive. Average of members' best scores.`;
+export const teamsFootnote = () => "Sum of each member's best score.";
 
 // Plan 4: teams on screen. The icons' names for screen readers (src/ui/team-icons.js), by id.
 export const TEAM_ICON_NAMES = {
@@ -530,17 +530,15 @@ export const TEAM_ICON_NAMES = {
 // "Los Gauchos (DM Argentina)", or the functional name alone while the team has no nickname.
 export const teamFullName = (team) => (team.nickname ? `${team.nickname} (${team.name})` : team.name);
 
-const finishersWord = (count) => `${count} more finisher${count === 1 ? '' : 's'}`;
-
-// The team rank line (spec 4.4). team: the `me` answer's team ({ name, nickname, rank, average,
-// behind }). Ranked: "Los Gauchos, rank 4, average 5,120. 180 behind Drupal." (the behind part only
-// with withBehind and a team above); unranked: "Los Gauchos needs 1 more finisher to be ranked."
+// The team rank line (spec 4.4). team: the `me` answer's team ({ name, nickname, rank, total,
+// behind }). Ranked: "Los Gauchos, rank 4, total 25,600. 180 behind Drupal." (the behind part only
+// with withBehind and a team above); unranked: "Los Gauchos has no points yet."
 export function teamRankLine(team, { withBehind = true } = {}) {
   const name = teamDisplayName(team);
   if (team.rank === null || team.rank === undefined) {
-    return `${name} needs ${finishersWord(team.behind?.finishersNeeded ?? 0)} to be ranked.`;
+    return `${name} has no points yet.`;
   }
-  const line = `${name}, rank ${team.rank}, average ${formatScore(team.average)}.`;
+  const line = `${name}, rank ${team.rank}, total ${formatScore(team.total)}.`;
   if (!withBehind || !team.behind?.team) return line;
   return `${line} ${formatScore(team.behind.points)} behind ${teamDisplayName(team.behind.team)}.`;
 }
@@ -556,14 +554,13 @@ const comeAndDive = (url) => `Come and dive: ${url}`;
 export function shareDiveText({ score, team }, url) {
   const parts = [`I scored ${formatScore(score)} in Deep Harvest.`];
   if (team && team.rank) parts.push(`${teamFullName(team)} is rank ${team.rank}.`);
-  else if (team) parts.push(`${teamFullName(team)} needs ${finishersWord(team.behind?.finishersNeeded ?? 0)}.`);
   parts.push(comeAndDive(url));
   return parts.join(' ');
 }
 
 // From the team page: "Los Gauchos (DM Argentina) is rank 4 in Deep Harvest. Come and dive: <url>".
 export function shareTeamText(team, url) {
-  const where = team.rank ? `is rank ${team.rank} in Deep Harvest.` : `needs ${finishersWord(team.behind?.finishersNeeded ?? 0)} in Deep Harvest.`;
+  const where = team.rank ? `is rank ${team.rank} in Deep Harvest.` : `is in Deep Harvest.`;
   return `${teamFullName(team)} ${where} ${comeAndDive(url)}`;
 }
 
@@ -585,7 +582,7 @@ export const windowBarTag = (window, iso) =>
 export const TITLE_BOARD_COPY = {
   title: 'Leaderboard',
   teams: 'Teams',
-  teamsNote: 'average best score',
+  teamsNote: 'total of best scores',
   players: 'Players',
   playersNote: 'best score',
   loading: 'Loading the board...',
@@ -598,7 +595,7 @@ export const TITLE_BOARD_COPY = {
   offlineTag: 'offline',
 };
 export const liveLine = (count) => `live, ${formatScore(count)} dive${count === 1 ? '' : 's'} finished`;
-export const noRankedTeams = (min) => `No team has ${min} finishers yet.`;
+export const noRankedTeams = 'No team has points yet.';
 
 // The News drawer (Plan 4 spec 4.5, src/ui/news-drawer.js).
 export const NEWS_COPY = {
@@ -632,7 +629,8 @@ export const TEAM_PAGE_COPY = {
   remove: 'Remove',
   confirm: 'Sure?',
   rank: 'Rank',
-  average: 'Average',
+  total: 'Total',
+  members: 'Members',
   none: '-',
   nicknameLabel: 'Edit nickname',
   save: 'Save',
@@ -649,7 +647,7 @@ export const nicknameHint = (min, max, name) => `${min} to ${max} characters. Sh
 export const nicknameError = (min, max) => `Use ${min} to ${max} characters.`;
 export const membersCount = (members, max, finishers) => `${members} of ${max} · ${finishers} finished`;
 export const teamBehindLine = (team) => {
-  if (team.rank === null || team.rank === undefined) return `Needs ${finishersWord(team.behind?.finishersNeeded ?? 0)} to be ranked.`;
+  if (team.rank === null || team.rank === undefined) return 'No points yet. Dive to put the team on the board.';
   if (!team.behind?.team) return TEAM_PAGE_COPY.leading;
   return `${formatScore(team.behind.points)} behind ${teamDisplayName(team.behind.team)}.`;
 };
@@ -687,7 +685,7 @@ export const ADMIN_COPY = {
   captain: 'Captain',
   members: 'Members',
   finished: 'Finished',
-  average: 'Average',
+  total: 'Total',
   noNickname: '(none)',
   noCaptain: 'Not set',
   edit: 'Edit',

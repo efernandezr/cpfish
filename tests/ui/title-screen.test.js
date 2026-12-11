@@ -23,7 +23,7 @@ const bridge = () => root.querySelector('.bridge');
 const bridgeText = (selector) => bridge().querySelector(selector)?.textContent;
 const item = (id) => root.querySelector(`.title-screen__item[data-id="${id}"]`);
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
-const GAUCHOS = { id: 't1', name: 'DM Argentina', nickname: 'Los Gauchos', icon: 'compass', color: '#eb8200', rank: 4, average: 5120, behind: { team: { name: 'Drupal', nickname: null }, points: 180 } };
+const GAUCHOS = { id: 't1', name: 'DM Argentina', nickname: 'Los Gauchos', icon: 'compass', color: '#eb8200', rank: 4, total: 25600, behind: { team: { name: 'Drupal', nickname: null }, points: 180 } };
 const OPEN = { opensAt: null, closesAt: null, maxTeamMembers: 20 };
 const ME = { player: { id: 'p1', name: 'Ana Silva', role: 'player' }, team: GAUCHOS, settings: OPEN, news: { latestId: 1 } };
 const NOW = () => new Date('2026-12-01T12:00:00Z');
@@ -200,7 +200,7 @@ describe('showTitleScreen', () => {
     expect(bridgeText('.bridge__status-word')).toBe(BRIDGE.status.online);
     expect(bridgeText('.bridge__name')).toBe('CAPT. ANA SILVA');
     expect(bridgeText('.bridge__team')).toBe('LOS GAUCHOS · RANK 4');
-    expect(bridgeText('.bridge__detail')).toBe('AVG 5,120 · 180 TO DRUPAL');
+    expect(bridgeText('.bridge__detail')).toBe('TOTAL 25,600 · 180 TO DRUPAL');
     expect(bridge().querySelector('.bridge__portrait').style.background).toBe('rgb(235, 130, 0)');
     const button = bridge().querySelector('[data-action="log-out"]');
     expect(button.textContent).toBe(BRIDGE.logOut);

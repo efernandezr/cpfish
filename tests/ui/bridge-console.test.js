@@ -13,9 +13,9 @@ beforeEach(() => {
 afterEach(() => root.remove());
 
 const drupal = { id: 't2', name: 'Drupal', nickname: null, icon: 'wave', color: '#ffaa00' };
-const gauchos = { id: 't1', name: 'DM Argentina', nickname: 'Los Gauchos', icon: 'compass', color: '#eb8200', rank: 4, average: 5120, behind: { team: drupal, points: 180 } };
+const gauchos = { id: 't1', name: 'DM Argentina', nickname: 'Los Gauchos', icon: 'compass', color: '#eb8200', rank: 4, total: 25600, behind: { team: drupal, points: 180 } };
 const ana = { name: 'Ana Silva' };
-const RANKED = { state: 'ranked', status: 'online', player: ana, team: gauchos, detail: { kind: 'ranked', average: 5120, gap: 180, next: drupal } };
+const RANKED = { state: 'ranked', status: 'online', player: ana, team: gauchos, detail: { kind: 'ranked', total: 25600, gap: 180, next: drupal } };
 const GUEST = { state: 'guest', status: 'guest', player: null, team: null, detail: null };
 const text = (selector) => root.querySelector(selector)?.textContent;
 
@@ -36,7 +36,7 @@ describe('createBridgeConsole, title variant', () => {
     expect(text('.bridge__name')).toBe('CAPT. ANA SILVA');
     expect(text('.bridge__team')).toBe('LOS GAUCHOS · RANK 4');
     expect(root.querySelector('.bridge__team svg')).not.toBeNull();
-    expect(text('.bridge__detail')).toBe('AVG 5,120 · 180 TO DRUPAL');
+    expect(text('.bridge__detail')).toBe('TOTAL 25,600 · 180 TO DRUPAL');
     expect(root.querySelector('.bridge__detail').dataset.tone).toBeUndefined();
     const logOut = root.querySelector('.bridge__footer button');
     expect(logOut.textContent).toBe(BRIDGE.logOut);
@@ -54,9 +54,9 @@ describe('createBridgeConsole, title variant', () => {
 
   it('shows the unranked, no-team, standby and offline details with their tones', () => {
     const console = createBridgeConsole(root, { variant: 'title' });
-    console.setView({ state: 'unranked', status: 'online', player: ana, team: { ...gauchos, rank: null }, detail: { kind: 'unranked', needed: 1 } });
+    console.setView({ state: 'unranked', status: 'online', player: ana, team: { ...gauchos, rank: null }, detail: { kind: 'unranked' } });
     expect(text('.bridge__team')).toBe('LOS GAUCHOS');
-    expect(text('.bridge__detail')).toBe('NEEDS 1 MORE FINISHER');
+    expect(text('.bridge__detail')).toBe('NO POINTS YET · DIVE TO SCORE');
     console.setView({ state: 'no-team', status: 'online', player: ana, team: null, detail: { kind: 'no-team' } });
     expect(text('.bridge__team')).toBe('NO TEAM YET');
     expect(root.querySelector('.bridge__team svg')).toBeNull();
@@ -236,8 +236,8 @@ describe('createBridgeConsole, dive variant', () => {
     expect(text('.bridge__comms')).toBe('COMMS › 180 to pass Drupal');
     console.setComms({ kind: 'top' });
     expect(text('.bridge__comms')).toBe('COMMS › Top team');
-    console.setComms({ kind: 'needs', team: gauchos, count: 1 });
-    expect(text('.bridge__comms')).toBe('COMMS › Los Gauchos needs 1 more finisher');
+    console.setComms({ kind: 'no-points', team: gauchos });
+    expect(text('.bridge__comms')).toBe('COMMS › Los Gauchos has no points yet');
     console.setComms({ kind: 'no-team' });
     expect(text('.bridge__comms')).toBe('COMMS › No team yet. Your score still counts.');
     console.setComms({ kind: 'practice' });

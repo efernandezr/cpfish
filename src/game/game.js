@@ -238,7 +238,7 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
   let quiz;
   let balloonTriggers;
   // The Bridge console's comms (Plan 4f): the events queue (src/game/comms.js) and the team's
-  // standing from the latest GET /api/team/comms answer ({ rank, average, behind }, or null).
+  // standing from the latest GET /api/team/comms answer ({ rank, total, behind }, or null).
   let comms = createComms();
   let standing = null;
   // Boots into the title screen (src/ui/title-screen.js); openTitle() below drives it.
@@ -298,7 +298,7 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
     if (!current?.runId || !account.me?.team) return;
     const answer = await api.teamComms(standing?.rank ?? account.me.team.rank ?? null);
     if (dive !== current || answer.status !== 200 || !answer.body) return;
-    standing = { rank: answer.body.rank, average: answer.body.average, behind: answer.body.behind };
+    standing = { rank: answer.body.rank, total: answer.body.total, behind: answer.body.behind };
     comms = receiveEvents(comms, answer.body.recent ?? []);
     hud.setBridge(diveView());
   }

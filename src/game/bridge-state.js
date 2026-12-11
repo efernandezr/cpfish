@@ -4,9 +4,9 @@
 // Returns { state, status, player, team, detail }:
 //   state: 'ranked', 'unranked', 'no-team', 'standby', 'offline' or 'guest';
 //   status: the header word's key, 'online', 'standby', 'offline' or 'guest';
-//   player: { name } or null for a guest; team: the team as `me` carries it (rank, average,
+//   player: { name } or null for a guest; team: the team as `me` carries it (rank, total,
 //   behind), or null;
-//   detail: the third line as data. { kind: 'ranked', average, gap, next } (next null for the top
+//   detail: the third line as data. { kind: 'ranked', total, gap, next } (next null for the top
 //   team), { kind: 'unranked', needed }, { kind: 'no-team' }, { kind: 'before' | 'after', date },
 //   { kind: 'offline' }, or null for a guest.
 // Offline wins over the window (the cached settings may be stale); the window wins over the team
@@ -27,7 +27,7 @@ export function bridgeView({ mode, me }, now = new Date()) {
   }
   if (!team) return { ...base, state: 'no-team', status: 'online', detail: { kind: 'no-team' } };
   if (team.rank === null || team.rank === undefined) {
-    return { ...base, state: 'unranked', status: 'online', detail: { kind: 'unranked', needed: team.behind?.finishersNeeded ?? 0 } };
+    return { ...base, state: 'unranked', status: 'online', detail: { kind: 'unranked' } };
   }
-  return { ...base, state: 'ranked', status: 'online', detail: { kind: 'ranked', average: team.average, gap: team.behind?.points ?? 0, next: team.behind?.team ?? null } };
+  return { ...base, state: 'ranked', status: 'online', detail: { kind: 'ranked', total: team.total, gap: team.behind?.points ?? 0, next: team.behind?.team ?? null } };
 }

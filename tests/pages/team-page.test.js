@@ -9,14 +9,14 @@ const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 const TEAM = { id: 't1', name: 'DM Argentina', nickname: 'Los Gauchos', icon: 'compass', color: '#eb8200', captainId: 'lucia' };
 const ME = (id) => ({
   player: { id, name: id === 'ana' ? 'Ana Silva' : 'Lucia Romero', email: 'x', role: 'player', hidden: false },
-  team: { ...TEAM, members: 3, finishers: 2, average: 5120, rank: 4, behind: { team: { id: 'd', name: 'Drupal', nickname: null, icon: 'wave', color: '#ffaa00' }, points: 180 } },
+  team: { ...TEAM, members: 3, finishers: 2, total: 25600, rank: 4, behind: { team: { id: 'd', name: 'Drupal', nickname: null, icon: 'wave', color: '#ffaa00' }, points: 180 } },
   settings: { opensAt: null, closesAt: null, maxTeamMembers: 20 },
   news: { latestId: null },
 });
 const MEMBERS = {
   team: TEAM,
   rank: 4,
-  average: 5120,
+  total: 25600,
   members: [
     { id: 'lucia', name: 'Lucia Romero', finished: true, bestScore: 7300, lastDiveAt: '2026-12-03T14:20:00.000Z' },
     { id: 'ana', name: 'Ana Silva', finished: true, bestScore: 6450, lastDiveAt: '2026-12-04T09:40:00.000Z' },
@@ -70,7 +70,7 @@ describe('mountTeamPage', () => {
     expect(root.querySelector('.page-team .team-tile').style.width).toBe('72px');
     expect(root.querySelector('.page-team__nickname').textContent).toBe('Los Gauchos');
     expect(root.querySelector('.page-team__name').textContent).toBe('DM Argentina');
-    expect([...root.querySelectorAll('.page-stat')].map((tile) => tile.textContent)).toEqual(['Rank4', 'Average5,120', 'Finished2 of 3']);
+    expect([...root.querySelectorAll('.page-stat')].map((tile) => tile.textContent)).toEqual(['Rank4', 'Total25,600', 'Members3 of 20']);
     expect(root.querySelector('.page-behind').textContent).toBe('180 behind Drupal.');
     expect(root.querySelector('.page-form')).toBeNull();
     expect(root.querySelector('.page-action')).toBeNull();

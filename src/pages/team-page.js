@@ -212,7 +212,7 @@ export async function mountTeamPage(root, { api, config, copy = copyText, doc = 
   }
 
   function side(me, data, isCaptain) {
-    const team = { ...data.team, ...me.team, rank: data.rank, average: data.average };
+    const team = { ...data.team, ...me.team, rank: data.rank, total: data.total };
     const aside = doc.createElement('aside');
     aside.className = 'page-panel page-panel--side';
     const identity = doc.createElement('div');
@@ -231,8 +231,8 @@ export async function mountTeamPage(root, { api, config, copy = copyText, doc = 
     stats.className = 'page-stats';
     stats.append(
       statTile(TEAM_PAGE_COPY.rank, team.rank === null ? TEAM_PAGE_COPY.none : String(team.rank)),
-      statTile(TEAM_PAGE_COPY.average, team.average === null ? TEAM_PAGE_COPY.none : formatScore(team.average)),
-      statTile(TEAM_PAGE_COPY.finished, String(me.team.finishers), ofTotal(me.team.members)),
+      statTile(TEAM_PAGE_COPY.total, team.rank === null ? TEAM_PAGE_COPY.none : formatScore(team.total)),
+      statTile(TEAM_PAGE_COPY.members, String(me.team.members), ofTotal(me.settings.maxTeamMembers)),
     );
     stats.firstChild.classList.add('is-rank');
     const behind = doc.createElement('p');

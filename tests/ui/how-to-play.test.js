@@ -18,7 +18,7 @@ afterEach(() => {
 
 const CONFIG = {
   scoring: { video: 1000, pestHit: 50, pestTouch: -25, goldenEgg: 250, ring: 25, chainRing: 50, quizCorrect: 100 },
-  teams: { minFinishers: 3, tileInk: '#04141f' },
+  teams: { tileInk: '#04141f' },
   brand: { gameLogo: '/brand/game/logo.png', howToPlayArt: { mission: '/art-mission.jpg', win: '/art-win.jpg' } },
 };
 const PLAYER = { name: 'Ana Silva' };

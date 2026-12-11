@@ -95,7 +95,6 @@ export function showTitleScreen(
       ? createTitleBoard({
           load: board.load,
           shown: config.teams.titlePanel,
-          minFinishers: config.teams.minFinishers,
           tileInk: config.teams.tileInk,
           onFull: () => finish('leaderboard'),
           doc,

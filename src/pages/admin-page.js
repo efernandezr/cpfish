@@ -158,7 +158,7 @@ export async function mountAdminPage(root, { api, config, fetchFn = (...args) =>
     const search = textInput('admin-team-search', '', 'search');
     search.placeholder = ADMIN_COPY.teamSearch;
     search.setAttribute('aria-label', ADMIN_COPY.teamSearch);
-    const { node, body } = table(['', ADMIN_COPY.nickname, ADMIN_COPY.functionalName, ADMIN_COPY.captain, ADMIN_COPY.members, ADMIN_COPY.finished, ADMIN_COPY.average, '']);
+    const { node, body } = table(['', ADMIN_COPY.nickname, ADMIN_COPY.functionalName, ADMIN_COPY.captain, ADMIN_COPY.members, ADMIN_COPY.finished, ADMIN_COPY.total, '']);
     const side = el('aside', 'page-panel page-panel--side admin-form');
 
     function list() {
@@ -172,7 +172,7 @@ export async function mountAdminPage(root, { api, config, fetchFn = (...args) =>
           team.captain ? team.captain.name : el('span', 'page-muted', ADMIN_COPY.noCaptain),
           String(team.members),
           String(team.finishers),
-          team.average === null ? '' : formatScore(team.average),
+          team.total ? formatScore(team.total) : '',
           el('span', 'page-actions'),
         ]);
         row.dataset.team = team.id;

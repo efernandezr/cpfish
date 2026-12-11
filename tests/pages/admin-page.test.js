@@ -10,8 +10,8 @@ const flush = async () => {
 };
 const domain = config.accounts.allowedDomains[0];
 const ADMIN = { player: { id: 'boss', name: 'Org Admin', email: `org.admin@${domain}`, role: 'admin', hidden: false }, team: null, settings: {}, news: {} };
-const GAUCHOS = { id: 't1', name: 'DM Argentina', nickname: 'Los Gauchos', icon: 'compass', color: '#eb8200', captain: { id: 'lucia', name: 'Lucia Romero' }, members: 2, finishers: 1, average: 5120 };
-const EMPTY = { id: 't2', name: 'Drupal', nickname: null, icon: 'wave', color: '#ffaa00', captain: null, members: 0, finishers: 0, average: null };
+const GAUCHOS = { id: 't1', name: 'DM Argentina', nickname: 'Los Gauchos', icon: 'compass', color: '#eb8200', captain: { id: 'lucia', name: 'Lucia Romero' }, members: 2, finishers: 1, total: 5120 };
+const EMPTY = { id: 't2', name: 'Drupal', nickname: null, icon: 'wave', color: '#ffaa00', captain: null, members: 0, finishers: 0, total: 0 };
 const ANA = { id: 'ana', name: 'Ana Silva', email: `ana.silva@${domain}`, team: { id: 't1', name: 'DM Argentina', nickname: 'Los Gauchos', icon: 'compass', color: '#eb8200' }, role: 'player', hidden: false, runs: 4, bestScore: 6450, lastDiveAt: '2026-12-04T09:40:00.000Z' };
 const LUCIA = { ...ANA, id: 'lucia', name: 'Lucia Romero', email: `lucia.romero@${domain}` };
 
@@ -92,7 +92,7 @@ describe('mountAdminPage: who gets in', () => {
 });
 
 describe('mountAdminPage: Teams', () => {
-  it('lists teams with both names, captain, members, finished and average; Delete only for an empty team', async () => {
+  it('lists teams with both names, captain, members, finished and total; Delete only for an empty team', async () => {
     await open();
     const rows = [...root.querySelectorAll('.admin-table tbody tr')];
     expect([...rows[0].cells].slice(1, 7).map((cell) => cell.textContent)).toEqual(['Los Gauchos', 'DM Argentina', 'Lucia Romero', '2', '1', '5,120']);
