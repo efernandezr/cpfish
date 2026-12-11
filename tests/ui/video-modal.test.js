@@ -298,6 +298,73 @@ describe('openVideoModal progress and celebration', () => {
     expect(root.querySelector('.video-modal__status').textContent).toBe(VIDEO_COPY.keepWatching);
   });
 
+  it('ignores a second ended during the hold', async () => {
+    const { promise, video, timers } = openWith();
+    playThrough(video, 8);
+    video.dispatchEvent(new Event('ended'));
+    video.dispatchEvent(new Event('ended'));
+    expect(root.querySelectorAll('.video-modal__confetti span')).toHaveLength(40);
+    expect(timers.filter((t) => t.ms === 1800)).toHaveLength(1);
+    let count = 0;
+    promise.then(() => { count += 1; });
+    timers[0].fn();
+    await expect(promise).resolves.toBe('ended');
+    await flush();
+    expect(count).toBe(1);
+  });
+
+  it('ignores a load error during the celebration', () => {
+    const { video } = openWith();
+    playThrough(video, 8);
+    video.dispatchEvent(new Event('ended'));
+    video.dispatchEvent(new Event('error'));
+    expect(root.querySelector('[data-action="retry"]').hidden).toBe(true);
+    expect(root.querySelector('.video-modal__status').textContent).toBe(VIDEO_COPY.found(1000));
+  });
+
+  it('moves focus from the disabled toggle to Close', () => {
+    const { video } = openWith();
+    root.querySelector('[data-action="toggle"]').focus();
+    playThrough(video, 8);
+    video.dispatchEvent(new Event('ended'));
+    expect(document.activeElement).toBe(root.querySelector('[data-action="close"]'));
+  });
+
+  it('starts aria-valuemax at 1 and survives a NaN or Infinity duration', () => {
+    const { video } = openWith();
+    expect(bar().getAttribute('aria-valuemax')).toBe('1');
+    for (const duration of [NaN, Infinity]) {
+      video.duration = duration;
+      video.dispatchEvent(new Event('durationchange'));
+      video.dispatchEvent(new Event('timeupdate'));
+      expect(root.querySelector('.video-modal__fill').style.width).toBe('0%');
+      expect(timeLeft().textContent).toBe('');
+      expect(bar().getAttribute('aria-valuemax')).toBe('1');
+    }
+  });
+
+  it('hides the status line visually after the end but keeps its text', () => {
+    const { video } = openWith();
+    playThrough(video, 8);
+    video.dispatchEvent(new Event('ended'));
+    const status = root.querySelector('.video-modal__status');
+    expect(status.classList.contains('is-visually-hidden')).toBe(true);
+    expect(status.textContent).toBe(VIDEO_COPY.found(1000));
+  });
+
+  it('resolves ended once when Close is pressed and then the hold timer fires', async () => {
+    const { promise, video, timers } = openWith();
+    playThrough(video, 8);
+    video.dispatchEvent(new Event('ended'));
+    let count = 0;
+    promise.then(() => { count += 1; });
+    root.querySelector('[data-action="close"]').click();
+    timers.find((t) => t.ms === 1800).fn();
+    await expect(promise).resolves.toBe('ended');
+    await flush();
+    expect(count).toBe(1);
+  });
+
   it('formats the new copy', () => {
     expect(VIDEO_COPY.timeLeft(130)).toBe('2:10 left');
     expect(VIDEO_COPY.timeLeft(64.2)).toBe('1:05 left');

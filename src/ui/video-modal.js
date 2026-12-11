@@ -53,11 +53,11 @@ export function openVideoModal({
           controlslist="nodownload noplaybackrate"></video>
         <div class="video-modal__progress">
           <div class="video-modal__track" role="progressbar" aria-label="${VIDEO_COPY.progress}"
-            aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
+            aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
             <div class="video-modal__fill" style="width:0%"></div>
           </div>
           <svg class="video-modal__piece" width="30" height="30" viewBox="0 0 28 28" aria-hidden="true">
-            <path d="${PIECE_PATH}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+            <path d="${PIECE_PATH}" fill="rgba(4,20,31,0.6)" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
           </svg>
           <span class="video-modal__reward"></span>
         </div>
@@ -120,6 +120,7 @@ export function openVideoModal({
     }
 
     function celebrate() {
+      if (celebrating) return;
       celebrating = true;
       modal.classList.add('is-celebrating');
       fill.style.width = '100%';
@@ -127,7 +128,9 @@ export function openVideoModal({
       timeLeft.textContent = VIDEO_COPY.watched;
       track.setAttribute('aria-valuenow', track.getAttribute('aria-valuemax'));
       track.setAttribute('aria-valuetext', VIDEO_COPY.watched);
+      if (doc.activeElement === toggle) close.focus();
       toggle.disabled = true;
+      status.classList.add('is-visually-hidden');
       setStatus(VIDEO_COPY.found(config.scoring.video));
       if (!reducedMotion) {
         for (const style of confettiStyles(celebration.confettiCount, color)) {
@@ -177,6 +180,7 @@ export function openVideoModal({
         if (video.playbackRate !== 1) video.playbackRate = 1;
       }],
       [video, 'error', () => {
+        if (celebrating) return;
         setStatus(VIDEO_COPY.failed);
         retry.hidden = false;
       }],
