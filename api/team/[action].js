@@ -1,6 +1,6 @@
 // The player's own team (Plan 4 spec 4.3 and 4.7): the roster for every member, and the captain's
 // three actions. Every call needs a session.
-//   GET  /api/team/members              200 { team: { id, name, nickname, icon, color, captainId }, rank, total,
+//   GET  /api/team/members              200 { team: { id, name, nickname, icon, color, captainId, inviteCode }, rank, total,
 //                                             members: [{ id, name, finished, bestScore, lastDiveAt }] }
 //                                       400 { error: 'no-team' }
 //   GET  /api/team/comms?rank=N         200 { rank, total, behind, recent: [{ type, name, score?, rank?, at }] }
@@ -33,7 +33,7 @@ async function members(request) {
   const player = await requirePlayer(db, request);
   if (!player.teamId) throw new HttpError(400, 'no-team');
   const board = rankTeams(await teamRows(db));
-  const { id, name, nickname, icon, color, captainId } = board.find((row) => row.id === player.teamId);
+  const { id, name, nickname, icon, color, captainId, inviteCode } = board.find((row) => row.id === player.teamId);
   const { rank, total } = teamStanding(board, player.teamId);
   const { rows } = await db.query(
     `select p.id, p.name,
@@ -46,7 +46,7 @@ async function members(request) {
      order by "bestScore" desc nulls last, lower(p.name), p.id`,
     [player.teamId],
   );
-  return json({ team: { id, name, nickname, icon, color, captainId }, rank, total, members: rows });
+  return json({ team: { id, name, nickname, icon, color, captainId, inviteCode }, rank, total, members: rows });
 }
 
 async function comms(request) {

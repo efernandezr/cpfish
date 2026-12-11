@@ -22,6 +22,7 @@
 // captain moved out of a team stops being its captain. A new password ends that player's sessions.
 import { config } from '../../shared/config.js';
 import { normalizeEmail, validEmail, validPassword } from '../../shared/accounts.js';
+import { newInviteCode } from '../../shared/invite-code.js';
 import { cleanName, validName } from '../../shared/names.js';
 import { cleanTeamName, teamNameKey, validColor, validIcon, validNickname, validTeamName } from '../../shared/team-rules.js';
 import { getPool } from '../_lib/db.js';
@@ -64,7 +65,7 @@ function taken(error) {
 
 const TEAM_ROWS = `
   with best as (select player_id, max(score) as best from runs where status = 'finished' group by player_id)
-  select t.id, t.name, t.nickname, t.icon, t.color,
+  select t.id, t.name, t.nickname, t.icon, t.color, t.invite_code as "inviteCode", t.made_by_player as "madeByPlayer",
     case when c.id is null then null else json_build_object('id', c.id, 'name', c.name) end as captain,
     count(p.id)::int as members,
     count(b.best) filter (where not p.hidden)::int as finishers,
@@ -97,7 +98,7 @@ function teamNameOf(value) {
 // The player becomes captain of teamId: moved into it, and no longer captain anywhere else.
 async function makeCaptain(db, teamId, playerId) {
   await db.query('update teams set captain_id = null where captain_id = $1 and id <> $2', [playerId, teamId]);
-  await db.query('update players set team_id = $2 where id = $1', [playerId, teamId]);
+  await db.query('update players set team_id = $2, team_joined_at = case when team_id is distinct from $2 then now() else team_joined_at end where id = $1', [playerId, teamId]);
   await db.query('update teams set captain_id = $2 where id = $1', [teamId, playerId]);
 }
 
@@ -118,16 +119,24 @@ const teams = {
       captainId = rows[0].id;
     }
     const id = await inTransaction(db, async (client) => {
-      const { rows } = await client
-        .query(
-          'insert into teams (name, name_key, nickname, nickname_key, icon, color) values ($1, $2, $3, $4, $5, $6) returning id',
-          [name, teamNameKey(name), nickname, nickname ? teamNameKey(nickname) : null, body.icon, body.color],
-        )
-        .catch((error) => {
-          throw taken(error);
-        });
-      if (captainId) await makeCaptain(client, rows[0].id, captainId);
-      return rows[0].id;
+      // A code that collides with another team's is drawn again (a savepoint keeps the transaction alive).
+      for (let attempt = 1; ; attempt += 1) {
+        await client.query('savepoint new_team');
+        try {
+          const { rows } = await client.query(
+            'insert into teams (name, name_key, nickname, nickname_key, icon, color, invite_code) values ($1, $2, $3, $4, $5, $6, $7) returning id',
+            [name, teamNameKey(name), nickname, nickname ? teamNameKey(nickname) : null, body.icon, body.color, newInviteCode()],
+          );
+          if (captainId) await makeCaptain(client, rows[0].id, captainId);
+          return rows[0].id;
+        } catch (error) {
+          if (error.constraint === 'teams_invite_code_key' && attempt < 5) {
+            await client.query('rollback to savepoint new_team');
+            continue;
+          }
+          throw error instanceof HttpError ? error : taken(error);
+        }
+      }
     });
     return json({ team: await oneTeam(db, id) }, 201);
   },
@@ -239,6 +248,7 @@ const players = {
       }
       teamChanged = (before.team?.id ?? null) !== body.teamId;
       set('team_id', body.teamId);
+      if (body.teamId !== null && teamChanged) sets.push('team_joined_at = now()');
     }
     if (has(body, 'role')) {
       if (!['player', 'admin'].includes(body.role)) throw new HttpError(400, 'role');

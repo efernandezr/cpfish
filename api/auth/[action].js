@@ -94,8 +94,8 @@ async function teamOf(db, teamId) {
   const board = rankTeams(await teamRows(db));
   const row = board.find((candidate) => candidate.id === teamId);
   if (!row) return null;
-  const { id, name, nickname, icon, color, captainId } = row;
-  return { id, name, nickname, icon, color, captainId, ...teamStanding(board, teamId) };
+  const { id, name, nickname, icon, color, captainId, inviteCode } = row;
+  return { id, name, nickname, icon, color, captainId, inviteCode, ...teamStanding(board, teamId) };
 }
 
 async function me(request) {

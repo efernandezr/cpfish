@@ -170,12 +170,20 @@ describe.skipIf(!db)('GET /api/auth/me', () => {
       icon: 'compass',
       color: gauchos.color,
       captainId: seeded.id,
+      inviteCode: gauchos.inviteCode,
       members: 4,
       finishers: 3,
       total: 15360,
       rank: 2,
       behind: { team: { id: drupal.id, name: 'Drupal', nickname: null, icon: 'wave', color: '#ffaa00' }, points: 540 },
     });
+  });
+
+  it('me carries the team\'s invite code', async () => {
+    const team = await seedTeam(db.pool);
+    const seeded = await seedPlayer(db.pool, { teamId: team.id });
+    expect(team.inviteCode).toMatch(/^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{6}$/);
+    expect((await me(seeded.cookie)).body.team.inviteCode).toBe(team.inviteCode);
   });
 
   it('leaves a team without points unranked', async () => {

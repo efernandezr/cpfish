@@ -42,10 +42,10 @@ describe.skipIf(!db)('db/migrations', () => {
     try {
       await client.query('drop schema public cascade');
       await client.query('create schema public');
-      expect(await migrate(client)).toEqual(['001_init.sql', '002_accounts_teams.sql', '003_rings.sql', '004_quiz.sql', '005_quiz_answers_outlive_questions.sql']);
+      expect(await migrate(client)).toEqual(['001_init.sql', '002_accounts_teams.sql', '003_rings.sql', '004_quiz.sql', '005_quiz_answers_outlive_questions.sql', '006_team_invites.sql']);
       expect(await migrate(client)).toEqual([]);
       const { rows } = await client.query('select name from schema_migrations order by name');
-      expect(rows.map((row) => row.name)).toEqual(['001_init.sql', '002_accounts_teams.sql', '003_rings.sql', '004_quiz.sql', '005_quiz_answers_outlive_questions.sql']);
+      expect(rows.map((row) => row.name)).toEqual(['001_init.sql', '002_accounts_teams.sql', '003_rings.sql', '004_quiz.sql', '005_quiz_answers_outlive_questions.sql', '006_team_invites.sql']);
     } finally {
       client.release();
     }
@@ -53,7 +53,7 @@ describe.skipIf(!db)('db/migrations', () => {
 
   it('creates players, teams and sessions with their keys and checks (Plan 4)', async () => {
     const insertTeam = (name, nickname) =>
-      db.pool.query("insert into teams (name, name_key, nickname, nickname_key, icon) values ($1, lower($1), $2, lower($2), 'anchor') returning *", [name, nickname]);
+      db.pool.query("insert into teams (name, name_key, nickname, nickname_key, icon, invite_code) values ($1, lower($1), $2, lower($2), 'anchor', $3) returning *", [name, nickname, `CODE${name.length}${nickname?.length ?? 0}X`]);
     const { rows: [team] } = await insertTeam('DM Argentina', 'Los Gauchos');
     expect(team).toMatchObject({ color: '#00a0be', captain_id: null });
     await expect(insertTeam('dm argentina', null)).rejects.toThrow(/duplicate key/);
@@ -82,7 +82,7 @@ describe.skipIf(!db)('db/migrations', () => {
       expect(await migrate(client, { dir: before })).toEqual(['001_init.sql', '002_accounts_teams.sql']);
       const { rows: [player] } = await client.query("insert into players (email, password_hash, name) values ($1, 'scrypt$x$y', 'Ana') returning id", [email('ana')]);
       await client.query("insert into runs (player_id, status, score, eggs) values ($1, 'finished', 6450, 2)", [player.id]);
-      expect(await migrate(client)).toEqual(['003_rings.sql', '004_quiz.sql', '005_quiz_answers_outlive_questions.sql']);
+      expect(await migrate(client)).toEqual(['003_rings.sql', '004_quiz.sql', '005_quiz_answers_outlive_questions.sql', '006_team_invites.sql']);
       const { rows } = await client.query('select p.name, r.score, r.eggs, r.rings, r.chain_rings, r.quiz_correct from runs r join players p on p.id = r.player_id');
       expect(rows).toEqual([{ name: 'Ana', score: 6450, eggs: 2, rings: 0, chain_rings: 0, quiz_correct: 0 }]);
     } finally {
@@ -101,7 +101,7 @@ describe.skipIf(!db)('db/migrations', () => {
       expect(await migrate(client, { dir: before })).toEqual(['001_init.sql', '002_accounts_teams.sql', '003_rings.sql']);
       const { rows: [player] } = await client.query("insert into players (email, password_hash, name) values ($1, 'scrypt$x$y', 'Ana') returning id", [email('ana')]);
       await client.query("insert into runs (player_id, status, score, rings, chain_rings) values ($1, 'finished', 6450, 12, 5)", [player.id]);
-      expect(await migrate(client)).toEqual(['004_quiz.sql', '005_quiz_answers_outlive_questions.sql']);
+      expect(await migrate(client)).toEqual(['004_quiz.sql', '005_quiz_answers_outlive_questions.sql', '006_team_invites.sql']);
       const { rows } = await client.query('select score, rings, chain_rings, quiz_correct from runs');
       expect(rows).toEqual([{ score: 6450, rings: 12, chain_rings: 5, quiz_correct: 0 }]);
       // The new tables and their checks: a balloon 1 to 4, the right option 0 to 3, one answer per run and question.
@@ -118,6 +118,38 @@ describe.skipIf(!db)('db/migrations', () => {
     } finally {
       client.release();
       await rm(before, { recursive: true, force: true });
+    }
+  });
+
+  it('006 gives every existing team a distinct code and marks it admin-made', async () => {
+    const client = await db.pool.connect();
+    try {
+      await client.query('drop schema public cascade');
+      await client.query('create schema public');
+      const before = await mkdtemp(path.join(tmpdir(), 'cpfish-migrations-'));
+      for (const file of ['001_init.sql', '002_accounts_teams.sql', '003_rings.sql', '004_quiz.sql', '005_quiz_answers_outlive_questions.sql']) await copyFile(path.join(MIGRATIONS_DIR, file), path.join(before, file));
+      try {
+        await migrate(client, { dir: before });
+        for (const name of ['Alpha', 'Bravo', 'Charlie']) {
+          await client.query("insert into teams (name, name_key, icon, color) values ($1, lower($1), 'compass', '#ab2e78')", [name]);
+        }
+        const { rows: [ana] } = await client.query("insert into players (email, password_hash, name, team_id) select $1, 'scrypt$x$y', 'Ana', id from teams limit 1 returning created_at", [email('ana')]);
+        await client.query("insert into players (email, password_hash, name) values ($1, 'scrypt$x$y', 'Solo')", [email('solo')]);
+        expect(await migrate(client)).toEqual(['006_team_invites.sql']);
+        const { rows } = await client.query('select invite_code, made_by_player from teams');
+        expect(new Set(rows.map((row) => row.invite_code)).size).toBe(3);
+        for (const row of rows) {
+          expect(row.invite_code).toMatch(/^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{6}$/);
+          expect(row.made_by_player).toBe(false);
+        }
+        const { rows: players } = await client.query('select name, team_joined_at from players order by name');
+        expect(players[0].team_joined_at).toEqual(ana.created_at);
+        expect(players[1].team_joined_at).toBeNull();
+      } finally {
+        await rm(before, { recursive: true, force: true });
+      }
+    } finally {
+      client.release();
     }
   });
 

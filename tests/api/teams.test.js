@@ -153,7 +153,7 @@ describe.skipIf(!db)('the team page calls', () => {
     await seedRun(db.pool, mateo.id, { status: 'active', minutesAgo: 5 });
     const answer = await roster(ana.cookie);
     expect(answer.status).toBe(200);
-    expect(answer.body.team).toEqual({ id: team.id, name: 'DM Argentina', nickname: 'Los Gauchos', icon: 'compass', color: team.color, captainId: lucia.id });
+    expect(answer.body.team).toEqual({ id: team.id, name: 'DM Argentina', nickname: 'Los Gauchos', icon: 'compass', color: team.color, captainId: lucia.id, inviteCode: team.inviteCode });
     expect(answer.body).toMatchObject({ rank: 1, total: 13750 });
     expect(answer.body.members.map(({ name, finished, bestScore }) => [name, finished, bestScore])).toEqual([
       ['Lucia Romero', true, 7300],

@@ -53,7 +53,7 @@ export async function teamRows(db) {
        from players p left join best b on b.player_id = p.id
        where p.team_id is not null and not p.hidden
      )
-     select t.id, t.name, t.nickname, t.icon, t.color, t.captain_id as "captainId",
+     select t.id, t.name, t.nickname, t.icon, t.color, t.captain_id as "captainId", t.invite_code as "inviteCode",
        count(m.id)::int as members,
        count(m.best)::int as finishers,
        coalesce(sum(m.best), 0)::int as total
