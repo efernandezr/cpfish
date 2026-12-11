@@ -11,9 +11,9 @@ describe('projector frames', () => {
     expect(frameCount(FRAMES)).toBe(4);
   });
 
-  it('shows each frame 5 seconds, then loops back to the title', () => {
-    expect(secondsPerFrame).toBe(5);
-    expect([0, 4.99, 5, 10, 15, 19.99, 20, 25].map((t) => frameAt(t, 4, secondsPerFrame))).toEqual([0, 0, 1, 2, 3, 3, 0, 1]);
+  it('shows each frame 4 seconds, then loops back to the title', () => {
+    expect(secondsPerFrame).toBe(4);
+    expect([0, 3.99, 4, 8, 12, 15.99, 16, 20].map((t) => frameAt(t, 4, secondsPerFrame))).toEqual([0, 0, 1, 2, 3, 3, 0, 1]);
     expect(frameAt(123, 1, secondsPerFrame)).toBe(0);
     expect(frameAt(-1, 4, secondsPerFrame)).toBe(0);
   });
@@ -21,9 +21,9 @@ describe('projector frames', () => {
   it('flickers for the first 250 ms of every frame change, never at the very start', () => {
     expect(flickerMs).toBe(250);
     expect(flickerOn(0.1, secondsPerFrame, flickerMs)).toBe(false);
-    expect(flickerOn(5.1, secondsPerFrame, flickerMs)).toBe(true);
-    expect(flickerOn(5.3, secondsPerFrame, flickerMs)).toBe(false);
-    expect(flickerOn(10.24, secondsPerFrame, flickerMs)).toBe(true);
+    expect(flickerOn(4.1, secondsPerFrame, flickerMs)).toBe(true);
+    expect(flickerOn(4.3, secondsPerFrame, flickerMs)).toBe(false);
+    expect(flickerOn(8.24, secondsPerFrame, flickerMs)).toBe(true);
   });
 
   it('draws the title, a loaded image, or a placeholder for a missing one', () => {

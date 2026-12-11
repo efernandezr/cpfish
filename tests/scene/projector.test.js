@@ -20,6 +20,8 @@ function fakeDoc() {
   };
   return { calls, doc: { createElement: () => ({ width: 0, height: 0, getContext: () => context }) } };
 }
+// One frame on the screen, in seconds; the times below are counted in frames so the rhythm can change.
+const S = config.projector.secondsPerFrame;
 const make = (frames, loadImage = vi.fn(async (url) => ({ name: url })), doc = fakeDoc()) => ({
   ...doc,
   loadImage,
@@ -44,14 +46,14 @@ describe('createProjector', () => {
 
   it('shows a placeholder for a frame whose image has not arrived, then the image once loaded', async () => {
     const { calls, projector, loadImage } = make(['01.jpg', '02.jpg']);
-    projector.update(5.5);
+    projector.update(S + 0.5);
     expect(texts(calls).at(-1)).toBe('Highlight 1');
     await projector.load();
     expect(loadImage.mock.calls.map(([url]) => url)).toEqual([config.projector.leafUrl, '/highlights/01.jpg', '/highlights/02.jpg']);
     expect(calls.at(-1)).toEqual(['drawImage', '/highlights/01.jpg']);
-    projector.update(10.5);
+    projector.update(2 * S + 0.5);
     expect(calls.at(-1)).toEqual(['drawImage', '/highlights/02.jpg']);
-    projector.update(15.5);
+    projector.update(3 * S + 0.5);
     expect(calls.filter(([kind]) => kind === 'drawImage').at(-1)).toEqual(['drawImage', config.projector.leafUrl]);
     expect(texts(calls).at(-1)).toBe('GDM Crazy 2026');
     await projector.load();
@@ -62,21 +64,21 @@ describe('createProjector', () => {
     const loadImage = vi.fn(async (url) => (url.endsWith('01.jpg') ? Promise.reject(new Error('404')) : { name: url }));
     const { calls, projector } = make(['01.jpg'], loadImage);
     await projector.load();
-    projector.update(5.1);
+    projector.update(S + 0.1);
     expect(texts(calls).at(-1)).toBe('Highlight 1');
   });
 
   it('dims the screen and brightens the cone at each frame change, but not under reduced motion', () => {
     const { projector } = make(['01.jpg']);
     const { screen, cone } = projector.parts;
-    projector.update(5.1);
+    projector.update(S + 0.1);
     expect(screen.material.color.r).toBeCloseTo(look.projector.screenDim, 5);
     expect(cone.material.opacity).toBe(look.projector.cone.flickerOpacity);
-    projector.update(5.4);
+    projector.update(S + 0.4);
     expect(screen.material.color.r).toBe(1);
     expect(cone.material.opacity).toBe(look.projector.cone.coneOpacity);
     projector.setReducedMotion(true);
-    projector.update(10.1);
+    projector.update(2 * S + 0.1);
     expect(screen.material.color.r).toBe(1);
     expect(cone.material.blending).toBe(THREE.AdditiveBlending);
   });

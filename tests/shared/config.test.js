@@ -812,13 +812,13 @@ describe('config', () => {
     });
   });
 
-  it('has the projector rhythm of the Plan 4 spec, the six highlight frames at 512 by 288', () => {
+  it('has the projector rhythm of the Plan 4 spec, the twenty highlight frames at 512 by 288', () => {
     expect(config.projector).toEqual({
-      secondsPerFrame: 5,
+      secondsPerFrame: 4,
       flickerMs: 250,
       reelTurnsPerSec: 0.3,
       loadRadius: 35,
-      frames: ['01.jpg', '02.jpg', '03.jpg', '04.jpg', '05.jpg', '06.jpg'],
+      frames: Array.from({ length: 20 }, (_, i) => `${String(i + 1).padStart(2, '0')}.jpg`),
       folder: '/highlights/',
       frameWidth: 512,
       frameHeight: 288,
