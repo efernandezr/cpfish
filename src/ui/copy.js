@@ -363,7 +363,7 @@ export const registerNameError = (max) => `Type your name, 1 to ${max} character
 // Pick a team (Plan 4 spec 4.3, src/ui/team-picker.js).
 export const PICK_COPY = {
   title: 'Pick your team',
-  intro: 'Find your team in the list and join it. You stay in it for the whole game; only your captain can remove you.',
+  intro: 'Join a team from the list or create your own. You can leave your team at any time from the team page.',
   searchLabel: 'Search teams',
   searchPlaceholder: 'Search by nickname or team name',
   team: 'Team',
@@ -372,18 +372,48 @@ export const PICK_COPY = {
   join: 'Join',
   full: 'Full',
   noNickname: 'No nickname yet',
-  empty: 'No teams yet, ask Enrique',
+  empty: 'No teams yet. Create the first one.',
   noMatch: 'No team matches that search.',
   loading: 'Loading the teams...',
   offline: 'The team list could not load.',
   retry: 'Try again',
   filled: 'That team just filled up. Pick another one.',
   back: 'Back',
+  create: 'Create a team',
 };
 export const pickMembers = (members, max) => `${members} of ${max}`;
 export const pickFinished = (count) => `${count} finished`;
 export const pickCount = (count) => `${count} team${count === 1 ? '' : 's'}`;
 export const joinLabel = (teamName) => `Join ${teamName}`;
+
+// The invite card (team invites spec, Game (title flow)): a ?join= link's team before the title.
+// alreadyIn names the player's own team.
+export const INVITE_COPY = {
+  title: (team) => `Join ${teamDisplayName(team)}`,
+  invited: 'Your colleagues invited you to their team.',
+  members: (n, max) => `${n} of ${max} members`,
+  join: 'Join',
+  notNow: 'Not now',
+  logIn: 'Log in or register to join',
+  alreadyIn: (team) => `You're already in ${teamDisplayName(team)}. Leave it from the team page first.`,
+  full: 'That team is full. Pick another one.',
+  unknown: 'That invite link does not work any more. Pick a team from the list.',
+  ok: 'OK',
+};
+
+// Create a team (team invites spec): one card from Pick your team.
+export const CREATE_TEAM_COPY = {
+  title: 'Create a team',
+  name: 'Team name',
+  nameHint: (min, max) => `${min} to ${max} characters. You become its captain.`,
+  nameError: (min, max) => `Use ${min} to ${max} characters.`,
+  nameTaken: 'Another team already has that name.',
+  icon: 'Icon',
+  color: 'Color',
+  create: 'Create',
+  back: 'Back',
+  failed: 'That did not work. Try again in a moment.',
+};
 
 // The How to play strip for a player in a team (spec 4.9): "Diving as Ana Silva for Los Gauchos".
 export const divingFor = (name, teamName) => `Diving as ${name} for ${teamName}`;

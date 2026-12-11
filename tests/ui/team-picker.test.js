@@ -2,7 +2,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { config } from '../../shared/config.js';
 import { showTeamPicker } from '../../src/ui/team-picker.js';
-import { PICK_COPY } from '../../src/ui/copy.js';
+import { PICK_COPY, CREATE_TEAM_COPY } from '../../src/ui/copy.js';
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 const team = (id, name, nickname, extra = {}) => ({ id, name, nickname, icon: 'compass', color: '#eb8200', members: 12, finishers: 7, full: false, ...extra });
@@ -70,6 +70,31 @@ describe('showTeamPicker', () => {
     open(fakeApi([]));
     await flush();
     expect(root.querySelector('.picker__status').textContent).toBe(PICK_COPY.empty);
+    expect(PICK_COPY.empty).toBe('No teams yet. Create the first one.');
+  });
+
+  it('Create a team opens the create card, and a created team resolves the picker with it', async () => {
+    const created = { id: 't9', name: 'Kelp Crew', nickname: null, icon: 'kelp', color: '#7fca3f', inviteCode: 'K7QM2P' };
+    const api = { ...fakeApi(), createTeam: vi.fn(async () => ({ status: 201, body: { team: created } })) };
+    const shown = open(api);
+    await flush();
+    const create = root.querySelector('[data-action="create"]');
+    expect(create.textContent).toBe(PICK_COPY.create);
+    create.click();
+    const card = root.querySelector('.team-create');
+    expect(card.querySelector('.card__title').textContent).toBe(CREATE_TEAM_COPY.title);
+    expect(root.querySelector('.picker').closest('.card-backdrop').style.display).toBe('none');
+    // Escape belongs to the create card while it is open: back to the list, the picker stays.
+    document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape' }));
+    await flush();
+    expect(root.querySelector('.team-create')).toBeNull();
+    expect(root.querySelector('.picker').closest('.card-backdrop').style.display).toBe('');
+    root.querySelector('[data-action="create"]').click();
+    const input = root.querySelector('.team-create input[name="name"]');
+    input.value = 'Kelp Crew';
+    root.querySelector('.team-create').dispatchEvent(new Event('submit', { cancelable: true }));
+    await expect(shown).resolves.toEqual({ team: created });
+    expect(root.querySelector('.card-backdrop')).toBeNull();
   });
 
   it('reloads with a line when the team filled up meanwhile, and gives up the card when already in a team', async () => {

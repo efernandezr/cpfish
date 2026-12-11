@@ -814,7 +814,7 @@ describe('config', () => {
       pingSec: 60,
       retryDelaysSec: [5, 15, 30, 60],
       maxQueue: 60,
-      storageKeys: { me: 'deep-harvest-me', news: 'deep-harvest-news', queue: 'deep-harvest-queue', checkpoint: 'deep-harvest-checkpoint' },
+      storageKeys: { me: 'deep-harvest-me', news: 'deep-harvest-news', queue: 'deep-harvest-queue', checkpoint: 'deep-harvest-checkpoint', invite: 'deep-harvest-invite' },
       // Partial dives (2026-12-11): over two missed heartbeats of pingSec.
       checkpointStaleSec: 150,
     });

@@ -1,10 +1,21 @@
 // What the browser remembers between visits (Plan 4 spec 4.1 and 4.9). Every storage call sits in
 // try and catch: a browser that refuses storage (a private window, blocked site data) just
 // remembers nothing.
+import { normalizeInviteCode } from '../../shared/invite-code.js';
 
 export function browserStorage() {
   try {
     return globalThis.localStorage ?? null;
+  } catch {
+    return null;
+  }
+}
+
+// The tab's sessionStorage (team invites): a ?join= code lives there until it is answered, so a
+// reload or Log in keeps it and a new tab does not.
+export function browserSession() {
+  try {
+    return globalThis.sessionStorage ?? null;
   } catch {
     return null;
   }
@@ -62,4 +73,29 @@ export function markNewsSeen(storage, key, id) {
 // The News tab's dot: a published item newer than the one last seen.
 export function newsUnread(latestId, seenId) {
   return Number.isInteger(latestId) && latestId > (seenId || 0);
+}
+
+// A ?join= code waiting for the invite card, or null.
+export function loadInvite(storage, key) {
+  try {
+    return normalizeInviteCode(storage?.getItem(key) ?? null);
+  } catch {
+    return null;
+  }
+}
+
+export function saveInvite(storage, key, code) {
+  try {
+    storage?.setItem(key, code);
+  } catch {
+    // Storage refused: the code is used on this load only.
+  }
+}
+
+export function clearInvite(storage, key) {
+  try {
+    storage?.removeItem(key);
+  } catch {
+    // Storage refused: nothing was kept.
+  }
 }

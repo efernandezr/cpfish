@@ -288,8 +288,9 @@ describe('copy', () => {
     expect(accountPasswordHint(8, 72)).toBe('Pick a password you use nowhere else. 8 to 72 characters.');
     expect(accountNameHint(40)).toBe('How the boards show you. 1 to 40 characters.');
     expect(registerNameError(40)).toBe('Type your name, 1 to 40 characters.');
-    expect(PICK_COPY.intro).toBe('Find your team in the list and join it. You stay in it for the whole game; only your captain can remove you.');
-    expect(PICK_COPY.empty).toBe('No teams yet, ask Enrique');
+    expect(PICK_COPY.intro).toBe('Join a team from the list or create your own. You can leave your team at any time from the team page.');
+    expect(PICK_COPY.empty).toBe('No teams yet. Create the first one.');
+    expect(PICK_COPY.create).toBe('Create a team');
     expect(pickMembers(12, 20)).toBe('12 of 20');
     expect(divingFor('Ana Silva', 'Los Gauchos')).toBe('Diving as Ana Silva for Los Gauchos');
   });

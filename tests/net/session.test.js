@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { browserStorage, loadMe, saveMe, clearMe, lastNewsSeen, markNewsSeen, newsUnread } from '../../src/net/session.js';
+import { browserStorage, browserSession, loadMe, saveMe, clearMe, lastNewsSeen, markNewsSeen, newsUnread, loadInvite, saveInvite, clearInvite } from '../../src/net/session.js';
 import { fakeStorage, refusingStorage } from './fake-storage.js';
 
 describe('the cached me and the news last seen', () => {
@@ -43,5 +43,24 @@ describe('the cached me and the news last seen', () => {
 describe('browserStorage', () => {
   it('never throws, whatever the browser does', () => {
     expect(() => browserStorage()).not.toThrow();
+  });
+});
+
+describe('the pending invite code', () => {
+  it('keeps a code until it is cleared, and reads only a real code back', () => {
+    const storage = fakeStorage();
+    expect(loadInvite(storage, 'invite')).toBeNull();
+    saveInvite(storage, 'invite', 'K7QM2P');
+    expect(loadInvite(storage, 'invite')).toBe('K7QM2P');
+    clearInvite(storage, 'invite');
+    expect(loadInvite(storage, 'invite')).toBeNull();
+    expect(loadInvite(fakeStorage({ invite: 'nope' }), 'invite')).toBeNull();
+  });
+
+  it('never throws when the browser refuses storage', () => {
+    expect(loadInvite(refusingStorage, 'invite')).toBeNull();
+    expect(() => saveInvite(refusingStorage, 'invite', 'K7QM2P')).not.toThrow();
+    expect(() => clearInvite(null, 'invite')).not.toThrow();
+    expect(() => browserSession()).not.toThrow();
   });
 });
