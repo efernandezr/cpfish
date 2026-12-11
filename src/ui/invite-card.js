@@ -7,8 +7,8 @@ let inviteCount = 0;
 // was opened from a ?join= link. state comes from inviteState (src/game/invite.js):
 // - 'join' and 'login': the team's tile and name, "invited you", its members of maxMembers, then
 //   Join (resolves 'join') or "Log in or register to join" (resolves 'login'), and Not now.
-// - 'in-team': the invited team's tile and name, the line naming the player's own team (myTeam),
-//   OK. 'full': the tile and name, the full line, OK. 'unknown' (team null): the line and OK.
+// - 'in-team' (the line names the player's own team, myTeam), 'full' and 'unknown': one line,
+//   which labels the dialog, and OK. No tile and no title: these cards offer no Join.
 // OK, Not now and Escape resolve 'dismiss'. teams: config.teams (tileInk); maxMembers: the cap
 // from `me` (the members line hides without it).
 export function showInviteCard(root, { team, state, myTeam = null, maxMembers = null, teams, doc = document }) {
@@ -24,7 +24,7 @@ export function showInviteCard(root, { team, state, myTeam = null, maxMembers = 
     backdrop.append(card);
 
     const offer = state === 'join' || state === 'login';
-    if (team) {
+    if (offer) {
       const head = doc.createElement('div');
       head.className = 'invite__head';
       const title = doc.createElement('h2');
@@ -50,8 +50,7 @@ export function showInviteCard(root, { team, state, myTeam = null, maxMembers = 
       const reason = { 'in-team': INVITE_COPY.alreadyIn(myTeam), full: INVITE_COPY.full }[state] ?? INVITE_COPY.unknown;
       const said = line(reason);
       said.id = `${id}-line`;
-      if (team) card.setAttribute('aria-describedby', said.id);
-      else card.setAttribute('aria-labelledby', said.id);
+      card.setAttribute('aria-labelledby', said.id);
     }
 
     const actions = doc.createElement('div');

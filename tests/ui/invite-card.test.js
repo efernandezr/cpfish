@@ -17,6 +17,14 @@ afterEach(() => root.remove());
 const open = (state, extra = {}) => showInviteCard(root, { team: state === 'unknown' ? null : TEAM, state, myTeam: MINE, maxMembers: 20, teams: config.teams, ...extra });
 const buttons = () => [...root.querySelectorAll('button')].map((button) => button.textContent);
 const text = () => root.querySelector('.card').textContent;
+// The cards without a choice: no head, only the line (which labels the dialog) and OK.
+const lineOnly = (line) => {
+  expect(root.querySelector('.card__title')).toBeNull();
+  expect(root.querySelector('.team-tile')).toBeNull();
+  const said = root.querySelector('.invite__line');
+  expect(said.textContent).toBe(line);
+  expect(root.querySelector('.card').getAttribute('aria-labelledby')).toBe(said.id);
+};
 
 describe('showInviteCard', () => {
   it('join: the tile, the team name, the invite line, the members, Join and Not now', async () => {
@@ -50,7 +58,7 @@ describe('showInviteCard', () => {
 
   it("in-team: names the player's own team, then OK", async () => {
     const shown = open('in-team');
-    expect(text()).toContain(INVITE_COPY.alreadyIn(MINE));
+    lineOnly(INVITE_COPY.alreadyIn(MINE));
     expect(text()).toContain("You're already in Drupal. Leave it from the team page first.");
     expect(buttons()).toEqual([INVITE_COPY.ok]);
     root.querySelector('[data-action="dismiss"]').click();
@@ -59,7 +67,7 @@ describe('showInviteCard', () => {
 
   it('full: one line, then OK', async () => {
     const shown = open('full');
-    expect(text()).toContain(INVITE_COPY.full);
+    lineOnly(INVITE_COPY.full);
     expect(buttons()).toEqual([INVITE_COPY.ok]);
     root.querySelector('[data-action="dismiss"]').click();
     await expect(shown).resolves.toBe('dismiss');
@@ -67,11 +75,15 @@ describe('showInviteCard', () => {
 
   it('unknown: one line, then OK, with no team', async () => {
     const shown = open('unknown');
-    expect(root.querySelector('.team-tile')).toBeNull();
-    expect(text()).toContain(INVITE_COPY.unknown);
+    lineOnly(INVITE_COPY.unknown);
     expect(buttons()).toEqual([INVITE_COPY.ok]);
     root.querySelector('[data-action="dismiss"]').click();
     await expect(shown).resolves.toBe('dismiss');
+  });
+
+  it('unknown after a join answers 404: still no head, though the preview named a team', () => {
+    open('unknown', { team: TEAM });
+    lineOnly(INVITE_COPY.unknown);
   });
 
   it('Escape resolves dismiss and stays away from the tank', async () => {
