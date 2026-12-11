@@ -286,17 +286,20 @@ export const DIVE_RADIO_COPY = {
 export const radioSpeakerLine = (note) =>
   `${DIVE_RADIO_COPY.speakers[note.speaker]} · ${DIVE_RADIO_COPY.categories[note.category]}`;
 
-// The sound button, the dial (Plan 4i, src/ui/sound-button.js): the three modes' names, read on
-// the chip and by screen readers; M moves to the next mode too.
+// The sound button, the now playing pill (Plan 4i dial, src/ui/sound-button.js): the modes' names,
+// shown on the pill, on the chip and read by screen readers; M moves to the next mode too. nudge is
+// the first-visit tag under the pill.
 export const SOUND_COPY = {
   names: { song: 'Deep Harvest Song', jingle: 'Jingle Bells', water: 'Relaxing Water', off: 'No sound (Boring)' },
-  title: 'Sound (M)',
+  nudge: 'Pick the music here',
 };
 // The Christmas season (spec 2026-11-24): the greeting the season's scene shows.
 export const SEASON_COPY = {
   christmas: { greeting: "Season's Greetings from GDM", chalkboard: 'Merry Christmas' },
 };
 export const soundButtonLabel = (mode) => `Sound: ${SOUND_COPY.names[mode]}. Click for the next mode`;
+// The pill's hover hint: the mode one click away.
+export const soundButtonTitle = (next) => `Next: ${SOUND_COPY.names[next]} (M)`;
 
 // The rings (Plan 4b, main design 4.8): the toasts '+25 ring' and '+50 chain'. No ring counter in
 // the HUD (its corner holds the score and the pieces); the End card lists them.

@@ -1146,7 +1146,11 @@ export const config = {
   // notes that start within scheduleAheadSec; the loop's first note waits startDelaySec.
   // modes (Plan 4i, src/game/sound-mode.js): the dial's order, song, water, off; defaultMode in a
   // new browser; storageKey keeps the choice in localStorage; legacyMuteKey is the Plan 2b mute
-  // key, read once ('1' means off) and removed. chipMs: how long the button's chip names the mode.
+  // key, read once ('1' means off) and removed. chipMs: how long the button's chip names the mode
+  // (the chip shows on narrow screens only, where the pill hides the name). The now playing pill
+  // (src/ui/sound-button.js): nudgeMs, how long the first-visit nudge stays; nudgeKey marks it seen
+  // in localStorage; playingPollMs, how often the pill asks the sound whether it really plays (its
+  // bars move only then).
   audio: {
     bpm: 92,
     masterGain: 0.3,
@@ -1157,6 +1161,9 @@ export const config = {
     storageKey: 'deep-harvest-sound',
     legacyMuteKey: 'deep-harvest-muted',
     chipMs: 2000,
+    nudgeMs: 5000,
+    nudgeKey: 'deep-harvest-sound-nudge',
+    playingPollMs: 500,
     lookaheadMs: 25,
     scheduleAheadSec: 0.12,
     startDelaySec: 0.05,
