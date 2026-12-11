@@ -4,8 +4,8 @@
 //                   top config.server.boardSize by best finished score, ties to the earlier finish;
 //                   "you" is the session's player; finishedDives counts every finished dive
 //   ?view=teams     200 { rows: [{ id, rank | null, name, nickname, icon, color, members, finishers,
-//                         average | null, finishersNeeded }] }, ranked by average once a team has
-//                   config.teams.minFinishers finishers, the others after them
+//                         total }] }, ranked by total (the sum of its visible members' best finished
+//                   scores) once it is above zero, the others after them with rank null
 //   any other view  400 { error: 'view' }
 // Hidden players are on neither board, count for no team, and get no "you".
 import { config } from '../shared/config.js';
@@ -24,8 +24,7 @@ export const GET = handle(async (request) => {
     return json({ ...playerBoard(ranked, viewer?.id ?? null, config.server.boardSize), finishedDives: await finishedDives(db) });
   }
   if (view === 'teams') {
-    const min = config.teams.minFinishers;
-    return json({ rows: teamBoardRows(rankTeams(await teamRows(db, min), min)) });
+    return json({ rows: teamBoardRows(rankTeams(await teamRows(db))) });
   }
   throw new HttpError(400, 'view');
 });

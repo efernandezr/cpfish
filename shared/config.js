@@ -1066,7 +1066,7 @@ export const config = {
   // Teams (Plan 4 spec 4.3 and 4.4). Made by the admin: a functional name of nameMin to nameMax
   // characters and a nickname of nicknameMin to nicknameMax, one icon (shared/team-icons.js) and one
   // of `colors`, the icon drawn in tileInk on a tile of that color. At most maxMembers players (the
-  // admin's settings can lower or raise it); ranked once minFinishers members finished a dive; the
+  // admin's settings can lower or raise it); ranked by the sum of its members' best dives; the
   // Pick a team list gets a search box from listSearchFrom teams. titlePanel: the title's docked
   // board shows `teams` teams and `players` players, and hides under minWidthPx of window width.
   teams: {
@@ -1075,7 +1075,6 @@ export const config = {
     nicknameMin: 2,
     nicknameMax: 24,
     maxMembers: 20,
-    minFinishers: 3,
     listSearchFrom: 12,
     colors: ['#00a0be', '#00cfcd', '#7fca3f', '#ffaa00', '#eb8200', '#fb4593', '#ab2e78', '#9aa7b4'],
     tileInk: '#04141f',

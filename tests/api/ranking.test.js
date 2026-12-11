@@ -39,87 +39,70 @@ describe('playerBoard', () => {
   });
 });
 
-describe('rankTeams (Plan 4)', () => {
-  const team = (id, finishers, average, thirdMinute = null, extra = {}) => ({
+describe('rankTeams (team totals)', () => {
+  const team = (id, total, finishers, members = finishers + 2, extra = {}) => ({
     id,
     name: `Team ${id}`,
     nickname: null,
     icon: 'anchor',
     color: '#00a0be',
-    members: finishers + 2,
+    members,
     finishers,
-    average,
-    thirdFinishAt: thirdMinute === null ? null : at(thirdMinute),
+    total,
     ...extra,
   });
 
-  it('ranks teams with 3 finishers by average, the others after them with finishersNeeded', () => {
-    const board = rankTeams([team('a', 2, 9000), team('b', 3, 5120, 4), team('c', 5, 5300, 2), team('d', 0, null)], 3);
-    expect(board.map((row) => [row.id, row.rank, row.average, row.finishersNeeded])).toEqual([
-      ['c', 1, 5300, 0],
-      ['b', 2, 5120, 0],
-      ['a', null, null, 1],
-      ['d', null, null, 3],
+  it('ranks teams with points by total, then scorers, then name', () => {
+    const board = rankTeams([team('A', 9000, 2), team('B', 9000, 3), team('C', 12000, 1), team('D', 0, 0, 5), team('E', 0, 0, 2)]);
+    expect(board.map((r) => [r.id, r.rank])).toEqual([
+      ['C', 1],
+      ['B', 2],
+      ['A', 3],
+      ['D', null],
+      ['E', null],
     ]);
   });
 
-  it('breaks an equal average by more finishers, then the earlier third finish, then the name', () => {
-    const board = rankTeams([
-      team('late', 3, 5000, 9),
-      team('early', 3, 5000, 1),
-      team('more', 4, 5000, 20),
-      team('z', 3, 5000, 1, { name: 'Zeta' }),
-    ], 3);
-    expect(board.map((row) => row.id)).toEqual(['more', 'early', 'z', 'late']);
-    expect(board.map((row) => row.rank)).toEqual([1, 2, 3, 4]);
+  it("a single member's dive ranks a team", () => {
+    expect(rankTeams([team('a', 400, 1)])[0].rank).toBe(1);
   });
 
-  it('orders the unranked by finishers, then members, then nickname or name', () => {
-    const board = rankTeams([
-      team('x', 1, 100, null, { members: 2, nickname: 'Beta' }),
-      team('y', 1, 100, null, { members: 9 }),
-      team('w', 1, 100, null, { members: 2, nickname: 'alpha' }),
-      team('v', 2, 100),
-    ], 3);
-    expect(board.map((row) => row.id)).toEqual(['v', 'y', 'w', 'x']);
+  it('breaks a full tie by nickname or name, then id', () => {
+    const board = rankTeams([team('x', 5000, 2, 4, { nickname: 'Beta' }), team('w', 5000, 2, 4, { nickname: 'alpha' }), team('y', 5000, 2, 4, { name: 'Alpha', id: 'z' })]);
+    expect(board.map((r) => r.id)).toEqual(['w', 'z', 'x']);
   });
 
   it('never changes its input', () => {
-    const rows = [team('a', 3, 10, 1), team('b', 3, 20, 2)];
-    rankTeams(rows, 3);
-    expect(rows.map((row) => row.id)).toEqual(['a', 'b']);
+    const rows = [team('a', 10, 1), team('b', 20, 1)];
+    rankTeams(rows);
+    expect(rows.map((r) => r.id)).toEqual(['a', 'b']);
     expect(rows[0].rank).toBeUndefined();
   });
 
   it('shows the contract fields only', () => {
-    const [row] = teamBoardRows(rankTeams([team('a', 3, 10, 1)], 3));
-    expect(row).toEqual({ id: 'a', rank: 1, name: 'Team a', nickname: null, icon: 'anchor', color: '#00a0be', members: 5, finishers: 3, average: 10, finishersNeeded: 0 });
+    const [row] = teamBoardRows(rankTeams([team('a', 10, 3, 5)]));
+    expect(row).toEqual({ id: 'a', rank: 1, name: 'Team a', nickname: null, icon: 'anchor', color: '#00a0be', members: 5, finishers: 3, total: 10 });
   });
 });
 
-describe('teamStanding (Plan 4)', () => {
-  const board = rankTeams(
-    [
-      { id: 'drupal', name: 'Drupal', nickname: null, icon: 'wave', color: '#ffaa00', members: 9, finishers: 6, average: 5300, thirdFinishAt: at(1) },
-      { id: 'gauchos', name: 'DM Argentina', nickname: 'Los Gauchos', icon: 'compass', color: '#eb8200', members: 12, finishers: 7, average: 5120, thirdFinishAt: at(2) },
-      { id: 'new', name: 'New Team', nickname: null, icon: 'kelp', color: '#9aa7b4', members: 4, finishers: 2, average: 3000, thirdFinishAt: null },
-    ],
-    3,
-  );
+describe('teamStanding (team totals)', () => {
+  const base = { nickname: null, icon: 'wave', color: '#ffaa00' };
+  const board = rankTeams([
+    { id: 'C', name: 'Drupal', ...base, members: 9, finishers: 1, total: 12000 },
+    { id: 'B', name: 'DM Argentina', nickname: 'Los Gauchos', icon: 'compass', color: '#eb8200', members: 12, finishers: 3, total: 9000 },
+    { id: 'D', name: 'New Team', nickname: null, icon: 'kelp', color: '#9aa7b4', members: 5, finishers: 0, total: 0 },
+  ]);
 
-  it('says how far behind the team just above a ranked team is', () => {
-    expect(teamStanding(board, 'gauchos')).toEqual({
+  it('gives the gap to the team above', () => {
+    expect(teamStanding(board, 'B')).toEqual({
       rank: 2,
-      average: 5120,
+      total: 9000,
       members: 12,
-      finishers: 7,
-      behind: { team: { id: 'drupal', name: 'Drupal', nickname: null, icon: 'wave', color: '#ffaa00' }, points: 180 },
+      finishers: 3,
+      behind: { team: { id: 'C', name: 'Drupal', nickname: null, icon: 'wave', color: '#ffaa00' }, points: 3000 },
     });
-  });
-
-  it('has no behind line for the first team, and finishersNeeded for an unranked one', () => {
-    expect(teamStanding(board, 'drupal').behind).toBeNull();
-    expect(teamStanding(board, 'new')).toEqual({ rank: null, average: null, members: 4, finishers: 2, behind: { finishersNeeded: 1 } });
+    expect(teamStanding(board, 'C').behind).toBeNull();
+    expect(teamStanding(board, 'D')).toEqual({ rank: null, total: 0, members: 5, finishers: 0, behind: null });
     expect(teamStanding(board, 'missing')).toBeNull();
   });
 });

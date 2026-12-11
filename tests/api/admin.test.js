@@ -51,7 +51,7 @@ describe.skipIf(!db)('admin teams', () => {
       captain: { id: priya.id, name: 'Priya Shah' },
       members: 1,
       finishers: 0,
-      average: null,
+      total: 0,
     });
     const { rows } = await db.pool.query('select captain_id from teams where id = $1', [old.id]);
     expect(rows[0].captain_id).toBeNull();
@@ -75,7 +75,7 @@ describe.skipIf(!db)('admin teams', () => {
     expect(await call('POST', 'teams', { ...newTeam, name: 'Team Four', nickname: null, color: '#000000' }, boss.cookie)).toMatchObject({ status: 400, body: { error: 'color' } });
   });
 
-  it('lists teams with captain, members, finishers and average', async () => {
+  it('lists teams with captain, members, finishers and total', async () => {
     const boss = await admin();
     const team = await seedTeam(db.pool, { name: 'DM Argentina', nickname: 'Los Gauchos' });
     const lucia = await seedPlayer(db.pool, { name: 'Lucia Romero', teamId: team.id, session: false });
@@ -85,7 +85,7 @@ describe.skipIf(!db)('admin teams', () => {
     await seedRun(db.pool, lucia.id, { score: 7300 });
     await seedRun(db.pool, ana.id, { score: 6450 });
     expect((await call('GET', 'teams', '', boss.cookie)).body.rows).toEqual([
-      { id: team.id, name: 'DM Argentina', nickname: 'Los Gauchos', icon: 'compass', color: team.color, captain: { id: lucia.id, name: 'Lucia Romero' }, members: 3, finishers: 2, average: 6875 },
+      { id: team.id, name: 'DM Argentina', nickname: 'Los Gauchos', icon: 'compass', color: team.color, captain: { id: lucia.id, name: 'Lucia Romero' }, members: 3, finishers: 2, total: 13750 },
     ]);
   });
 

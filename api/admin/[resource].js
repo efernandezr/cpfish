@@ -68,7 +68,7 @@ const TEAM_ROWS = `
     case when c.id is null then null else json_build_object('id', c.id, 'name', c.name) end as captain,
     count(p.id)::int as members,
     count(b.best) filter (where not p.hidden)::int as finishers,
-    round(avg(b.best) filter (where not p.hidden))::int as average
+    coalesce(sum(b.best) filter (where not p.hidden), 0)::int as total
   from teams t
   left join players c on c.id = t.captain_id
   left join players p on p.team_id = t.id

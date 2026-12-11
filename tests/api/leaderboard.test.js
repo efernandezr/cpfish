@@ -66,7 +66,7 @@ describe.skipIf(!db)('GET /api/leaderboard', () => {
     expect(answer.body).toEqual({ rows: [{ rank: 1, name: 'Ana Silva', team: null, bestScore: 5000 }], you: null, finishedDives: 1 });
   });
 
-  it('ranks teams with 3 finishers by the average best score, the others after with finishersNeeded', async () => {
+  it('ranks teams by the sum of their members best scores, the others after them', async () => {
     const drupal = await seedTeam(db.pool, { name: 'Drupal', icon: 'wave', color: '#ffaa00' });
     const gauchos = await seedTeam(db.pool, { name: 'DM Argentina', nickname: 'Los Gauchos' });
     const fresh = await seedTeam(db.pool, { name: 'New Team' });
@@ -89,15 +89,31 @@ describe.skipIf(!db)('GET /api/leaderboard', () => {
     expect(answer.status).toBe(200);
     expect(answer.cache).toBe('no-store');
     expect(answer.body.rows).toEqual([
-      { ...shown(drupal), rank: 1, members: 3, finishers: 3, average: 5300, finishersNeeded: 0 },
-      { ...shown(gauchos), rank: 2, members: 4, finishers: 3, average: 5120, finishersNeeded: 0 },
-      { ...shown(fresh), rank: null, members: 1, finishers: 1, average: null, finishersNeeded: 2 },
+      { ...shown(drupal), rank: 1, members: 3, finishers: 3, total: 15900 },
+      { ...shown(gauchos), rank: 2, members: 4, finishers: 3, total: 15360 },
+      { ...shown(fresh), rank: 3, members: 1, finishers: 1, total: 9999 },
     ]);
+  });
+
+  it('a team with one finished member is ranked by its total', async () => {
+    const team = await seedTeam(db.pool, { name: 'Solo Team' });
+    const one = await seedPlayer(db.pool, { name: 'Solo', teamId: team.id, session: false });
+    await seedRun(db.pool, one.id, { score: 5000 });
+    expect((await board('?view=teams')).body.rows).toEqual([{ ...shown(team), rank: 1, members: 1, finishers: 1, total: 5000 }]);
+  });
+
+  it("a hidden member's score leaves the total", async () => {
+    const team = await seedTeam(db.pool, { name: 'Mixed Team' });
+    const shownMember = await seedPlayer(db.pool, { name: 'Shown', teamId: team.id, session: false });
+    const hidden = await seedPlayer(db.pool, { name: 'Hidden', teamId: team.id, hidden: true, session: false });
+    await seedRun(db.pool, shownMember.id, { score: 3000 });
+    await seedRun(db.pool, hidden.id, { score: 9000 });
+    expect((await board('?view=teams')).body.rows).toEqual([{ ...shown(team), rank: 1, members: 1, finishers: 1, total: 3000 }]);
   });
 
   it('lists a team without members as unranked', async () => {
     const empty = await seedTeam(db.pool, { name: 'Empty Team' });
-    expect((await board('?view=teams')).body.rows).toEqual([{ ...shown(empty), rank: null, members: 0, finishers: 0, average: null, finishersNeeded: 3 }]);
+    expect((await board('?view=teams')).body.rows).toEqual([{ ...shown(empty), rank: null, members: 0, finishers: 0, total: 0 }]);
   });
 
   it('refuses an unknown view', async () => {

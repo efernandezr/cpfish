@@ -791,7 +791,6 @@ describe('config', () => {
       nicknameMin: 2,
       nicknameMax: 24,
       maxMembers: 20,
-      minFinishers: 3,
       listSearchFrom: 12,
       colors: ['#00a0be', '#00cfcd', '#7fca3f', '#ffaa00', '#eb8200', '#fb4593', '#ab2e78', '#9aa7b4'],
       tileInk: '#04141f',

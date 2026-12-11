@@ -41,27 +41,24 @@ export async function finishedDives(db) {
   return rows[0].count;
 }
 
-// One row per team for rankTeams, with its captainId: members and finishers without hidden players, the whole-number
-// average of the finishers' best scores (null without one), and when the minFinishers-th member
-// first finished a dive (null before).
-export async function teamRows(db, minFinishers) {
+// One row per team for rankTeams, with its captainId: members and finishers without hidden players,
+// and the total, the sum of those members' best finished scores (0 without one).
+export async function teamRows(db) {
   const { rows } = await db.query(
     `with best as (
-       select player_id, max(score) as best, min(finished_at) as first_finish
+       select player_id, max(score) as best
        from runs where status = 'finished' group by player_id
      ), members as (
-       select p.team_id, p.id, b.best, b.first_finish
+       select p.team_id, p.id, b.best
        from players p left join best b on b.player_id = p.id
        where p.team_id is not null and not p.hidden
      )
      select t.id, t.name, t.nickname, t.icon, t.color, t.captain_id as "captainId",
        count(m.id)::int as members,
        count(m.best)::int as finishers,
-       round(avg(m.best))::int as average,
-       (array_agg(m.first_finish order by m.first_finish) filter (where m.first_finish is not null))[$1::int] as "thirdFinishAt"
+       coalesce(sum(m.best), 0)::int as total
      from teams t left join members m on m.team_id = t.id
      group by t.id`,
-    [minFinishers],
   );
   return rows;
 }

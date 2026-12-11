@@ -1,9 +1,9 @@
 // The player's own team (Plan 4 spec 4.3 and 4.7): the roster for every member, and the captain's
 // three actions. Every call needs a session.
-//   GET  /api/team/members              200 { team: { id, name, nickname, icon, color, captainId }, rank, average,
+//   GET  /api/team/members              200 { team: { id, name, nickname, icon, color, captainId }, rank, total,
 //                                             members: [{ id, name, finished, bestScore, lastDiveAt }] }
 //                                       400 { error: 'no-team' }
-//   GET  /api/team/comms?rank=N         200 { rank, average, behind, recent: [{ type, name, score?, rank?, at }] }
+//   GET  /api/team/comms?rank=N         200 { rank, total, behind, recent: [{ type, name, score?, rank?, at }] }
 //                                       400 { error: 'no-team' }   (Plan 4f spec 4.6, the Bridge console's comms line)
 //   POST /api/team/remove   { playerId }  204, 403 { error: 'captain' }, 400 { error: 'self' | 'not-member' }
 //   POST /api/team/captain  { playerId }  204, 403 { error: 'captain' }, 400 { error: 'not-member' }
@@ -32,10 +32,9 @@ async function members(request) {
   const db = getPool();
   const player = await requirePlayer(db, request);
   if (!player.teamId) throw new HttpError(400, 'no-team');
-  const min = config.teams.minFinishers;
-  const board = rankTeams(await teamRows(db, min), min);
+  const board = rankTeams(await teamRows(db));
   const { id, name, nickname, icon, color, captainId } = board.find((row) => row.id === player.teamId);
-  const { rank, average } = teamStanding(board, player.teamId);
+  const { rank, total } = teamStanding(board, player.teamId);
   const { rows } = await db.query(
     `select p.id, p.name,
        coalesce(bool_or(r.status = 'finished'), false) as finished,
@@ -47,16 +46,15 @@ async function members(request) {
      order by "bestScore" desc nulls last, lower(p.name), p.id`,
     [player.teamId],
   );
-  return json({ team: { id, name, nickname, icon, color, captainId }, rank, average, members: rows });
+  return json({ team: { id, name, nickname, icon, color, captainId }, rank, total, members: rows });
 }
 
 async function comms(request) {
   const db = getPool();
   const player = await requirePlayer(db, request);
   if (!player.teamId) throw new HttpError(400, 'no-team');
-  const min = config.teams.minFinishers;
-  const board = rankTeams(await teamRows(db, min), min);
-  const { rank, average, behind } = teamStanding(board, player.teamId);
+  const board = rankTeams(await teamRows(db));
+  const { rank, total, behind } = teamStanding(board, player.teamId);
   const { rows } = await db.query(
     `select p.name, r.status, r.score, r.started_at as "startedAt", r.finished_at as "finishedAt"
      from runs r join players p on p.id = r.player_id
@@ -73,7 +71,7 @@ async function comms(request) {
   );
   const shown = Number(new URL(request.url).searchParams.get('rank'));
   if (rank !== null && Number.isInteger(shown) && shown > rank) recent.unshift({ type: 'rank', rank, at: new Date() });
-  return json({ rank, average, behind, recent: recent.slice(0, config.comms.maxRecent) });
+  return json({ rank, total, behind, recent: recent.slice(0, config.comms.maxRecent) });
 }
 
 // The session's player when they captain their team, else 403 { error: 'captain' }.

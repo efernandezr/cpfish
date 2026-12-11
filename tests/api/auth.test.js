@@ -151,7 +151,7 @@ describe.skipIf(!db)('GET /api/auth/me', () => {
     expect((await me(null)).body.quiz).toEqual(expected);
   });
 
-  it('answers the team with its rank, average and how far behind the team above it is', async () => {
+  it('answers the team with its rank, total and how far behind the team above it is', async () => {
     const drupal = await seedTeam(db.pool, { name: 'Drupal', icon: 'wave', color: '#ffaa00' });
     const gauchos = await seedTeam(db.pool, { name: 'DM Argentina', nickname: 'Los Gauchos' });
     const scores = [[drupal, 5300], [drupal, 5300], [drupal, 5300], [gauchos, 6000], [gauchos, 5000], [gauchos, 4360]];
@@ -172,17 +172,18 @@ describe.skipIf(!db)('GET /api/auth/me', () => {
       captainId: seeded.id,
       members: 4,
       finishers: 3,
-      average: 5120,
+      total: 15360,
       rank: 2,
-      behind: { team: { id: drupal.id, name: 'Drupal', nickname: null, icon: 'wave', color: '#ffaa00' }, points: 180 },
+      behind: { team: { id: drupal.id, name: 'Drupal', nickname: null, icon: 'wave', color: '#ffaa00' }, points: 540 },
     });
   });
 
-  it('says how many finishers an unranked team still needs', async () => {
+  it('leaves a team without points unranked', async () => {
     const team = await seedTeam(db.pool);
     const seeded = await seedPlayer(db.pool, { teamId: team.id });
+    expect((await me(seeded.cookie)).body.team).toMatchObject({ rank: null, total: 0, finishers: 0, behind: null });
     await seedRun(db.pool, seeded.id, { score: 4000 });
-    expect((await me(seeded.cookie)).body.team).toMatchObject({ rank: null, average: null, finishers: 1, behind: { finishersNeeded: 2 } });
+    expect((await me(seeded.cookie)).body.team).toMatchObject({ rank: 1, total: 4000, finishers: 1, behind: null });
   });
 
   it('refuses an expired session', async () => {

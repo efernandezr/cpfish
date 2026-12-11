@@ -22,14 +22,12 @@ export function playerBoard(ranked, playerId, size) {
   };
 }
 
-// The team board of Plan 4 (spec 4.4). rows: one per team from the database (api/_lib/boards.js,
-// teamRows): { id, name, nickname, icon, color, members, finishers, average, thirdFinishAt }, where
-// members and finishers leave hidden players out, average is the whole-number mean of the
-// finishers' best scores (null without a finisher) and thirdFinishAt is when the team's third
-// member first finished a dive (null before). A team with at least minFinishers finishers is
-// ranked: by average, then more finishers, then the earlier third finish, then the name and the
-// id (two requests never disagree); ranks are 1, 2, 3, ... The others follow without a rank or an
-// average, with finishersNeeded, the most finishers first, then the most members, then the name.
+// The team board (Plan 4 spec 4.4, changed 2026-12-11 by the team invites design). rows: one per
+// team from the database (api/_lib/boards.js, teamRows): { id, name, nickname, icon, color, members,
+// finishers, total }, where members and finishers leave hidden players out and total is the sum of
+// the visible members' best finished scores (0 with none). A team with a total above zero is
+// ranked: by total, then more finishers, then the name and the id (two requests never disagree);
+// ranks are 1, 2, 3, ... The others follow with rank null: the most members first, then the name.
 const byNameThenId = (a, b) => {
   const left = (a.nickname || a.name).toLowerCase();
   const right = (b.nickname || b.name).toLowerCase();
@@ -37,21 +35,21 @@ const byNameThenId = (a, b) => {
   return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
 };
 
-export function rankTeams(rows, minFinishers) {
+export function rankTeams(rows) {
   const ranked = rows
-    .filter((row) => row.finishers >= minFinishers)
-    .sort((a, b) => b.average - a.average || b.finishers - a.finishers || a.thirdFinishAt - b.thirdFinishAt || byNameThenId(a, b))
-    .map((row, index) => ({ ...row, rank: index + 1, finishersNeeded: 0 }));
+    .filter((row) => row.total > 0)
+    .sort((a, b) => b.total - a.total || b.finishers - a.finishers || byNameThenId(a, b))
+    .map((row, index) => ({ ...row, rank: index + 1 }));
   const unranked = rows
-    .filter((row) => row.finishers < minFinishers)
-    .sort((a, b) => b.finishers - a.finishers || b.members - a.members || byNameThenId(a, b))
-    .map((row) => ({ ...row, rank: null, average: null, finishersNeeded: minFinishers - row.finishers }));
+    .filter((row) => !(row.total > 0))
+    .sort((a, b) => b.members - a.members || byNameThenId(a, b))
+    .map((row) => ({ ...row, rank: null }));
   return [...ranked, ...unranked];
 }
 
 // A ranked board's rows as GET /api/leaderboard?view=teams shows them.
 export function teamBoardRows(board) {
-  return board.map(({ id, rank, name, nickname, icon, color, members, finishers, average, finishersNeeded }) => ({
+  return board.map(({ id, rank, name, nickname, icon, color, members, finishers, total }) => ({
     id,
     rank,
     name,
@@ -60,23 +58,21 @@ export function teamBoardRows(board) {
     color,
     members,
     finishers,
-    average,
-    finishersNeeded,
+    total,
   }));
 }
 
-// One team's place on a ranked board, for the title and the team page: rank, average, members,
-// finishers and the behind line. behind: { finishersNeeded } while unranked, null for rank 1, or
-// { team, points } (the team just above, and how many average points it is ahead).
+// One team's place on a ranked board, for the title and the team page: rank, total, members,
+// finishers and the behind line. behind: { team, points } (the team just above, and how many
+// points it is ahead) for rank 2 and below, else null.
 export function teamStanding(board, teamId) {
   const index = board.findIndex((row) => row.id === teamId);
   if (index === -1) return null;
   const own = board[index];
   let behind = null;
-  if (own.rank === null) behind = { finishersNeeded: own.finishersNeeded };
-  else if (own.rank > 1) {
-    const { id, name, nickname, icon, color, average } = board[index - 1];
-    behind = { team: { id, name, nickname, icon, color }, points: average - own.average };
+  if (own.rank !== null && own.rank > 1) {
+    const { id, name, nickname, icon, color, total } = board[index - 1];
+    behind = { team: { id, name, nickname, icon, color }, points: total - own.total };
   }
-  return { rank: own.rank, average: own.average, members: own.members, finishers: own.finishers, behind };
+  return { rank: own.rank, total: own.total, members: own.members, finishers: own.finishers, behind };
 }

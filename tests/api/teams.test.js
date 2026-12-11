@@ -95,7 +95,7 @@ describe.skipIf(!db)('GET /api/team/comms (Plan 4f)', () => {
       ['finished', 'Lucia Romero', 6900],
     ]);
     for (const event of answer.body.recent) expect(Number.isNaN(Date.parse(event.at))).toBe(false);
-    expect(answer.body).toMatchObject({ rank: null, average: null, behind: { finishersNeeded: 2 } });
+    expect(answer.body).toMatchObject({ rank: 1, total: 7100, behind: null });
   });
 
   it('leads with a rank event when the team stands better than the rank the client sent, and never otherwise', async () => {
@@ -110,7 +110,7 @@ describe.skipIf(!db)('GET /api/team/comms (Plan 4f)', () => {
     }
     const [ana] = members;
     const better = await comms(ana.cookie, 3);
-    expect(better.body).toMatchObject({ rank: 2, average: 6000, behind: { team: { id: drupal.id, name: 'Drupal' }, points: 1000 } });
+    expect(better.body).toMatchObject({ rank: 2, total: 18000, behind: { team: { id: drupal.id, name: 'Drupal' }, points: 3000 } });
     expect(better.body.recent).toHaveLength(1);
     expect(better.body.recent[0]).toMatchObject({ type: 'rank', rank: 2 });
     expect((await comms(ana.cookie, 2)).body.recent).toEqual([]);
@@ -154,7 +154,7 @@ describe.skipIf(!db)('the team page calls', () => {
     const answer = await roster(ana.cookie);
     expect(answer.status).toBe(200);
     expect(answer.body.team).toEqual({ id: team.id, name: 'DM Argentina', nickname: 'Los Gauchos', icon: 'compass', color: team.color, captainId: lucia.id });
-    expect(answer.body).toMatchObject({ rank: null, average: null });
+    expect(answer.body).toMatchObject({ rank: 1, total: 13750 });
     expect(answer.body.members.map(({ name, finished, bestScore }) => [name, finished, bestScore])).toEqual([
       ['Lucia Romero', true, 7300],
       ['Ana Silva', true, 6450],
