@@ -9,6 +9,14 @@ describe('run caps', () => {
     expect(minRunSeconds({ pieces: [{ durationSec: 60 }, { durationSec: 45.5 }] })).toBe(105.5);
   });
 
+  it('counts only the pieces a partial dive watched, each once', () => {
+    const pieces = { pieces: [{ id: 1, durationSec: 188 }, { id: 2, durationSec: 60 }, { id: 3, durationSec: 130 }] };
+    expect(minRunSeconds(pieces, [1, 3])).toBe(318);
+    expect(minRunSeconds(pieces, [3, 3])).toBe(130);
+    expect(minRunSeconds(pieces, [])).toBe(0);
+    expect(minRunSeconds(pieces)).toBe(378);
+  });
+
   it('derives every cap from the config and the run length', () => {
     // 5 swarms of 5 pests; each swarm regrows one pest every 20 s; one touch a second at most.
     // Plan 4b: the 30 rings of the trails, 29 of them chain rings at most. Plan 4d: 4 balloons of 10 questions.

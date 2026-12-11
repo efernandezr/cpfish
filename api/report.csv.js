@@ -13,7 +13,7 @@ import { requireAdmin } from './_lib/session.js';
 export const GET = handle(async (request) => {
   const db = getPool();
   if (!hasAdminKey(request.headers.get('authorization'), process.env.ADMIN_KEY)) await requireAdmin(db, request);
-  const csv = reportCsv(await reportRows(db), config);
+  const csv = reportCsv(await reportRows(db, config.pieces.length), config);
   return new Response(csv, {
     headers: {
       ...NO_STORE,

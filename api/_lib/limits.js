@@ -3,9 +3,13 @@
 // no change here. The name rules live in shared/names.js (the Register screen uses them too).
 // Pure: no pg, no DOM.
 
-// The team videos laid end to end: a run shorter than this cannot have watched them all.
-export function minRunSeconds(config) {
-  return config.pieces.reduce((sum, piece) => sum + piece.durationSec, 0);
+// The watched team videos laid end to end: a run shorter than this cannot have watched them.
+// pieceIds: the pieces the run watched (the server's own video events; a repeat counts once). Left
+// out, every piece counts (the full dive). A partial dive (Enrique, 2026-12-11) passes only the
+// pieces it watched, so a dive left after two videos needs only those two lengths.
+export function minRunSeconds(config, pieceIds = null) {
+  const watched = pieceIds === null ? null : new Set(pieceIds);
+  return config.pieces.filter((piece) => watched === null || watched.has(piece.id)).reduce((sum, piece) => sum + piece.durationSec, 0);
 }
 
 // The most of each count a run of durationSec (the server's own clock) can honestly reach:

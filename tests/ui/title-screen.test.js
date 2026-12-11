@@ -230,6 +230,24 @@ describe('showTitleScreen', () => {
     expect(notice.textContent).toBe('Your last dive reached the board: rank 3, best score 6,450.');
   });
 
+  it('shows a notice that arrives after the title opened (partial dives)', async () => {
+    let arrive;
+    open({ account: { mode: 'in', me: ME }, noticeReady: new Promise((resolve) => { arrive = resolve; }) });
+    const notice = root.querySelector('.title-screen__notice');
+    expect(notice.hidden).toBe(true);
+    arrive('Your last dive reached the board: rank 4, best score 2,350.');
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(notice.hidden).toBe(false);
+    expect(notice.textContent).toBe('Your last dive reached the board: rank 4, best score 2,350.');
+  });
+
+  it('keeps the line when the late notice is empty (partial dives)', async () => {
+    open({ account: { mode: 'in', me: ME }, notice: 'Earlier.', noticeReady: Promise.resolve(null) });
+    await Promise.resolve();
+    expect(root.querySelector('.title-screen__notice').textContent).toBe('Earlier.');
+  });
+
   it('shows no share hint, no pitch and no separate player or team line any more (Plans 4f, 4i)', () => {
     open({ account: { mode: 'out', me: { player: null, team: null, settings: OPEN, news: { latestId: null } } } });
     expect(root.querySelector('.title-screen__hint')).toBeNull();

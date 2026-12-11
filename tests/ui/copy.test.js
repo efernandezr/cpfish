@@ -17,7 +17,7 @@ import {
   CONTROLS_FIGURE_LABEL,
   windowBarTag,
   PAUSE_CARD,
-  CONFIRM_STOP_CARD,
+  confirmStopCard,
   LOW_DETAIL_TOAST,
   detailButton,
   formatScore,
@@ -166,12 +166,15 @@ describe('copy', () => {
     expect(detailButton('low')).toEqual({ id: 'detail', label: 'Detail: Low' });
   });
 
-  it('asks to confirm before Restart or Main menu stops the dive', () => {
-    expect(CONFIRM_STOP_CARD.title).toBe('Stop this dive?');
-    expect(CONFIRM_STOP_CARD.lines.some((line) => line.includes('all points are lost'))).toBe(true);
-    expect(CONFIRM_STOP_CARD.buttons.map((button) => button.id)).toEqual(['back', 'stop']);
-    for (const line of [CONFIRM_STOP_CARD.title, ...CONFIRM_STOP_CARD.lines]) {
-      expect(line).not.toMatch(/[\u2013\u2014]/);
+  it('asks to confirm before Restart or Main menu stops the dive, and says what happens to the points (partial dives)', () => {
+    const saved = confirmStopCard({ score: 2350, saved: true });
+    expect(saved.title).toBe('Stop this dive?');
+    expect(saved.lines).toEqual(['Your 2,350 points are saved to the board.']);
+    expect(saved.buttons.map((button) => button.id)).toEqual(['back', 'stop']);
+    expect(confirmStopCard({ score: 2350, saved: false }).lines).toEqual(['This is a practice dive: its points are not saved.']);
+    expect(confirmStopCard({ score: 0, saved: true }).lines).toEqual(['Nothing scored yet.']);
+    for (const card of [saved, confirmStopCard({ score: 5, saved: false }), confirmStopCard({ score: 0, saved: false })]) {
+      for (const line of [card.title, ...card.lines]) expect(line).not.toMatch(/[\u2013\u2014]/);
     }
   });
 

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createRunState, completePiece, recordPestHit, recordPestTouch, completeEgg, beginBonus, scoresPests, recordQuizCorrect } from '../../src/game/run-state.js';
+import { createRunState, completePiece, recordPestHit, recordPestTouch, completeEgg, beginBonus, scoresPests, recordQuizCorrect, savesOnLeave, finishBreakdown } from '../../src/game/run-state.js';
 
 describe('run state', () => {
   it('starts with nothing found', () => {
@@ -140,5 +140,27 @@ describe('run state', () => {
       expect(result.foundEggs).toEqual(run.foundEggs);
       expect(result.counts.eggs).toBe(run.counts.eggs);
     });
+  });
+});
+
+describe('leaving a dive (partial dives, 2026-12-11)', () => {
+  const open = createRunState([1, 2, 3], [1]);
+
+  it('saves an open dive that has scored, and nothing at 0 points', () => {
+    const scored = completePiece(open, 2);
+    expect(savesOnLeave(scored, 1000)).toBe(true);
+    expect(savesOnLeave(open, 0)).toBe(false);
+  });
+
+  it('saves a bonus dive, never a finished dive waiting on the End card', () => {
+    const finished = [1, 2, 3].reduce(completePiece, open);
+    expect(finished.finished).toBe(true);
+    expect(savesOnLeave(finished, 3000)).toBe(false);
+    expect(savesOnLeave(beginBonus(finished), 3000)).toBe(true);
+  });
+
+  it('builds the finish breakdown without the video count', () => {
+    const run = recordQuizCorrect(recordPestTouch(recordPestHit(completePiece(open, 1), 3)));
+    expect(finishBreakdown(run.counts)).toEqual({ pestHits: 3, pestTouches: 1, eggs: 0, rings: 0, chainRings: 0, quizCorrect: 1 });
   });
 });

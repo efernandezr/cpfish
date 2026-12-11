@@ -68,17 +68,19 @@ export async function teamRows(db, minFinishers) {
 
 // One row per registered player for the organizers' report, hidden players included (the report
 // is the organizers' full record): email and team ("Los Gauchos (DM Argentina)", or the functional
-// name alone), their runs, finished and flagged runs, best finished score (null without one), the
+// name alone), their runs, finished runs, complete runs (finished with every video, pieceCount of
+// them; a dive left early is finished but not complete, partial dives 2026-12-11), flagged runs, best finished score (null without one), the
 // most videos watched in one run (the server's own events), the most Golden Eggs, rings, chain
 // rings and right quiz answers in one finished run, the minutes played over all runs (each run counted from its start to its finish, or to its
 // last ping or event when it never finished), and whether the organizers have hidden the player.
-export async function reportRows(db) {
+export async function reportRows(db, pieceCount) {
   const { rows } = await db.query(
     `select p.name, p.email,
        case when t.id is null then null when t.nickname is null then t.name else t.nickname || ' (' || t.name || ')' end as team,
        p.hidden as hidden,
        count(r.id)::int as runs,
        count(r.id) filter (where r.status = 'finished')::int as "finishedRuns",
+       count(r.id) filter (where r.status = 'finished' and v.videos >= $1)::int as "completeRuns",
        count(r.id) filter (where r.status = 'flagged')::int as "flaggedRuns",
        max(r.score) filter (where r.status = 'finished') as "bestScore",
        coalesce(max(v.videos), 0)::int as "videosWatched",
@@ -93,6 +95,7 @@ export async function reportRows(db) {
      left join lateral (select count(*) as videos from video_events e where e.run_id = r.id) v on true
      group by p.id, t.id
      order by t.name nulls last, p.name`,
+    [pieceCount],
   );
   return rows;
 }

@@ -165,12 +165,6 @@ describe.skipIf(!db)('POST /api/runs/:runId/events', () => {
   });
 
   const flagged = [
-    ['missing-videos', async () => {
-      const run = await newRun();
-      for (const piece of config.pieces.slice(0, 4)) await send(run.runId, { type: 'video', piece: piece.id });
-      await age(run.runId, 300);
-      return [run, honest];
-    }],
     ['short-run', async () => [await readyRun('Ana Silva', 20), honest]],
     ['too-many-eggs', async () => [await readyRun('Ana Silva'), finishEvent({ pestHits: 0, pestTouches: 0, eggs: 3 })]],
     ['too-many-hits', async () => [await readyRun('Ana Silva', 60), finishEvent({ pestHits: 41, pestTouches: 0, eggs: 0 })]],
@@ -191,6 +185,41 @@ describe.skipIf(!db)('POST /api/runs/:runId/events', () => {
       expect((await send(honestRun.runId, honest)).body.rank).toBe(1);
     });
   }
+
+  // Partial dives (Enrique, 2026-12-11, docs/plans/partial-dive-points.md): a dive left before the
+  // fifth piece keeps its points and ranks by its score like any other dive.
+  it('ranks a dive left after two videos, scored with the two the server recorded', async () => {
+    const run = await newRun('Ana Silva');
+    for (const piece of config.pieces.slice(0, 2)) await send(run.runId, { type: 'video', piece: piece.id });
+    await age(run.runId, 120);
+    const breakdown = { pestHits: 6, pestTouches: 1, eggs: 0, rings: 3, chainRings: 1, quizCorrect: 0 };
+    const left = finishEvent(breakdown, scoreRun({ videos: 2, ...breakdown }, config));
+    expect((await send(run.runId, left)).body).toEqual({ status: 'finished', rank: 1, bestScore: left.score, previousRank: null });
+    // A full dive by another player ranks above it; the partial dive stays on the board.
+    const full = await readyRun('Bo Lee');
+    expect((await send(full.runId, honest)).body.rank).toBe(1);
+    const { rows } = await db.pool.query('select status, score from runs where id = $1', [run.runId]);
+    expect(rows[0]).toEqual({ status: 'finished', score: left.score });
+  });
+
+  it('flags a partial dive whose score claims five videos', async () => {
+    const run = await newRun();
+    for (const piece of config.pieces.slice(0, 4)) await send(run.runId, { type: 'video', piece: piece.id });
+    await age(run.runId, 300);
+    expect((await send(run.runId, honest)).body).toEqual({ status: 'flagged', reason: 'score-mismatch' });
+  });
+
+  it('keeps the best of a partial and a full dive by one player', async () => {
+    const partial = await newRun('Ana Silva');
+    await send(partial.runId, { type: 'video', piece: config.pieces[0].id });
+    await age(partial.runId, 60);
+    const breakdown = { pestHits: 0, pestTouches: 0, eggs: 0, rings: 0, chainRings: 0, quizCorrect: 0 };
+    await send(partial.runId, finishEvent(breakdown, scoreRun({ videos: 1, ...breakdown }, config)));
+    const { body } = await read(await startRun(postJson('/api/runs', {}, { cookie: partial.cookie })));
+    await watchAll(body.runId);
+    await age(body.runId, 300);
+    expect((await send(body.runId, honest)).body).toEqual({ status: 'finished', rank: 1, bestScore: honest.score, previousRank: 1 });
+  });
 
   it('stores a finish from an older game with no rings and no quiz count, and ranks it (Plans 4b and 4d)', async () => {
     const { runId } = await readyRun('Ana Silva');

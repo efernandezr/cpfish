@@ -13,6 +13,7 @@ describe('report CSV', () => {
       'hidden',
       'runs',
       'finished runs',
+      'complete runs',
       'flagged runs',
       'best score',
       'videos watched (max 5)',
@@ -44,16 +45,16 @@ describe('report CSV', () => {
   it('writes a byte order mark, a header and one CRLF line per player', () => {
     const csv = reportCsv(
       [
-        { name: 'José Núñez', email: `jose.nunez@${domain}`, team: 'Los Gauchos (DM Argentina)', hidden: false, runs: 3, finishedRuns: 2, flaggedRuns: 1, bestScore: 6450, videosWatched: 5, eggsFound: 2, ringsPassed: 18, chainRings: 11, quizCorrect: 7, minutesPlayed: 12.345 },
-        { name: 'Bo', email: `bo@${domain}`, team: null, hidden: true, runs: 1, finishedRuns: 0, flaggedRuns: 0, bestScore: null, videosWatched: 2, eggsFound: 0, ringsPassed: 0, chainRings: 0, quizCorrect: 0, minutesPlayed: 0.5 },
+        { name: 'José Núñez', email: `jose.nunez@${domain}`, team: 'Los Gauchos (DM Argentina)', hidden: false, runs: 3, finishedRuns: 2, completeRuns: 1, flaggedRuns: 1, bestScore: 6450, videosWatched: 5, eggsFound: 2, ringsPassed: 18, chainRings: 11, quizCorrect: 7, minutesPlayed: 12.345 },
+        { name: 'Bo', email: `bo@${domain}`, team: null, hidden: true, runs: 1, finishedRuns: 0, completeRuns: 0, flaggedRuns: 0, bestScore: null, videosWatched: 2, eggsFound: 0, ringsPassed: 0, chainRings: 0, quizCorrect: 0, minutesPlayed: 0.5 },
       ],
       config,
     );
     expect(csv.startsWith('﻿')).toBe(true);
     expect(csv.slice(1).split('\r\n')).toEqual([
-      'name,email,team,hidden,runs,finished runs,flagged runs,best score,videos watched (max 5),eggs found (max 2),rings passed (max 30),chain rings,quiz right answers (max 40),time played (minutes)',
-      `José Núñez,jose.nunez@${domain},Los Gauchos (DM Argentina),no,3,2,1,6450,5,2,18,11,7,12.3`,
-      `Bo,bo@${domain},,yes,1,0,0,,2,0,0,0,0,0.5`,
+      'name,email,team,hidden,runs,finished runs,complete runs,flagged runs,best score,videos watched (max 5),eggs found (max 2),rings passed (max 30),chain rings,quiz right answers (max 40),time played (minutes)',
+      `José Núñez,jose.nunez@${domain},Los Gauchos (DM Argentina),no,3,2,1,1,6450,5,2,18,11,7,12.3`,
+      `Bo,bo@${domain},,yes,1,0,0,0,,2,0,0,0,0,0.5`,
       '',
     ]);
   });
