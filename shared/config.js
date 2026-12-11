@@ -1202,6 +1202,15 @@ export const config = {
       bubbleAttackSec: 0.01,
     },
   },
+  // The team video player's celebration (src/ui/video-modal.js): when a video is watched to the
+  // end the bar fills, the piece lights up and a one-time confetti burst of confettiCount pieces
+  // plays for celebrateMs before the modal fades out (celebrateReducedMs and no confetti under
+  // prefers-reduced-motion).
+  videoModal: {
+    celebrateMs: 1800,
+    celebrateReducedMs: 900,
+    confettiCount: 40,
+  },
   transition: {
     tankStopSec: 0.4,
     dimOpacity: 0.62,

@@ -450,6 +450,10 @@ describe('config', () => {
     });
   });
 
+  it('has the video player celebration timings', () => {
+    expect(config.videoModal).toEqual({ celebrateMs: 1800, celebrateReducedMs: 900, confettiCount: 40 });
+  });
+
   it('names the five teams on their zones', () => {
     const byZone = Object.fromEntries(config.pieces.map((piece) => [piece.zone, piece.team]));
     expect(byZone).toEqual({

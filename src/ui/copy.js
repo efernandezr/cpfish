@@ -147,6 +147,14 @@ export const VIDEO_COPY = {
   pressPlay: 'Press Play to start the video.',
   keepWatching: 'Keep watching to the end to count this piece.',
   failed: 'The video could not load.',
+  progress: 'Video progress',
+  timeLeft: (sec) => {
+    const whole = Math.max(0, Math.ceil(sec));
+    return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')} left`;
+  },
+  watched: 'Watched',
+  reward: (points) => `+${formatScore(points)} at the end`,
+  found: (points) => `+${formatScore(points)} piece found`,
 };
 
 // Toast text for points, with a plain hyphen-minus for losses: '+50', '-25', '+1,000 Team 3'.

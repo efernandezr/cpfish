@@ -43,6 +43,7 @@ import { createTurtleModel } from '../scene/turtle-model.js';
 import { createJellyfishModels } from '../scene/jellyfish-models.js';
 import { createQuizBalloons } from '../scene/quiz-balloons.js';
 import { openVideoModal } from '../ui/video-modal.js';
+import { hexColor } from './math.js';
 import { createTankDim } from '../ui/tank-dim.js';
 import { createHud } from '../ui/hud.js';
 import { showCard } from '../ui/cards.js';
@@ -785,7 +786,15 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
     await dim.show(timing.tankStopSec * 1000);
     // The sound drops to a whisper under the team video.
     sound.duck();
-    const result = await openVideoModal({ root: uiRoot, src: piece.video, title: piece.team, transition: timing.modal });
+    const result = await openVideoModal({
+      root: uiRoot,
+      src: piece.video,
+      title: piece.team,
+      transition: timing.modal,
+      color: hexColor(piece.color),
+      reducedMotion,
+      celebration: config.videoModal,
+    });
     sound.unduck();
     if (result === 'ended') {
       run = completePiece(run, id);

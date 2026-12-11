@@ -137,6 +137,90 @@ body {
   margin-top: 12px;
 }
 
+.video-modal__progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  color: var(--team-color, var(--color-accent));
+}
+
+.video-modal__track {
+  flex: 1;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(4, 20, 31, 0.6);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.video-modal__fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--team-color, var(--color-accent));
+  transition: width 0.25s linear;
+}
+
+.video-modal__piece path {
+  transition: fill 0.3s ease;
+}
+
+.video-modal__reward,
+.video-modal__timeleft {
+  font-family: var(--font-hud, monospace);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.video-modal__reward {
+  color: var(--color-frame-text);
+}
+
+.video-modal__timeleft {
+  color: var(--color-muted);
+}
+
+.video-modal.is-celebrating .video-modal__piece path {
+  fill: var(--team-color, var(--color-accent));
+}
+
+.video-modal.is-celebrating .video-modal__reward {
+  color: #50e600;
+}
+
+.video-modal button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.video-modal__panel {
+  position: relative;
+}
+
+.video-modal__confetti {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--radius);
+  pointer-events: none;
+}
+
+.video-modal__confetti span {
+  position: absolute;
+  top: -20px;
+  animation: video-confetti-fall ease-in forwards;
+}
+
+@keyframes video-confetti-fall {
+  from { transform: translateY(0) rotate(0deg); opacity: 1; }
+  to { transform: translateY(560px) rotate(540deg); opacity: 0.9; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .video-modal__confetti { display: none; }
+  .video-modal__fill { transition: none; }
+}
+
 .video-modal__status {
   flex: 1;
   min-width: 160px;

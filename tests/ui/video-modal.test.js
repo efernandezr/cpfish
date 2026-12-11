@@ -186,3 +186,123 @@ describe('openVideoModal', () => {
     expect(settled).toBe('closed');
   });
 });
+
+describe('openVideoModal progress and celebration', () => {
+  const celebration = { celebrateMs: 1800, celebrateReducedMs: 900, confettiCount: 40 };
+
+  function openWith(extra = {}) {
+    let settled = null;
+    const timers = [];
+    const promise = openVideoModal({
+      root,
+      src: '/videos/team-1.mp4',
+      title: 'Team 1',
+      color: '#10c0c8',
+      celebration,
+      setTimer: (fn, ms) => timers.push({ fn, ms }),
+      ...extra,
+    }).then((result) => {
+      settled = result;
+      return result;
+    });
+    const video = root.querySelector('video');
+    for (const [key, value] of Object.entries({ duration: 8, currentTime: 0, playbackRate: 1 })) {
+      Object.defineProperty(video, key, { value, writable: true, configurable: true });
+    }
+    return { promise, video, timers, settled: () => settled };
+  }
+
+  const bar = () => root.querySelector('[role="progressbar"]');
+  const timeLeft = () => root.querySelector('.video-modal__timeleft');
+  const reward = () => root.querySelector('.video-modal__reward');
+
+  it('shows an empty, read-only bar and no time left before the metadata', () => {
+    openWith();
+    expect(bar().getAttribute('aria-label')).toBe(VIDEO_COPY.progress);
+    expect(bar().getAttribute('aria-valuemin')).toBe('0');
+    expect(bar().hasAttribute('tabindex')).toBe(false);
+    expect(root.querySelector('.video-modal__fill').style.width).toBe('0%');
+    expect(timeLeft().textContent).toBe('');
+    expect(reward().textContent).toBe(VIDEO_COPY.reward(1000));
+  });
+
+  it('fills with the watched share and shows the time left', () => {
+    const { video } = openWith();
+    video.duration = 130;
+    video.dispatchEvent(new Event('loadedmetadata'));
+    expect(bar().getAttribute('aria-valuemax')).toBe('130');
+    expect(timeLeft().textContent).toBe('2:10 left');
+    playThrough(video, 65);
+    expect(root.querySelector('.video-modal__fill').style.width).toBe('50%');
+    expect(bar().getAttribute('aria-valuenow')).toBe('65');
+    expect(timeLeft().textContent).toBe('1:05 left');
+    expect(bar().getAttribute('aria-valuetext')).toBe('1:05 left');
+  });
+
+  it('never shows progress beyond what the guard earned', () => {
+    const { video } = openWith();
+    video.duration = 100;
+    video.dispatchEvent(new Event('loadedmetadata'));
+    playThrough(video, 10);
+    video.currentTime = 90;
+    video.dispatchEvent(new Event('timeupdate'));
+    expect(root.querySelector('.video-modal__fill').style.width).toBe('10%');
+  });
+
+  it('celebrates when fully watched, then resolves ended after the hold', async () => {
+    const { promise, video, timers, settled } = openWith();
+    playThrough(video, 8);
+    video.dispatchEvent(new Event('ended'));
+    const modal = root.querySelector('.video-modal');
+    expect(modal.classList.contains('is-celebrating')).toBe(true);
+    expect(reward().textContent).toBe(VIDEO_COPY.found(1000));
+    expect(timeLeft().textContent).toBe(VIDEO_COPY.watched);
+    expect(root.querySelector('.video-modal__fill').style.width).toBe('100%');
+    expect(root.querySelector('[data-action="toggle"]').disabled).toBe(true);
+    expect(root.querySelector('.video-modal__status').textContent).toBe(VIDEO_COPY.found(1000));
+    expect(root.querySelectorAll('.video-modal__confetti span')).toHaveLength(40);
+    expect(root.querySelector('.video-modal__confetti').getAttribute('aria-hidden')).toBe('true');
+    await flush();
+    expect(settled()).toBeNull();
+    const hold = timers.find((t) => t.ms === 1800);
+    expect(hold).toBeTruthy();
+    hold.fn();
+    await expect(promise).resolves.toBe('ended');
+    expect(root.querySelector('.video-modal')).toBeNull();
+  });
+
+  it('skips the confetti and holds shorter under reduced motion', () => {
+    const { video, timers } = openWith({ reducedMotion: true });
+    playThrough(video, 8);
+    video.dispatchEvent(new Event('ended'));
+    expect(root.querySelectorAll('.video-modal__confetti span')).toHaveLength(0);
+    expect(timers.some((t) => t.ms === 900)).toBe(true);
+    expect(timers.some((t) => t.ms === 1800)).toBe(false);
+  });
+
+  it('closing during the celebration still counts the piece', async () => {
+    const { promise, video } = openWith();
+    playThrough(video, 8);
+    video.dispatchEvent(new Event('ended'));
+    root.querySelector('[data-action="close"]').click();
+    await expect(promise).resolves.toBe('ended');
+  });
+
+  it('does not celebrate a video that ended without being watched', async () => {
+    const { video, settled } = openWith();
+    playThrough(video, 1);
+    video.dispatchEvent(new Event('ended'));
+    await flush();
+    expect(root.querySelector('.video-modal').classList.contains('is-celebrating')).toBe(false);
+    expect(settled()).toBeNull();
+    expect(root.querySelector('.video-modal__status').textContent).toBe(VIDEO_COPY.keepWatching);
+  });
+
+  it('formats the new copy', () => {
+    expect(VIDEO_COPY.timeLeft(130)).toBe('2:10 left');
+    expect(VIDEO_COPY.timeLeft(64.2)).toBe('1:05 left');
+    expect(VIDEO_COPY.reward(1000)).toBe('+1,000 at the end');
+    expect(VIDEO_COPY.found(1000)).toBe('+1,000 piece found');
+    expect(VIDEO_COPY.watched).toBe('Watched');
+  });
+});
