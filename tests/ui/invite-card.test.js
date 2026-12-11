@@ -65,6 +65,19 @@ describe('showInviteCard', () => {
     await expect(shown).resolves.toBe('dismiss');
   });
 
+  it("member: the invite's own team, one line and OK", async () => {
+    const shown = open('member');
+    lineOnly("You're already in Los Gauchos.");
+    expect(buttons()).toEqual([INVITE_COPY.ok]);
+    root.querySelector('[data-action="dismiss"]').click();
+    await expect(shown).resolves.toBe('dismiss');
+  });
+
+  it('in-team without a known team falls back to the unknown line', () => {
+    open('in-team', { myTeam: null });
+    lineOnly(INVITE_COPY.unknown);
+  });
+
   it('full: one line, then OK', async () => {
     const shown = open('full');
     lineOnly(INVITE_COPY.full);

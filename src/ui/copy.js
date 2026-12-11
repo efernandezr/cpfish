@@ -396,6 +396,7 @@ export const INVITE_COPY = {
   notNow: 'Not now',
   logIn: 'Log in or register to join',
   alreadyIn: (team) => `You're already in ${teamDisplayName(team)}. Leave it from the team page first.`,
+  member: (team) => `You're already in ${teamDisplayName(team)}.`,
   full: 'That team is full. Pick another one.',
   unknown: 'That invite link does not work any more. Pick a team from the list.',
   ok: 'OK',
@@ -682,7 +683,7 @@ export const teamBehindLine = (team) => {
   return `${formatScore(team.behind.points)} behind ${teamDisplayName(team.behind.team)}.`;
 };
 export const shareCopiesLine = (text) => `Copies: ${text}`;
-// The Finished stat tile's small part: "7" then " of 12".
+// The Members stat tile's small part: "7" then " of 12".
 export const ofTotal = (total) => ` of ${total}`;
 // "3 Dec 14:20" in the viewer's time zone.
 export const diveTime = (iso) => {

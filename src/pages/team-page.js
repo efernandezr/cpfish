@@ -20,7 +20,7 @@ import { teamDisplayName, teamSubName, cleanTeamName, validNickname } from '../.
 
 // The team page, team.html (Plan 4 spec 4.3, mockups 13 and 14), a plain page without three.js.
 // Every member sees the roster (left) and the team's tile, names, three stat tiles, the behind line
-// and Share (right). The captain also sees Make captain and Remove on every other row (a second
+// and Copy invite link and Leave team (right). The captain also sees Make captain and Remove on every other row (a second
 // click confirms either) and Edit nickname. Without a session the Account card opens first; a
 // player without a team gets a line pointing back to the game. api: src/net/api.js; config: the
 // shared config; copy: the clipboard helper (a fake in tests). Resolves once the first view shows.
@@ -236,7 +236,7 @@ export async function mountTeamPage(
     stats.append(
       statTile(TEAM_PAGE_COPY.rank, team.rank === null ? TEAM_PAGE_COPY.none : String(team.rank)),
       statTile(TEAM_PAGE_COPY.total, team.rank === null ? TEAM_PAGE_COPY.none : formatScore(team.total)),
-      statTile(TEAM_PAGE_COPY.members, String(me.team.members), ofTotal(me.settings.maxTeamMembers)),
+      statTile(TEAM_PAGE_COPY.members, String(data.members.length), ofTotal(me.settings.maxTeamMembers)),
     );
     stats.firstChild.classList.add('is-rank');
     const behind = doc.createElement('p');

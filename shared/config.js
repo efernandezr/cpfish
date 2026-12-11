@@ -1102,7 +1102,6 @@ export const config = {
     frameHeight: 288,
     leafUrl: '/brand/syngenta-leaf-white.png',
   },
-  // The game's public link, copied by the Share buttons (Plan 4 spec 4.4).
   // News (Plan 4 spec 4.5): a text of at most maxChars; the drawer shows the latest `show` published.
   news: { maxChars: 280, show: 10 },
   // The organizers' CSV (Plans 3 and 4): the file name GET /api/report.csv sends and the admin

@@ -9,7 +9,7 @@ const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 const TEAM = { inviteCode: 'K7QM2P', id: 't1', name: 'DM Argentina', nickname: 'Los Gauchos', icon: 'compass', color: '#eb8200', captainId: 'lucia' };
 const ME = (id) => ({
   player: { id, name: id === 'ana' ? 'Ana Silva' : 'Lucia Romero', email: 'x', role: 'player', hidden: false },
-  team: { ...TEAM, members: 3, finishers: 2, total: 25600, rank: 4, behind: { team: { id: 'd', name: 'Drupal', nickname: null, icon: 'wave', color: '#ffaa00' }, points: 180 } },
+  team: { ...TEAM, members: 2, finishers: 2, total: 25600, rank: 4, behind: { team: { id: 'd', name: 'Drupal', nickname: null, icon: 'wave', color: '#ffaa00' }, points: 180 } },
   settings: { opensAt: null, closesAt: null, maxTeamMembers: 20 },
   news: { latestId: null },
 });

@@ -36,7 +36,9 @@ async function members(request) {
   const player = await requirePlayer(db, request);
   if (!player.teamId) throw new HttpError(400, 'no-team');
   const board = rankTeams(await teamRows(db));
-  const { id, name, nickname, icon, color, captainId, inviteCode } = board.find((row) => row.id === player.teamId);
+  const row = board.find((entry) => entry.id === player.teamId);
+  if (!row) throw new HttpError(400, 'no-team');
+  const { id, name, nickname, icon, color, captainId, inviteCode } = row;
   const { rank, total } = teamStanding(board, player.teamId);
   const { rows } = await db.query(
     `select p.id, p.name,
@@ -57,6 +59,7 @@ async function comms(request) {
   const player = await requirePlayer(db, request);
   if (!player.teamId) throw new HttpError(400, 'no-team');
   const board = rankTeams(await teamRows(db));
+  if (!board.some((entry) => entry.id === player.teamId)) throw new HttpError(400, 'no-team');
   const { rank, total, behind } = teamStanding(board, player.teamId);
   const { rows } = await db.query(
     `select p.name, r.status, r.score, r.started_at as "startedAt", r.finished_at as "finishedAt"
@@ -101,15 +104,18 @@ async function remove(request) {
 
 async function captain(request) {
   const body = await readJson(request, config.server.maxBodyBytes);
-  const db = getPool();
-  const current = await requireCaptain(db, request);
+  const pool = getPool();
+  const current = await requireCaptain(pool, request);
   if (!isUuid(body.playerId)) throw new HttpError(400, 'not-member');
-  const { rowCount } = await db.query(
-    'update teams set captain_id = $2 where id = $1 and exists (select 1 from players where id = $2 and team_id = $1)',
-    [current.teamId, body.playerId],
-  );
-  if (rowCount === 0) throw new HttpError(400, 'not-member');
-  return noContent();
+  // The team row is locked first (as leave() does), so a member leaving at the same moment is
+  // either already gone when membership is read or waits for this write.
+  return inTransaction(pool, async (client) => {
+    await client.query('select id from teams where id = $1 for update', [current.teamId]);
+    const { rows } = await client.query('select 1 from players where id = $1 and team_id = $2', [body.playerId, current.teamId]);
+    if (rows.length === 0) throw new HttpError(400, 'not-member');
+    await client.query('update teams set captain_id = $2 where id = $1', [current.teamId, body.playerId]);
+    return noContent();
+  });
 }
 
 // The caller leaves their team in one transaction with the team row locked, so a join never lands

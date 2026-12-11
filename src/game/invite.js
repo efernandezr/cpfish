@@ -32,9 +32,11 @@ export function takeJoinCode(search) {
 
 // Which invite card to show. account: the game's account (mode 'in' or 'out', me.team); preview:
 // the invite answer's team, or null when the code names no team. The checks run in this order:
-// an unknown code, a full team, a player logged out, a player already in a team, then Join.
+// an unknown code, the player's own team (member, even when it is full), a full team, a player
+// logged out, a player already in another team, then Join.
 export function inviteState({ account, preview }) {
   if (!preview) return 'unknown';
+  if (account?.me?.team?.id === preview.id) return 'member';
   if (preview.full) return 'full';
   if (account?.mode === 'out') return 'login';
   if (account?.me?.team) return 'in-team';

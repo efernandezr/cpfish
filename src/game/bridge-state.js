@@ -7,7 +7,7 @@
 //   player: { name } or null for a guest; team: the team as `me` carries it (rank, total,
 //   behind), or null;
 //   detail: the third line as data. { kind: 'ranked', total, gap, next } (next null for the top
-//   team), { kind: 'unranked', needed }, { kind: 'no-team' }, { kind: 'before' | 'after', date },
+//   team), { kind: 'unranked' }, { kind: 'no-team' }, { kind: 'before' | 'after', date },
 //   { kind: 'offline' }, or null for a guest.
 // Offline wins over the window (the cached settings may be stale); the window wins over the team
 // (the tank is shut whatever the team's rank); an admin outside the window is standby like

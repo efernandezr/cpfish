@@ -46,6 +46,11 @@ describe('inviteState', () => {
     expect(inviteState({ account: { mode: 'out', me: { player: null, team: null } }, preview: team() })).toBe('login');
   });
 
+  it("the player's own team's link is member, even when it is full", () => {
+    expect(inviteState({ account: inAccount(team()), preview: team() })).toBe('member');
+    expect(inviteState({ account: inAccount(team()), preview: team({ full: true }) })).toBe('member');
+  });
+
   it('is in-team when the player has a team', () => {
     expect(inviteState({ account: inAccount(team({ id: 't2' })), preview: team() })).toBe('in-team');
   });
