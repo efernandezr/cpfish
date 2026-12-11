@@ -15,8 +15,7 @@
 //              an older caller may leave it out)
 // returns      null for a run to rank, or one short reason:
 //   'not-active'        the run is already finished or flagged
-//   'missing-videos'    fewer video events than pieces
-//   'short-run'         shorter than the team videos laid end to end
+//   'short-run'         shorter than the watched team videos laid end to end
 //   'too-many-eggs'     more Golden Eggs than the tank hides
 //   'too-many-rings'    more rings than the trails hold (Plan 4b)
 //   'too-many-chains'   more chain rings than the rings passed after the first (Plan 4b)
@@ -31,6 +30,9 @@
 // order, then the score.
 // Plan 4d (Claude, 2026-10-03, for the quiz; flagged for Enrique's review): the answer check after the
 // touches, from the server's answer events as the videos are, and quizCorrect passed to scoreRun.
+// Partial dives (Claude, 2026-12-11, on Enrique's word "You write it"; flagged for his review): a dive
+// left before the fifth piece ranks by its score, so 'missing-videos' is gone, and 'short-run'
+// measures the run against the videos it watched (docs/plans/partial-dive-points.md).
 // Tests: tests/api/flag-run.test.js (pnpm test tests/api/flag-run.test.js)
 import { scoreRun } from '../../shared/scoring.js';
 import { minRunSeconds, runCaps } from './limits.js';
@@ -38,13 +40,8 @@ import { minRunSeconds, runCaps } from './limits.js';
 export function flagReason(run, videoEvents, submitted, config, answerEvents = []) {
   if (run.status !== 'active') return 'not-active';
   const videos = new Set(videoEvents.map((event) => event.piece)).size;
-  // TODO(Enrique), partial dives (docs/plans/partial-dive-points.md): a finish with fewer videos
-  // than pieces ranks now, so 'missing-videos' goes, and 'short-run' measures the run against the
-  // videos it watched: minRunSeconds(config, pieceIds) takes the watched piece ids. The failing
-  // tests in tests/api/flag-run.test.js ("partial dives") describe the rules.
-  if (videos < config.pieces.length) return 'missing-videos';
   const durationSec = (run.finishedAt - run.startedAt) / 1000;
-  if (durationSec < minRunSeconds(config)) return 'short-run';
+  if (durationSec < minRunSeconds(config, videoEvents.map((event) => event.piece))) return 'short-run';
   const caps = runCaps(config, durationSec);
   const { pestHits, pestTouches, eggs, rings, chainRings, quizCorrect = 0 } = submitted.breakdown;
   if (eggs > caps.eggs) return 'too-many-eggs';

@@ -254,13 +254,11 @@ Risks:
 - CSV: "complete runs" after "finished runs" (`reportRows(db, pieceCount)`).
 - `docs/system-map.md`: the Network and Functions rows.
 
-Waiting on Enrique: `flagReason` in `api/_lib/flag-run.js` (the TODO marks the place). Until he
-writes it, a partial finish is still flagged `missing-videos`, and 10 tests fail on purpose (7 in
-`tests/api/flag-run.test.js`, 3 in `tests/api/events.test.js`). A trial rule (drop the
-`missing-videos` line; pass the watched pieces to `minRunSeconds`) made all 49 of those tests pass
-and was then removed again.
+`flagReason` in `api/_lib/flag-run.js`: written by Claude on Enrique's word ("You write it"),
+flagged for his review in the file's header: the `missing-videos` line removed, the watched pieces
+passed to `minRunSeconds`.
 
-Checked on port 3002 with that trial rule in place for the check only: the confirmation card
+Checked on port 3002 with that rule: the confirmation card
 reads "Nothing scored yet." at 0 points and a 0-point leave sent no finish; a checkpoint for a dead
 dive with two videos went out on reload, ranked 3rd with 2,100, and the title showed "Your last
 dive reached the board: rank 3, best score 2,100." Not checked in the pane: a leave with points from
