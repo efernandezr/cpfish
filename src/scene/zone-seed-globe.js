@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { paint, namedPart, rodGeometry, createZoneMaterials, applyGrowth } from './part-helpers.js';
 
-// Zone 4 (In House Agency, global campaigns grown on a world): a seed globe turning slowly on a
+// Zone 4 (Campaign and Activation Team, global campaigns grown on a world): a seed globe turning slowly on a
 // pedestal, held by a meridian ring and circled by an equator ring that lights up on bloom, with
 // eight sprouts carrying small flags planted on its land. The ball and the sprouts are the moving
 // parts (turned together by activateSeedGlobe() from the tank's time); the rest is merged by

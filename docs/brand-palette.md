@@ -34,5 +34,5 @@ Sampled from the GDM logo (approximate, replace when the official codes arrive):
 
 All in `public/brand/`: the GDM logo (color and white), the Syngenta white
 wordmark and leaf, the Deep Harvest banner and logo, the glass stickers, the
-Lynx logo and the Martech zone's third-party logos (sources and trademark
+Lynx logo and zone 5's (Enablement Team) third-party logos (sources and trademark
 notes in `public/credits.txt`).

@@ -4,7 +4,7 @@ import { namedPart, paint, createZoneMaterials } from './part-helpers.js';
 import { buildSign, activateSign } from './zone-sign.js';
 import { SIGN_COPY, SEASON_COPY } from '../ui/copy.js';
 
-// Zone 3 (Flagship Programs and MaSE, learning and sharing as at a field day): the CC0 open barn
+// Zone 3 (Insyders, the in-house agency; built as learning and sharing at a field day): the CC0 open barn
 // (placed by zone-dressing.js's placeZoneModel()) serves as a classroom, with a chalkboard at its
 // back wall and four benches facing it, built here; three trial plots at three growth stages lie
 // east of its open side (planted by zone-fields.js from look.crops), each with a colored signpost.

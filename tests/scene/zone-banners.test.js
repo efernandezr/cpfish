@@ -41,4 +41,12 @@ describe('createZoneBanners', () => {
     expect(widths).toHaveLength(config.zones.length);
     for (const width of widths) expect(width).toBeLessThanOrEqual(config.banner.canvasWidth - 2 * config.banner.borderWidth);
   });
+
+  it('leaves room for the longest team name at full size, so the canvas never squeezes it', () => {
+    // The banner font is monospace (Menlo's advance is 0.602 em); 0.61 em per character is a safe
+    // estimate of the drawn width without a real canvas.
+    const fontSize = Number(config.banner.font.match(/(\d+)px/)[1]);
+    const room = config.banner.canvasWidth - 4 * config.banner.borderWidth;
+    for (const piece of config.pieces) expect(piece.team.length * 0.61 * fontSize).toBeLessThanOrEqual(room);
+  });
 });

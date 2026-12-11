@@ -5,7 +5,7 @@ import { floorHeight } from '../game/tank.js';
 import { cropPositions } from '../game/zone-layout.js';
 import { paint, applyGrowth } from './part-helpers.js';
 
-// The Martech zone's logo plants (demo design 7.2): rows of stalks whose fruit are 3D logos
+// Zone 5's (Enablement Team) logo plants (demo design 7.2): rows of stalks whose fruit are 3D logos
 // extruded from SVG files, one InstancedMesh for all the stalks and one per logo. A logo whose
 // file is missing or cannot be parsed becomes a generic icon, so the zone always shows. Stalks
 // and logos grow with the zone's bloom (uGrowth), and the logos swing gently with the tank time.

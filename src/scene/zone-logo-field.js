@@ -3,7 +3,7 @@ import { namedPart, rodGeometry, createZoneMaterials } from './part-helpers.js';
 import { createProjector, projectorLayout } from './projector.js';
 import { createLightString } from './light-string.js';
 
-// Zone 5 (Martech, marketing technology as a crop): a billboard on two posts facing +Z toward the
+// Zone 5 (Enablement Team, marketing technology as a crop): a billboard on two posts facing +Z toward the
 // middle of the tank, its face a projector screen since Plan 4 (spec 5.1), and on the sand in front
 // of it the projector: a dark box with its lens toward the screen (the lens glows on bloom).
 // activateLogoField() adds the moving parts (projector.js: the screen, the reels, the light cone).
