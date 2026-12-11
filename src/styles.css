@@ -258,7 +258,9 @@ body {
   outline-offset: 2px;
 }
 
+/* Close stays at the right end, also once the status line is visually hidden at the end. */
 .video-modal [data-action="close"] {
+  margin-left: auto;
   background: transparent;
   color: var(--color-frame-text);
   border: 1px solid var(--color-muted);
