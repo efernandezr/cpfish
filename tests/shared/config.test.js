@@ -622,14 +622,18 @@ describe('config', () => {
     expect(school.colors.signs).toHaveLength(3);
   });
 
-  it('stands the Flagship University sign on the barn s ridge, under the zone banner (Plan 4h)', () => {
+  it('stands the Insyders sign on the barn s ridge, under the zone banner (Plan 4h)', () => {
     const school = config.zoneModels['field-school'];
     const { sign } = school;
     expect(sign.baseY).toBe(school.model.height);
-    const top = sign.baseY + sign.pole.height + sign.band.height + sign.cloud.height;
+    const top = sign.baseY + sign.pole.height + (sign.panel.width * sign.panel.canvasHeight) / sign.panel.canvasWidth;
     expect(top).toBeLessThan(config.banner.heights['field-school'] - config.banner.height / 2);
-    expect(sign.flicker.dipSec).toBeLessThan(sign.flicker.cloudPeriodSec);
-    expect(sign.flicker.dipSec).toBeLessThan(sign.flicker.bandPeriodSec);
+    expect(sign.flicker.dipSec).toBeLessThan(sign.flicker.periodSec);
+    expect(sign.panel.logo).toBe('/brand/insyders-logo-white.png');
+    expect(sign.panel.logoShare).toBeGreaterThan(0);
+    expect(sign.panel.logoShare).toBeLessThan(1);
+    // The arrow hangs under the panel, not past its edge.
+    expect(Math.abs(sign.arrow.x)).toBeLessThan(sign.panel.width / 2);
     expect(sign.bulbs.count).toBeGreaterThanOrEqual(3);
   });
 

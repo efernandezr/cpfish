@@ -520,12 +520,13 @@ export const config = {
         { origin: { x: 13, z: -1 }, rows: 3, perRow: 4, spacing: 0.9, rowGap: 1.1, growth: 0.55 },
         { origin: { x: 13, z: 3 }, rows: 3, perRow: 4, spacing: 0.9, rowGap: 1.1, growth: 0.8 },
       ],
-      // The Flagship University sign (Plan 4h, Enrique's reference of 2026-10-04: a 1960s neon
-      // roadside sign): on the barn's ridge at the zone's center, its face toward +X where players
-      // arrive. A dark pole, a red band with UNIVERSITY, a green cloud with FLAGSHIP in script, a
-      // yellow arrow with chasing bulbs hanging under the band's left end, pointing down at the
-      // open door. The lettering is painted once into canvas textures with a neon tube look (core,
-      // halo, dark fill, border); src/scene/zone-sign.js. The words come from SIGN_COPY.
+      // The Insyders sign (Plan 4h's 1960s roadside neon, the logo since 2026-12-11 on Enrique's
+      // pick, option A): on the barn's ridge at the zone's center, its face toward +X where
+      // players arrive. A dark pole, a dark backing board, one rounded navy panel with a glowing
+      // blue border and the Insyders wordmark as a neon tube (glow, blue tube, white core), and a
+      // yellow arrow with chasing bulbs hanging under the panel's left end, pointing down at the
+      // open door. The panel is painted once into a canvas texture, the logo drawn in once its
+      // image loads (the white logo at panel.logo); src/scene/zone-sign.js.
       sign: {
         x: 2,
         z: 0,
@@ -533,12 +534,26 @@ export const config = {
         faceOffset: 0.08,
         pole: { height: 1.6, size: 0.24, color: 0x2b2f33 },
         backing: { depth: 0.18, color: 0x1b1f23, margin: 0.2 },
-        band: { width: 7.6, height: 1.6, font: '900 150px Arial, Helvetica, sans-serif', letterSpacing: 10, fill: '#5a0d16', core: '#fff1f1', halo: 'rgba(255, 60, 70, 0.9)', border: '#ff3c46', haloBlur: 28, coreWidth: 4, canvasWidth: 1024, canvasHeight: 216 },
-        cloud: { width: 7.6, height: 2.7, font: 'italic 700 180px "Brush Script MT", "Snell Roundhand", "Segoe Script", cursive', fill: '#0d3a22', core: '#f3fff0', halo: 'rgba(80, 240, 110, 0.9)', border: '#5cf06e', haloBlur: 30, coreWidth: 4, lobes: 3, canvasWidth: 1024, canvasHeight: 364 },
+        // The panel's height follows its canvas's shape (canvasHeight / canvasWidth of width).
+        panel: {
+          width: 7.8,
+          logo: '/brand/insyders-logo-white.png',
+          logoShare: 0.8,
+          fill: '#0b2945',
+          border: '#4fb4ff',
+          borderWidth: 10,
+          tube: '#6cc6ff',
+          core: '#f4fbff',
+          halo: 'rgba(60, 165, 255, 0.95)',
+          haloBlur: 30,
+          coreInset: 5,
+          canvasWidth: 1024,
+          canvasHeight: 470,
+        },
         arrow: { x: -3.2, length: 2.2, shaft: 0.24, head: 0.8, color: 0xffd23c },
         bulbs: { count: 5, radius: 0.13, on: 0xfff6c8, off: 0x6b5a2a },
         chase: { stepSec: 0.22 },
-        flicker: { dim: 0.55, dipSec: 0.1, cloudPeriodSec: 4.3, bandPeriodSec: 6.7 },
+        flicker: { dim: 0.55, dipSec: 0.1, periodSec: 4.3 },
       },
     },
     // Zone 4, Campaign and Activation Team (global campaigns): a world seed globe turning slowly on a pedestal,

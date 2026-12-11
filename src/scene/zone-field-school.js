@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { namedPart, paint, createZoneMaterials } from './part-helpers.js';
 import { buildSign, activateSign } from './zone-sign.js';
-import { SIGN_COPY, SEASON_COPY } from '../ui/copy.js';
+import { SEASON_COPY } from '../ui/copy.js';
 
 // Zone 3 (Insyders, the in-house agency; built as learning and sharing at a field day): the CC0 open barn
 // (placed by zone-dressing.js's placeZoneModel()) serves as a classroom, with a chalkboard at its
@@ -10,7 +10,7 @@ import { SIGN_COPY, SEASON_COPY } from '../ui/copy.js';
 // east of its open side (planted by zone-fields.js from look.crops), each with a colored signpost.
 // The classroom is built in the barn's own frame (open side +Z, back wall -Z) inside a group
 // turned by look.model.yaw; mergeByMaterial() bakes that turn in. The signs stand in the zone's
-// frame, and so does the Flagship University neon sign on the barn's ridge (Plan 4h,
+// frame, and so does the Insyders neon sign on the barn's ridge (Plan 4h,
 // zone-sign.js), lit by activateFieldSchool(). Colors, main dimensions and collider sizes:
 // config.zoneModels['field-school'].
 
@@ -160,7 +160,7 @@ export function buildFieldSchool(look, { doc = globalThis.document, seasonal = n
   classroom.rotation.y = model.yaw;
   classroom.add(...buildChalkboard(look, materials, { doc, seasonal }), buildBenches(look, materials.opaque));
   if (seasonal?.stockings) classroom.add(buildStockings(look, seasonal.stockings, materials.opaque));
-  group.add(classroom, ...buildSigns(look, materials.opaque), buildSign(look.sign, SIGN_COPY, { doc }));
+  group.add(classroom, ...buildSigns(look, materials.opaque), buildSign(look.sign, { doc }));
 
   group.userData.lightMaterials = [materials.lights];
   return group;

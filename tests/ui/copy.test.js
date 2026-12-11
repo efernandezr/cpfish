@@ -25,7 +25,6 @@ import {
   signedPoints,
   pointsToast,
   PROJECTOR_TITLE,
-  SIGN_COPY,
   projectorPlaceholder,
   teamFullName,
   teamRankLine,
@@ -209,10 +208,6 @@ describe('copy', () => {
   it('has the projector title card and its placeholder cards for zone 5 (Plan 4)', () => {
     expect(PROJECTOR_TITLE).toBe('GDM Crazy 2026');
     expect(projectorPlaceholder(3)).toBe('Highlight 3');
-  });
-
-  it('words the zone 3 sign (Plan 4h)', () => {
-    expect(SIGN_COPY).toEqual({ top: 'FLAGSHIP', band: 'UNIVERSITY' });
   });
 
   it('lists the nine dive notes, each with a known category, speaker and a two-line text', () => {

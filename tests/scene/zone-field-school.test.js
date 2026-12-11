@@ -36,7 +36,7 @@ describe('buildFieldSchool', () => {
     expect(school.userData.lightMaterials).toContain(school.getObjectByName('school-chalkboard').material);
   });
 
-  it('stands the Flagship University sign on the barn s ridge (Plan 4h)', () => {
+  it('stands the Insyders sign on the barn s ridge (Plan 4h)', () => {
     const school = buildFieldSchool(look);
     const sign = school.getObjectByName('school-sign');
     expect(sign).toBeDefined();
@@ -189,7 +189,7 @@ describe('the dressed field school in the tank', () => {
 
   it('keeps the sign s lit parts by name after the merge and animates them (Plan 4h)', () => {
     const landmark = createLandmark('field-school');
-    for (const name of ['sign-band', 'sign-cloud', 'sign-arrow', 'sign-bulbs']) expect(landmark.getObjectByName(name), name).toBeDefined();
+    for (const name of ['sign-panel', 'sign-arrow', 'sign-bulbs']) expect(landmark.getObjectByName(name), name).toBeDefined();
     for (const name of ['sign-pole', 'sign-backing']) expect(landmark.getObjectByName(`landmark:field-school:${name}`), name).toBeDefined();
     expect(landmark.userData.update).toBeTypeOf('function');
     expect(() => landmark.userData.update(1)).not.toThrow();
