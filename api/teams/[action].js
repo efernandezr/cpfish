@@ -12,14 +12,15 @@
 // The list is in the order of the name shown large (nickname, else the functional name). members
 // counts every member (hidden ones too: they hold a place); finishers leaves hidden players out,
 // like the boards. full: members at the admin's team size cap (settings, else config). A player
-// stays in their team: only the captain or the admin removes them (api/team, api/admin).
+// leaves by POST /api/team/leave, or the captain or the admin removes them (api/team, api/admin).
 import { config } from '../../shared/config.js';
-import { newInviteCode, normalizeInviteCode } from '../../shared/invite-code.js';
+import { normalizeInviteCode } from '../../shared/invite-code.js';
 import { cleanTeamName, teamNameKey, validColor, validIcon, validTeamName } from '../../shared/team-rules.js';
 import { getPool } from '../_lib/db.js';
 import { HttpError, actionFrom, handle, isUuid, json, readJson } from '../_lib/http.js';
 import { requirePlayer } from '../_lib/session.js';
 import { readSettings } from '../_lib/settings.js';
+import { inTransaction, insertTeamWithCode } from '../_lib/transaction.js';
 
 const BASE = '/api/teams';
 const UNIQUE_VIOLATION = '23505';
@@ -50,9 +51,7 @@ async function join(request) {
   const code = byCode ? normalizeInviteCode(body.code) : null;
   if (byCode ? !code : !isUuid(body.teamId)) throw new HttpError(404, 'team');
   const { maxTeamMembers } = await readSettings(pool, config);
-  const client = await pool.connect();
-  try {
-    await client.query('begin');
+  return inTransaction(pool, async (client) => {
     // The team row locked: two players joining the last place never both get it, and a join never
     // lands in a team that its last member is leaving (leave locks the same row).
     const { rows } = byCode
@@ -63,14 +62,8 @@ async function join(request) {
     if (counted[0].members >= maxTeamMembers) throw new HttpError(400, 'full');
     const { rowCount } = await client.query('update players set team_id = $1, team_joined_at = now() where id = $2 and team_id is null', [rows[0].id, player.id]);
     if (rowCount === 0) throw new HttpError(400, 'in-team');
-    await client.query('commit');
     return json({ team: rows[0] });
-  } catch (error) {
-    await client.query('rollback').catch(() => {});
-    throw error;
-  } finally {
-    client.release();
-  }
+  });
 }
 
 // A player founds a team: the creator is its first member and its captain. The invite code is
@@ -85,42 +78,27 @@ async function create(request) {
   if (!validIcon(body.icon)) throw new HttpError(400, 'icon');
   if (!validColor(body.color, config)) throw new HttpError(400, 'color');
   const key = teamNameKey(name);
-  const client = await pool.connect();
-  try {
-    await client.query('begin');
+  return inTransaction(pool, async (client) => {
     // A player row lock keeps one player from founding two teams at once.
     const { rows: me } = await client.query('select team_id from players where id = $1 for update', [player.id]);
     if (me[0]?.team_id) throw new HttpError(400, 'in-team');
     const { rowCount: clash } = await client.query('select 1 from teams where name_key = $1 or nickname_key = $1', [key]);
     if (clash > 0) throw new HttpError(409, 'name-taken');
     let team;
-    for (let attempt = 1; !team; attempt += 1) {
-      await client.query('savepoint new_team');
-      try {
-        const { rows } = await client.query(
-          `insert into teams (name, name_key, icon, color, invite_code, captain_id, made_by_player)
-           values ($1, $2, $3, $4, $5, $6, true) returning id, name, nickname, icon, color, invite_code as "inviteCode"`,
-          [name, key, body.icon, body.color, newInviteCode(), player.id],
-        );
-        team = rows[0];
-      } catch (error) {
-        if (error.constraint === 'teams_invite_code_key' && attempt < 5) {
-          await client.query('rollback to savepoint new_team');
-          continue;
-        }
-        if (error.code === UNIQUE_VIOLATION && error.constraint?.includes('name_key')) throw new HttpError(409, 'name-taken');
-        throw error;
-      }
+    try {
+      team = await insertTeamWithCode(
+        client,
+        ['name', 'name_key', 'icon', 'color', 'captain_id', 'made_by_player'],
+        [name, key, body.icon, body.color, player.id, true],
+        'id, name, nickname, icon, color, invite_code as "inviteCode"',
+      );
+    } catch (error) {
+      if (error.code === UNIQUE_VIOLATION && error.constraint?.includes('name_key')) throw new HttpError(409, 'name-taken');
+      throw error;
     }
     await client.query('update players set team_id = $1, team_joined_at = now() where id = $2', [team.id, player.id]);
-    await client.query('commit');
     return json({ team }, 201);
-  } catch (error) {
-    await client.query('rollback').catch(() => {});
-    throw error;
-  } finally {
-    client.release();
-  }
+  });
 }
 
 // What an invite link shows before anyone signs in: the team and whether it has room.

@@ -22,7 +22,6 @@
 // captain moved out of a team stops being its captain. A new password ends that player's sessions.
 import { config } from '../../shared/config.js';
 import { normalizeEmail, validEmail, validPassword } from '../../shared/accounts.js';
-import { newInviteCode } from '../../shared/invite-code.js';
 import { cleanName, validName } from '../../shared/names.js';
 import { cleanTeamName, teamNameKey, validColor, validIcon, validNickname, validTeamName } from '../../shared/team-rules.js';
 import { getPool } from '../_lib/db.js';
@@ -30,28 +29,13 @@ import { HttpError, actionFrom, handle, isUuid, json, noContent, readJson } from
 import { hashPassword } from '../_lib/passwords.js';
 import { endPlayerSessions, requireAdmin } from '../_lib/session.js';
 import { readSettings } from '../_lib/settings.js';
+import { inTransaction, insertTeamWithCode } from '../_lib/transaction.js';
 import { TEAM_JSON } from '../_lib/boards.js';
 import { validQuestion } from '../../shared/quiz-rules.js';
 
 const BASE = '/api/admin';
 const UNIQUE_VIOLATION = '23505';
 const has = (body, key) => Object.hasOwn(body, key);
-
-// Runs work inside one transaction on one client.
-async function inTransaction(pool, work) {
-  const client = await pool.connect();
-  try {
-    await client.query('begin');
-    const result = await work(client);
-    await client.query('commit');
-    return result;
-  } catch (error) {
-    await client.query('rollback').catch(() => {});
-    throw error;
-  } finally {
-    client.release();
-  }
-}
 
 // A unique violation on the teams' name or nickname key, or the players' email, as its 409.
 function taken(error) {
@@ -119,23 +103,17 @@ const teams = {
       captainId = rows[0].id;
     }
     const id = await inTransaction(db, async (client) => {
-      // A code that collides with another team's is drawn again (a savepoint keeps the transaction alive).
-      for (let attempt = 1; ; attempt += 1) {
-        await client.query('savepoint new_team');
-        try {
-          const { rows } = await client.query(
-            'insert into teams (name, name_key, nickname, nickname_key, icon, color, invite_code) values ($1, $2, $3, $4, $5, $6, $7) returning id',
-            [name, teamNameKey(name), nickname, nickname ? teamNameKey(nickname) : null, body.icon, body.color, newInviteCode()],
-          );
-          if (captainId) await makeCaptain(client, rows[0].id, captainId);
-          return rows[0].id;
-        } catch (error) {
-          if (error.constraint === 'teams_invite_code_key' && attempt < 5) {
-            await client.query('rollback to savepoint new_team');
-            continue;
-          }
-          throw error instanceof HttpError ? error : taken(error);
-        }
+      try {
+        const row = await insertTeamWithCode(
+          client,
+          ['name', 'name_key', 'nickname', 'nickname_key', 'icon', 'color'],
+          [name, teamNameKey(name), nickname, nickname ? teamNameKey(nickname) : null, body.icon, body.color],
+          'id',
+        );
+        if (captainId) await makeCaptain(client, row.id, captainId);
+        return row.id;
+      } catch (error) {
+        throw error instanceof HttpError ? error : taken(error);
       }
     });
     return json({ team: await oneTeam(db, id) }, 201);

@@ -24,6 +24,7 @@ import { cleanTeamName, teamNameKey, validNickname } from '../../shared/team-rul
 import { getPool } from '../_lib/db.js';
 import { HttpError, actionFrom, handle, isUuid, json, noContent, readJson } from '../_lib/http.js';
 import { requirePlayer } from '../_lib/session.js';
+import { inTransaction } from '../_lib/transaction.js';
 import { teamRows } from '../_lib/boards.js';
 import { rankTeams, teamStanding } from '../_lib/ranking.js';
 
@@ -118,9 +119,7 @@ async function leave(request) {
   const pool = getPool();
   const player = await requirePlayer(pool, request);
   if (!player.teamId) throw new HttpError(400, 'no-team');
-  const client = await pool.connect();
-  try {
-    await client.query('begin');
+  return inTransaction(pool, async (client) => {
     const { rows } = await client.query('select captain_id as "captainId", made_by_player as "madeByPlayer" from teams where id = $1 for update', [player.teamId]);
     const { rowCount } = await client.query('update players set team_id = null, team_joined_at = null where id = $1 and team_id = $2', [player.id, player.teamId]);
     if (rows.length === 0 || rowCount === 0) throw new HttpError(400, 'no-team');
@@ -130,14 +129,8 @@ async function leave(request) {
     } else if (rows[0].captainId === player.id) {
       await client.query('update teams set captain_id = $2 where id = $1', [player.teamId, left[0]?.id ?? null]);
     }
-    await client.query('commit');
     return noContent();
-  } catch (error) {
-    await client.query('rollback').catch(() => {});
-    throw error;
-  } finally {
-    client.release();
-  }
+  });
 }
 
 async function nickname(request) {
