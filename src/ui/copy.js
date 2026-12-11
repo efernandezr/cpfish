@@ -226,9 +226,6 @@ export const GPU_COPY = {
 export const PROJECTOR_TITLE = 'GDM Crazy 2026';
 export const projectorPlaceholder = (number) => `Highlight ${number}`;
 
-// The zone 3 sign (Plan 4h): the Flagship University neon sign on the field school's ridge. The
-// scene reads the two words at build: top in script in the green cloud, band in the red band.
-export const SIGN_COPY = { top: 'FLAGSHIP', band: 'UNIVERSITY' };
 
 // Crew radio dive notes (Plan 2b): the content, a list a non-developer can edit. Each note has an
 // id (unique), a category ('tip', 'fact' or 'alert'), a speaker ('skipper' for tips, 'doc' for
