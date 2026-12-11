@@ -455,9 +455,9 @@ describe('config', () => {
     expect(byZone).toEqual({
       1: 'Lighthouses',
       2: 'Lynx Marketing',
-      3: 'Flagship Programs and MaSE',
-      4: 'In House Agency',
-      5: 'Martech',
+      3: 'Insyders',
+      4: 'Campaign and Activation Team',
+      5: 'Enablement Team',
     });
     const { banner } = config;
     expect(banner.width / banner.height).toBeCloseTo(banner.canvasWidth / banner.canvasHeight);
@@ -655,7 +655,7 @@ describe('config', () => {
     expect(toPiece - outer - config.collision.subSphereRadius).toBeGreaterThan(config.collision.pieceClearance);
   });
 
-  it('has the Martech logo field settings, a 16:9-ish screen with the projector in front, and one logo per row', () => {
+  it('has the zone 5 logo field settings, a 16:9-ish screen with the projector in front, and one logo per row', () => {
     const field = config.zoneModels['logo-field'];
     expect(field.board).toEqual({ width: 12, height: 6, bottomY: 6, thickness: 0.4, frame: 0.25 });
     expect(field.projector.z).toBeGreaterThan(field.logoPlants.origin.z + (field.logoPlants.rows - 1) * field.logoPlants.rowGap);

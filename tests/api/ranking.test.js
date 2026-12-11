@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { rankPlayers, playerBoard, rankTeams, teamBoardRows, teamStanding } from '../../api/_lib/ranking.js';
 
 const at = (minute) => new Date(Date.UTC(2026, 11, 7, 9, minute));
-const row = (playerId, bestScore, minute, name = playerId, team = 'Martech') => ({ playerId, name, team, bestScore, finishedAt: at(minute) });
+const row = (playerId, bestScore, minute, name = playerId, team = 'Enablement Team') => ({ playerId, name, team, bestScore, finishedAt: at(minute) });
 
 describe('rankPlayers', () => {
   it('ranks by best score, ties to the earlier finish', () => {
@@ -28,7 +28,7 @@ describe('playerBoard', () => {
   it('lists the top rows in the contract shape', () => {
     const board = playerBoard(ranked, null, 50);
     expect(board.rows).toHaveLength(50);
-    expect(board.rows[0]).toEqual({ rank: 1, name: 'p00', team: 'Martech', bestScore: 9000 });
+    expect(board.rows[0]).toEqual({ rank: 1, name: 'p00', team: 'Enablement Team', bestScore: 9000 });
     expect(board.you).toBeNull();
   });
 

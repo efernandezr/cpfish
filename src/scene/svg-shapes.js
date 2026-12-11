@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
 
-// SVG artwork to 3D (the Lynx logo on the drone field mast, Task 11; the Martech logo plants,
+// SVG artwork to 3D (the Lynx logo on the drone field mast, Task 11; the zone 5 logo plants,
 // Task 13b). Parsing needs a DOMParser: the browser's, or jsdom's in the tests.
 
 const CURVE_SEGMENTS = 6;

@@ -490,7 +490,7 @@ export const config = {
       // same factor (0.9 and 1.4 before), the origin moved east so the west end stays at x 4.4.
       crops: { origin: { x: 19, z: -4.9 }, rows: 6, perRow: 14, spacing: 1.125, rowGap: 1.75, plantScale: 1.25 },
     },
-    // Zone 3, Flagship Programs and MaSE (learning): the open barn as a classroom with a
+    // Zone 3, Insyders (the in-house agency): the open barn as a classroom with a
     // chalkboard and benches, and three trial plots at three growth stages with signposts.
     // model: the open barn's placement and its size after loadModel's scaling (measured
     // 2026-09-30; eave: the roof's underside where the side walls meet it, 4.05 to 4.13); its
@@ -541,7 +541,7 @@ export const config = {
         flicker: { dim: 0.55, dipSec: 0.1, cloudPeriodSec: 4.3, bandPeriodSec: 6.7 },
       },
     },
-    // Zone 4, In House Agency (global campaigns): a world seed globe turning slowly on a pedestal,
+    // Zone 4, Campaign and Activation Team (global campaigns): a world seed globe turning slowly on a pedestal,
     // with meridian and equator rings and eight sprouts with flags on its land. The land is a
     // fixed pattern of waves over latitude and longitude, not real geography.
     'seed-globe': {
@@ -598,7 +598,7 @@ export const config = {
       avoid: [{ x: -6, z: 7, radius: 4 }],
       crops: { origin: { x: -3, z: 6 }, rows: 3, perRow: 8, spacing: 0.9, rowGap: 1.2 },
     },
-    // Zone 5, Martech: the billboard on posts facing +Z, its face a projector screen since Plan 4
+    // Zone 5, Enablement Team: the billboard on posts facing +Z, its face a projector screen since Plan 4
     // (spec 5.1; the rhythm in config.projector), a projector on the sand in front of it, and rows
     // of logo plants whose fruit are 3D logos (config.martechLogos). screenGap: how far the screen
     // stands in front of the board's face. projector: the box on the sand at local z, its lens
@@ -659,7 +659,7 @@ export const config = {
       },
     },
   },
-  // The Martech zone's logo plants (Task 13b): one row per logo, extruded from these SVGs. color
+  // Zone 5's (Enablement Team) logo plants (Task 13b): one row per logo, extruded from these SVGs. color
   // paints the whole logo one flat color; null keeps each SVG path's own fill.
   martechLogos: [
     { id: 'facebook', file: '/brand/martech/facebook.svg', color: null },
@@ -696,9 +696,9 @@ export const config = {
   pieces: [
     { id: 1, zone: 1, team: 'Lighthouses', video: '/videos/lighthouses.mp4', durationSec: 8, position: { x: -36, y: 2, z: -38.5 }, color: 0x10c0c8 },
     { id: 2, zone: 2, team: 'Lynx Marketing', video: '/videos/placeholders/team-2.mp4', durationSec: 8, position: { x: 36, y: 2.5, z: -36 }, color: 0xe0106a },
-    { id: 3, zone: 3, team: 'Flagship Programs and MaSE', video: '/videos/Insyders.mp4', durationSec: 8, position: { x: -46, y: 2.2, z: 16 }, color: 0xffb300 },
-    { id: 4, zone: 4, team: 'In House Agency', video: '/videos/campaigns.mp4', durationSec: 8, position: { x: 48, y: 2, z: 20 }, color: 0x7ed957 },
-    { id: 5, zone: 5, team: 'Martech', video: '/videos/team-5.mp4', durationSec: 8, position: { x: 4, y: 2, z: -53 }, color: 0x9b6bff },
+    { id: 3, zone: 3, team: 'Insyders', video: '/videos/Insyders.mp4', durationSec: 8, position: { x: -46, y: 2.2, z: 16 }, color: 0xffb300 },
+    { id: 4, zone: 4, team: 'Campaign and Activation Team', video: '/videos/campaigns.mp4', durationSec: 8, position: { x: 48, y: 2, z: 20 }, color: 0x7ed957 },
+    { id: 5, zone: 5, team: 'Enablement Team', video: '/videos/team-5.mp4', durationSec: 8, position: { x: 4, y: 2, z: -53 }, color: 0x9b6bff },
   ],
   // Golden Eggs (Plan 2b, Task 5): two bonus pickups in odd, reachable spots (the egg collider tests
   // in tests/scene/colliders.test.js). Egg 1 by the field school's north wall, just under the eave
@@ -823,9 +823,11 @@ export const config = {
       'seed-globe': 16.5,
       'logo-field': 14.5,
     },
-    width: 14,
+    // Widened from 14 by 1024 so 'Campaign and Activation Team' fits at full size with room to
+    // the border; width / height stays canvasWidth / canvasHeight, so the letters keep their size.
+    width: 15.75,
     height: 1.75,
-    canvasWidth: 1024,
+    canvasWidth: 1152,
     canvasHeight: 128,
     font: '700 60px ui-monospace, Menlo, Consolas, monospace',
     background: 'rgba(15, 42, 61, 0.85)',
