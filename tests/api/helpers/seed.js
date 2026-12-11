@@ -5,6 +5,7 @@ import { config } from '../../../shared/config.js';
 import { hashPassword } from '../../../api/_lib/passwords.js';
 import { createSession, SESSION_COOKIE } from '../../../api/_lib/session.js';
 import { teamNameKey } from '../../../shared/team-rules.js';
+import { newInviteCode } from '../../../shared/invite-code.js';
 
 export const TEST_PASSWORD = 'test-password-1';
 export const email = (local) => `${local}@${config.accounts.allowedDomains[0]}`;
@@ -13,13 +14,13 @@ let testHash;
 const passwordHash = async () => (testHash ??= await hashPassword(TEST_PASSWORD));
 const localOf = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.|\.$/g, '');
 
-// A team row: { id, name, nickname, icon, color, captainId }.
-export async function seedTeam(db, { name = 'DM Argentina', nickname = null, icon = 'compass', color = config.teams.colors[4], captainId = null } = {}) {
+// A team row: { id, name, nickname, icon, color, captainId, inviteCode, madeByPlayer }.
+export async function seedTeam(db, { name = 'DM Argentina', nickname = null, icon = 'compass', color = config.teams.colors[4], captainId = null, madeByPlayer = false } = {}) {
   const { rows } = await db.query(
-    `insert into teams (name, name_key, nickname, nickname_key, icon, color, captain_id)
-     values ($1, $2, $3, $4, $5, $6, $7)
-     returning id, name, nickname, icon, color, captain_id as "captainId"`,
-    [name, teamNameKey(name), nickname, nickname ? teamNameKey(nickname) : null, icon, color, captainId],
+    `insert into teams (name, name_key, nickname, nickname_key, icon, color, captain_id, invite_code, made_by_player)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+     returning id, name, nickname, icon, color, captain_id as "captainId", invite_code as "inviteCode", made_by_player as "madeByPlayer"`,
+    [name, teamNameKey(name), nickname, nickname ? teamNameKey(nickname) : null, icon, color, captainId, newInviteCode(), madeByPlayer],
   );
   return rows[0];
 }
@@ -28,7 +29,7 @@ export async function seedTeam(db, { name = 'DM Argentina', nickname = null, ico
 // cookie is the Cookie header value for a request as this player.
 export async function seedPlayer(db, { name = 'Ana Silva', local = localOf(name), teamId = null, role = 'player', hidden = false, session = true } = {}) {
   const { rows } = await db.query(
-    `insert into players (email, password_hash, name, role, team_id, hidden) values ($1, $2, $3, $4, $5, $6) returning id, email`,
+    `insert into players (email, password_hash, name, role, team_id, hidden, team_joined_at) values ($1, $2, $3, $4, $5, $6, case when $5::uuid is null then null else now() end) returning id, email`,
     [email(local), await passwordHash(), name, role, teamId, hidden],
   );
   const player = rows[0];

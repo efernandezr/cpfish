@@ -77,9 +77,9 @@ export function createBridgeConsole(
   function detailLine(detail) {
     switch (detail.kind) {
       case 'ranked':
-        return line('bridge__detail', BRIDGE.ranked(detail.average, detail.gap, detail.next));
+        return line('bridge__detail', BRIDGE.ranked(detail.total, detail.gap, detail.next));
       case 'unranked':
-        return line('bridge__detail', BRIDGE.unranked(detail.needed));
+        return line('bridge__detail', BRIDGE.unranked);
       case 'no-team':
         return line('bridge__detail', BRIDGE.noTeam[1], 'accent');
       case 'before':
@@ -205,8 +205,8 @@ export function createBridgeConsole(
           return BRIDGE.comms.gap(item.gap, item.next);
         case 'top':
           return BRIDGE.comms.top;
-        case 'needs':
-          return BRIDGE.comms.needs(item.team, item.count);
+        case 'no-points':
+          return BRIDGE.comms.noPoints(item.team);
         case 'no-team':
           return BRIDGE.comms.noTeam;
         case 'practice':

@@ -3,14 +3,14 @@ import { teamTile } from './team-icons.js';
 import { teamDisplayName, teamSubName } from '../../shared/team-rules.js';
 
 // The title's docked leaderboard panel (Plan 4 spec 4.9, mockups 01 to 04): the top teams (tile,
-// nickname, functional name, average) and the top players (name, team tile and nickname, best
+// nickname, functional name, total) and the top players (name, team tile and nickname, best
 // score), a live line with the finished dives, a footer with the player's rank or "Log in to see
 // your rank.", and Full leaderboard. load(view) is the leaderboard call of src/net/api.js; the
 // panel asks for both views on refresh(). States: loading, the boards, empty ("No finished dives
 // yet"), offline (with Try again). setAccount({ you, teamId, tag }) sets the footer ('rank',
 // 'log-in' or null), the team row to mark, and a tag shown in place of the live line (the closed
 // window's "opens 7 December"). onFull runs when Full leaderboard is clicked. shown: config.teams.
-export function createTitleBoard({ load, shown, minFinishers, tileInk, onFull = () => {}, doc = document }) {
+export function createTitleBoard({ load, shown, tileInk, onFull = () => {}, doc = document }) {
   const element = doc.createElement('aside');
   element.className = 'title-board';
   element.setAttribute('aria-labelledby', 'title-board-name');
@@ -75,11 +75,11 @@ export function createTitleBoard({ load, shown, minFinishers, tileInk, onFull = 
     if (ranked.length === 0) {
       const none = doc.createElement('p');
       none.className = 'title-board__message';
-      none.textContent = noRankedTeams(minFinishers);
+      none.textContent = noRankedTeams;
       return [none];
     }
     return ranked.map((row) =>
-      line(row.rank, [teamTile(row, 26, { tileInk, doc }), names(teamDisplayName(row), teamSubName(row))], row.average, row.id === account.teamId),
+      line(row.rank, [teamTile(row, 26, { tileInk, doc }), names(teamDisplayName(row), teamSubName(row))], row.total, row.id === account.teamId),
     );
   }
 

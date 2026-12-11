@@ -7,7 +7,7 @@
 //   GET  /api/auth/me                                   200 { player, team, settings, news: { latestId }, quiz }
 //                            401 { error: 'auth', settings, news, quiz } without a valid session
 // player: { id, name, email, role, hidden }. team: { id, name, nickname, icon, color, captainId,
-// members, finishers, average, rank, behind } or null (api/_lib/ranking.js, teamStanding).
+// members, finishers, total, rank, behind } or null (api/_lib/ranking.js, teamStanding).
 // settings: { opensAt, closesAt, maxTeamMembers }. support: { email }, the first admin address
 // (an owner of config.accounts.ownerEmails) or null, for the Log in card's lost-password link. quiz: the published quiz questions for the
 // balloons, [{ id, balloon, body, options }] by balloon and position, never the right answer (Plan
@@ -91,12 +91,11 @@ async function logout(request) {
 // The player's team with its place on the board, or null.
 async function teamOf(db, teamId) {
   if (!teamId) return null;
-  const min = config.teams.minFinishers;
-  const board = rankTeams(await teamRows(db, min), min);
+  const board = rankTeams(await teamRows(db));
   const row = board.find((candidate) => candidate.id === teamId);
   if (!row) return null;
-  const { id, name, nickname, icon, color, captainId } = row;
-  return { id, name, nickname, icon, color, captainId, ...teamStanding(board, teamId) };
+  const { id, name, nickname, icon, color, captainId, inviteCode } = row;
+  return { id, name, nickname, icon, color, captainId, inviteCode, ...teamStanding(board, teamId) };
 }
 
 async function me(request) {

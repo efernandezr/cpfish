@@ -23,6 +23,7 @@ import { teamTile, teamIconSvg } from '../ui/team-icons.js';
 import { createEmailField } from '../ui/email-field.js';
 import { showAccountScreen } from '../ui/account-screen.js';
 import { TEAM_ICON_IDS } from '../../shared/team-icons.js';
+import { inviteLink } from '../../shared/invite-code.js';
 import { teamDisplayName, teamNameKey } from '../../shared/team-rules.js';
 import { windowState } from '../../shared/game-window.js';
 
@@ -33,7 +34,7 @@ const TABS = ['teams', 'players', 'news', 'questions', 'settings', 'report'];
 // the left and a form panel on the right. Only an admin session gets in: without one the Log in card
 // opens, and a player who is not an admin gets a line saying so. api: src/net/api.js; config:
 // the shared config; fetchFn: for the CSV download (the report is not JSON); now: the clock.
-export async function mountAdminPage(root, { api, config, fetchFn = (...args) => globalThis.fetch(...args), now = () => new Date(), doc = document }) {
+export async function mountAdminPage(root, { api, config, fetchFn = (...args) => globalThis.fetch(...args), now = () => new Date(), doc = document, origin = doc.defaultView?.location?.origin ?? window.location.origin }) {
   doc.title = ADMIN_COPY.pageTitle;
   root.className = 'page-shell';
   const tileInk = config.teams.tileInk;
@@ -158,7 +159,7 @@ export async function mountAdminPage(root, { api, config, fetchFn = (...args) =>
     const search = textInput('admin-team-search', '', 'search');
     search.placeholder = ADMIN_COPY.teamSearch;
     search.setAttribute('aria-label', ADMIN_COPY.teamSearch);
-    const { node, body } = table(['', ADMIN_COPY.nickname, ADMIN_COPY.functionalName, ADMIN_COPY.captain, ADMIN_COPY.members, ADMIN_COPY.finished, ADMIN_COPY.average, '']);
+    const { node, body } = table(['', ADMIN_COPY.nickname, ADMIN_COPY.functionalName, ADMIN_COPY.captain, ADMIN_COPY.members, ADMIN_COPY.finished, ADMIN_COPY.total, ADMIN_COPY.inviteLink, '']);
     const side = el('aside', 'page-panel page-panel--side admin-form');
 
     function list() {
@@ -172,10 +173,12 @@ export async function mountAdminPage(root, { api, config, fetchFn = (...args) =>
           team.captain ? team.captain.name : el('span', 'page-muted', ADMIN_COPY.noCaptain),
           String(team.members),
           String(team.finishers),
-          team.average === null ? '' : formatScore(team.average),
+          team.total ? formatScore(team.total) : '',
+          team.inviteCode ? el('span', 'page-muted admin-invite', inviteLink(origin, team.inviteCode)) : '',
           el('span', 'page-actions'),
         ]);
         row.dataset.team = team.id;
+        if (team.madeByPlayer) row.cells[7].append(' ', el('span', 'page-tag', ADMIN_COPY.playerMade));
         const actions = row.lastChild.firstChild;
         actions.append(button(ADMIN_COPY.edit, 'page-action', () => teamForm(team)), button(ADMIN_COPY.setCaptain, 'page-action', () => captainForm(team)));
         if (team.members === 0) {

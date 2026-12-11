@@ -41,7 +41,7 @@ export function defaultComms({ guest, mode }, team) {
   if (guest) return { kind: 'guest' };
   if (mode === 'practice') return { kind: 'practice' };
   if (!team) return { kind: 'no-team' };
-  if (team.rank === null || team.rank === undefined) return { kind: 'needs', team, count: team.behind?.finishersNeeded ?? 0 };
+  if (team.rank === null || team.rank === undefined) return { kind: 'no-points', team };
   if (!team.behind?.team) return { kind: 'top' };
   return { kind: 'gap', gap: team.behind.points, next: team.behind.team };
 }

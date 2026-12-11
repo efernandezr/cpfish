@@ -51,10 +51,31 @@ describe.skipIf(!db)('admin teams', () => {
       captain: { id: priya.id, name: 'Priya Shah' },
       members: 1,
       finishers: 0,
-      average: null,
+      total: 0,
+      inviteCode: expect.stringMatching(/^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{6}$/),
+      madeByPlayer: false,
     });
     const { rows } = await db.pool.query('select captain_id from teams where id = $1', [old.id]);
     expect(rows[0].captain_id).toBeNull();
+  });
+
+  it('a team the admin creates gets an invite code', async () => {
+    const boss = await admin();
+    const one = await call('POST', 'teams', newTeam, boss.cookie);
+    const two = await call('POST', 'teams', { ...newTeam, name: 'Second Team', nickname: null }, boss.cookie);
+    expect(one.body.team.inviteCode).toMatch(/^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{6}$/);
+    expect(two.body.team.inviteCode).not.toBe(one.body.team.inviteCode);
+    const { rows } = await db.pool.query('select invite_code, made_by_player from teams where id = $1', [one.body.team.id]);
+    expect(rows[0]).toEqual({ invite_code: one.body.team.inviteCode, made_by_player: false });
+  });
+
+  it('sets team_joined_at when an admin moves a player into a team', async () => {
+    const boss = await admin();
+    const team = await seedTeam(db.pool, { name: 'Joiners' });
+    const ana = await seedPlayer(db.pool, { name: 'Ana Silva', session: false });
+    expect((await db.pool.query('select team_joined_at from players where id = $1', [ana.id])).rows[0].team_joined_at).toBeNull();
+    await call('PATCH', 'players', { id: ana.id, teamId: team.id }, boss.cookie);
+    expect((await db.pool.query('select team_joined_at from players where id = $1', [ana.id])).rows[0].team_joined_at).toBeInstanceOf(Date);
   });
 
   it('creates a team without a nickname or a captain', async () => {
@@ -75,7 +96,7 @@ describe.skipIf(!db)('admin teams', () => {
     expect(await call('POST', 'teams', { ...newTeam, name: 'Team Four', nickname: null, color: '#000000' }, boss.cookie)).toMatchObject({ status: 400, body: { error: 'color' } });
   });
 
-  it('lists teams with captain, members, finishers and average', async () => {
+  it('lists teams with captain, members, finishers and total', async () => {
     const boss = await admin();
     const team = await seedTeam(db.pool, { name: 'DM Argentina', nickname: 'Los Gauchos' });
     const lucia = await seedPlayer(db.pool, { name: 'Lucia Romero', teamId: team.id, session: false });
@@ -85,7 +106,7 @@ describe.skipIf(!db)('admin teams', () => {
     await seedRun(db.pool, lucia.id, { score: 7300 });
     await seedRun(db.pool, ana.id, { score: 6450 });
     expect((await call('GET', 'teams', '', boss.cookie)).body.rows).toEqual([
-      { id: team.id, name: 'DM Argentina', nickname: 'Los Gauchos', icon: 'compass', color: team.color, captain: { id: lucia.id, name: 'Lucia Romero' }, members: 3, finishers: 2, average: 6875 },
+      { id: team.id, name: 'DM Argentina', nickname: 'Los Gauchos', icon: 'compass', color: team.color, captain: { id: lucia.id, name: 'Lucia Romero' }, members: 3, finishers: 2, total: 13750, inviteCode: team.inviteCode, madeByPlayer: false },
     ]);
   });
 

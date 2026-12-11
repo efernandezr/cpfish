@@ -29,28 +29,13 @@ import { HttpError, actionFrom, handle, isUuid, json, noContent, readJson } from
 import { hashPassword } from '../_lib/passwords.js';
 import { endPlayerSessions, requireAdmin } from '../_lib/session.js';
 import { readSettings } from '../_lib/settings.js';
+import { inTransaction, insertTeamWithCode } from '../_lib/transaction.js';
 import { TEAM_JSON } from '../_lib/boards.js';
 import { validQuestion } from '../../shared/quiz-rules.js';
 
 const BASE = '/api/admin';
 const UNIQUE_VIOLATION = '23505';
 const has = (body, key) => Object.hasOwn(body, key);
-
-// Runs work inside one transaction on one client.
-async function inTransaction(pool, work) {
-  const client = await pool.connect();
-  try {
-    await client.query('begin');
-    const result = await work(client);
-    await client.query('commit');
-    return result;
-  } catch (error) {
-    await client.query('rollback').catch(() => {});
-    throw error;
-  } finally {
-    client.release();
-  }
-}
 
 // A unique violation on the teams' name or nickname key, or the players' email, as its 409.
 function taken(error) {
@@ -64,11 +49,11 @@ function taken(error) {
 
 const TEAM_ROWS = `
   with best as (select player_id, max(score) as best from runs where status = 'finished' group by player_id)
-  select t.id, t.name, t.nickname, t.icon, t.color,
+  select t.id, t.name, t.nickname, t.icon, t.color, t.invite_code as "inviteCode", t.made_by_player as "madeByPlayer",
     case when c.id is null then null else json_build_object('id', c.id, 'name', c.name) end as captain,
     count(p.id)::int as members,
     count(b.best) filter (where not p.hidden)::int as finishers,
-    round(avg(b.best) filter (where not p.hidden))::int as average
+    coalesce(sum(b.best) filter (where not p.hidden), 0)::int as total
   from teams t
   left join players c on c.id = t.captain_id
   left join players p on p.team_id = t.id
@@ -97,7 +82,7 @@ function teamNameOf(value) {
 // The player becomes captain of teamId: moved into it, and no longer captain anywhere else.
 async function makeCaptain(db, teamId, playerId) {
   await db.query('update teams set captain_id = null where captain_id = $1 and id <> $2', [playerId, teamId]);
-  await db.query('update players set team_id = $2 where id = $1', [playerId, teamId]);
+  await db.query('update players set team_id = $2, team_joined_at = case when team_id is distinct from $2 then now() else team_joined_at end where id = $1', [playerId, teamId]);
   await db.query('update teams set captain_id = $2 where id = $1', [teamId, playerId]);
 }
 
@@ -118,16 +103,18 @@ const teams = {
       captainId = rows[0].id;
     }
     const id = await inTransaction(db, async (client) => {
-      const { rows } = await client
-        .query(
-          'insert into teams (name, name_key, nickname, nickname_key, icon, color) values ($1, $2, $3, $4, $5, $6) returning id',
+      try {
+        const row = await insertTeamWithCode(
+          client,
+          ['name', 'name_key', 'nickname', 'nickname_key', 'icon', 'color'],
           [name, teamNameKey(name), nickname, nickname ? teamNameKey(nickname) : null, body.icon, body.color],
-        )
-        .catch((error) => {
-          throw taken(error);
-        });
-      if (captainId) await makeCaptain(client, rows[0].id, captainId);
-      return rows[0].id;
+          'id',
+        );
+        if (captainId) await makeCaptain(client, row.id, captainId);
+        return row.id;
+      } catch (error) {
+        throw error instanceof HttpError ? error : taken(error);
+      }
     });
     return json({ team: await oneTeam(db, id) }, 201);
   },
@@ -239,6 +226,7 @@ const players = {
       }
       teamChanged = (before.team?.id ?? null) !== body.teamId;
       set('team_id', body.teamId);
+      if (body.teamId !== null && teamChanged) sets.push('team_joined_at = now()');
     }
     if (has(body, 'role')) {
       if (!['player', 'admin'].includes(body.role)) throw new HttpError(400, 'role');

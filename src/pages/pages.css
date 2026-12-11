@@ -148,6 +148,21 @@ html.page body {
   font-size: 12px;
   font-weight: 700;
   color: var(--color-accent);
+  white-space: nowrap;
+}
+
+/* Leave team on the team page (team invites): under the share block, away from the copy button. */
+.page-action.page-leave {
+  display: block;
+  margin: 22px 0 0;
+}
+
+/* The invite link in the admin Teams tab (team invites): small, and broken anywhere to fit. */
+.admin-invite {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  overflow-wrap: anywhere;
 }
 
 .page-actions {

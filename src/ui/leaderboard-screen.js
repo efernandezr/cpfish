@@ -1,4 +1,4 @@
-import { LEADERBOARD_COPY, formatScore, leaderboardYou, finishedOf, needsMore, teamsFootnote } from './copy.js';
+import { LEADERBOARD_COPY, formatScore, leaderboardYou, finishedOf, teamsFootnote } from './copy.js';
 import { teamTile } from './team-icons.js';
 import { teamDisplayName, teamSubName } from '../../shared/team-rules.js';
 
@@ -12,7 +12,7 @@ const VIEWS = ['players', 'teams'];
 // body without rows) shows the offline line with Try again. Players: rank, name, the team's tile
 // and nickname, best score; the asking player's row marked (the session's "you"), and their own
 // rank under the list when it is lower. Teams: rank (empty while unranked), the tile with the
-// nickname and the functional name small, finishers of members, the average or "needs N more",
+// nickname and the functional name small, finishers of members, the total or "no points yet",
 // the player's team marked (teamId), and the footnote on how a team is ranked. Left and Right move
 // between the tabs; Back or Escape closes it, and the promise resolves. teams: config.teams.
 export function showLeaderboardScreen(root, { load, teams, teamId = null, view: startView = 'players', doc = document }) {
@@ -36,7 +36,7 @@ export function showLeaderboardScreen(root, { load, teams, teamId = null, view: 
     tablist.setAttribute('aria-label', LEADERBOARD_COPY.tabsLabel);
     const panel = backdrop.querySelector('.board__panel');
     const footnote = backdrop.querySelector('.board__footnote');
-    footnote.textContent = teamsFootnote(teams.minFinishers);
+    footnote.textContent = teamsFootnote();
     const tabs = VIEWS.map((view) => {
       const tab = doc.createElement('button');
       tab.type = 'button';
@@ -140,9 +140,9 @@ export function showLeaderboardScreen(root, { load, teams, teamId = null, view: 
 
     function teamsBoard({ rows }) {
       if (rows.length === 0) return message(LEADERBOARD_COPY.noTeams);
-      const headings = [LEADERBOARD_COPY.rank, LEADERBOARD_COPY.team, LEADERBOARD_COPY.finishers, LEADERBOARD_COPY.average];
+      const headings = [LEADERBOARD_COPY.rank, LEADERBOARD_COPY.team, LEADERBOARD_COPY.finishers, LEADERBOARD_COPY.total];
       const list = rows.map((row) => ({
-        cells: [row.rank ?? '', teamCell(row, 32, true), finishedOf(row.finishers, row.members), row.rank === null ? needsMore(row.finishersNeeded) : formatScore(row.average)],
+        cells: [row.rank ?? '', teamCell(row, 32, true), finishedOf(row.finishers, row.members), row.rank === null ? LEADERBOARD_COPY.noPoints : formatScore(row.total)],
         you: row.id === teamId,
         muted: row.rank === null ? [3] : [],
       }));

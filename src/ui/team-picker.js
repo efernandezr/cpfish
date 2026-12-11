@@ -1,5 +1,6 @@
 import { PICK_COPY, pickMembers, pickFinished, pickCount, joinLabel } from './copy.js';
 import { teamTile } from './team-icons.js';
+import { showTeamCreate } from './team-create.js';
 import { teamDisplayName, teamSubName, teamNameKey } from '../../shared/team-rules.js';
 
 let pickerCount = 0;
@@ -10,7 +11,9 @@ let pickerCount = 0;
 // teams.listSearchFrom teams, and Back. Join calls api.join and resolves { team } once the server
 // put the player in it ({ team: null } when the server says the player is in a team already: the
 // caller asks `me` again), or null for Back or Escape. A team that filled up meanwhile reloads the
-// list with a line saying so. maxMembers: the settings' cap from `me`. teams: config.teams.
+// list with a line saying so. Create a team (team invites spec) opens the create card
+// (src/ui/team-create.js) in place of the list; a team made there resolves the picker as a join
+// does, Back returns to the list. maxMembers: the settings' cap from `me`. teams: config.teams.
 export function showTeamPicker(root, { api, teams, maxMembers, doc = document }) {
   return new Promise((resolve) => {
     pickerCount += 1;
@@ -27,6 +30,7 @@ export function showTeamPicker(root, { api, teams, maxMembers, doc = document })
         <p class="picker__status" role="status"></p>
         <div class="picker__foot">
           <button type="button" class="card__button card__button--secondary" data-action="back"></button>
+          <button type="button" class="card__button" data-action="create"></button>
           <span class="picker__count"></span>
         </div>
       </div>`;
@@ -45,9 +49,12 @@ export function showTeamPicker(root, { api, teams, maxMembers, doc = document })
     const count = backdrop.querySelector('.picker__count');
     const back = backdrop.querySelector('[data-action="back"]');
     back.textContent = PICK_COPY.back;
+    const create = backdrop.querySelector('[data-action="create"]');
+    create.textContent = PICK_COPY.create;
 
     let rows = [];
     let joining = false;
+    let creating = false;
 
     function message(text, withRetry = false) {
       status.textContent = text;
@@ -128,6 +135,18 @@ export function showTeamPicker(root, { api, teams, maxMembers, doc = document })
       return message(PICK_COPY.offline, true);
     }
 
+    // The create card takes the picker's place; the list comes back after its Back.
+    async function openCreate() {
+      if (creating || joining) return;
+      creating = true;
+      backdrop.style.display = 'none';
+      const made = await showTeamCreate(root, { api, teams, doc });
+      creating = false;
+      if (made) return finish(made);
+      backdrop.style.display = '';
+      create.focus();
+    }
+
     function finish(result) {
       doc.removeEventListener('keydown', onKeydown);
       backdrop.remove();
@@ -135,7 +154,7 @@ export function showTeamPicker(root, { api, teams, maxMembers, doc = document })
     }
 
     function onKeydown(event) {
-      if (event.code !== 'Escape') return;
+      if (event.code !== 'Escape' || creating) return;
       event.stopPropagation();
       finish(null);
     }
@@ -145,6 +164,7 @@ export function showTeamPicker(root, { api, teams, maxMembers, doc = document })
       render();
     });
     back.addEventListener('click', () => finish(null), { once: true });
+    create.addEventListener('click', () => openCreate());
     doc.addEventListener('keydown', onKeydown);
     root.append(backdrop);
     back.focus();

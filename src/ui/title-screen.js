@@ -11,7 +11,7 @@ const LABELS = { start: TITLE_COPY.start, howto: TITLE_COPY.howTo, leaderboard: 
 // The title screen over the live tank (demo design section 4, Plan 4 spec 4.9, the layout of
 // Plan 4i). Resolves with the chosen item id ('start',
 // 'howto' or 'leaderboard'; 'log-out', 'login' or 'register' from the Bridge console's buttons)
-// and removes itself. Share copies config.share.url and shows the Copied toast; the title stays.
+// and removes itself. Share copies the page's own address (origin) and shows the Copied toast; the title stays.
 // The logo (artUrl, the game's name as an image inside the h1) sits top left. The bottom-left
 // stack holds the status line, the Bridge console, the menu bar and the footer marks: the menu
 // comes before the console in the document so Tab reaches the console's buttons after it, and the
@@ -35,7 +35,7 @@ const LABELS = { start: TITLE_COPY.start, howto: TITLE_COPY.howTo, leaderboard: 
 // line as it is.
 export function showTitleScreen(
   root,
-  { artUrl, logoUrl, endorseUrl, reducedMotion = false, notice = null, account = { mode: 'offline', me: null }, greeting = null, accountReady = null, noticeReady = null, board = null, config, now = () => new Date(), copy = copyText, doc = document } = {},
+  { artUrl, logoUrl, endorseUrl, reducedMotion = false, notice = null, account = { mode: 'offline', me: null }, greeting = null, accountReady = null, noticeReady = null, board = null, config, now = () => new Date(), copy = copyText, doc = document, origin = doc.defaultView?.location?.origin ?? window.location.origin } = {},
 ) {
   return new Promise((resolve) => {
     let current = account;
@@ -95,7 +95,6 @@ export function showTitleScreen(
       ? createTitleBoard({
           load: board.load,
           shown: config.teams.titlePanel,
-          minFinishers: config.teams.minFinishers,
           tileInk: config.teams.tileInk,
           onFull: () => finish('leaderboard'),
           doc,
@@ -173,7 +172,7 @@ export function showTitleScreen(
     }
 
     async function share() {
-      if (await copy(config.share.url, { doc })) showCopied(root, { ms: config.hud.toastMs, doc });
+      if (await copy(origin, { doc })) showCopied(root, { ms: config.hud.toastMs, doc });
     }
 
     function choose(id) {

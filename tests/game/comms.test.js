@@ -66,16 +66,16 @@ describe('comms', () => {
 
 describe('defaultComms', () => {
   const drupal = { id: 't2', name: 'Drupal', nickname: null };
-  const gauchos = { id: 't1', name: 'DM Argentina', nickname: 'Los Gauchos', rank: 4, average: 5120, behind: { team: drupal, points: 180 } };
+  const gauchos = { id: 't1', name: 'DM Argentina', nickname: 'Los Gauchos', rank: 4, total: 25600, behind: { team: drupal, points: 180 } };
 
   it('reads the dive first: a guest, then a practice dive', () => {
     expect(defaultComms({ guest: true, mode: 'online' }, gauchos)).toEqual({ kind: 'guest' });
     expect(defaultComms({ guest: false, mode: 'practice' }, gauchos)).toEqual({ kind: 'practice' });
   });
 
-  it('then the team: none, unranked, the top team, or the gap to the team above', () => {
+  it('comms says the team has no points yet, then none, the top team, or the gap to the team above', () => {
     expect(defaultComms({ guest: false, mode: 'online' }, null)).toEqual({ kind: 'no-team' });
-    expect(defaultComms({ guest: false, mode: 'starting' }, { ...gauchos, rank: null, behind: { finishersNeeded: 1 } })).toEqual({ kind: 'needs', team: { ...gauchos, rank: null, behind: { finishersNeeded: 1 } }, count: 1 });
+    expect(defaultComms({ guest: false, mode: 'starting' }, { ...gauchos, rank: null, behind: null })).toEqual({ kind: 'no-points', team: { ...gauchos, rank: null, behind: null } });
     expect(defaultComms({ guest: false, mode: 'online' }, { ...gauchos, rank: 1, behind: null })).toEqual({ kind: 'top' });
     expect(defaultComms({ guest: false, mode: 'online' }, gauchos)).toEqual({ kind: 'gap', gap: 180, next: drupal });
   });

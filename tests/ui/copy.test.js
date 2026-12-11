@@ -28,8 +28,12 @@ import {
   projectorPlaceholder,
   teamFullName,
   teamRankLine,
+  teamBehindLine,
+  noRankedTeams,
+  TITLE_BOARD_COPY,
+  TEAM_PAGE_COPY,
   shareDiveText,
-  shareTeamText,
+  inviteText,
   emailLocalError,
   LOADING_COPY,
   DIVE_NOTES,
@@ -66,7 +70,6 @@ import {
   LEADERBOARD_COPY,
   leaderboardYou,
   finishedOf,
-  needsMore,
   teamsFootnote,
 } from '../../src/ui/copy.js';
 
@@ -285,8 +288,9 @@ describe('copy', () => {
     expect(accountPasswordHint(8, 72)).toBe('Pick a password you use nowhere else. 8 to 72 characters.');
     expect(accountNameHint(40)).toBe('How the boards show you. 1 to 40 characters.');
     expect(registerNameError(40)).toBe('Type your name, 1 to 40 characters.');
-    expect(PICK_COPY.intro).toBe('Find your team in the list and join it. You stay in it for the whole game; only your captain can remove you.');
-    expect(PICK_COPY.empty).toBe('No teams yet, ask Enrique');
+    expect(PICK_COPY.intro).toBe('Join a team from the list or create your own. You can leave your team at any time from the team page.');
+    expect(PICK_COPY.empty).toBe('No teams yet. Create the first one.');
+    expect(PICK_COPY.create).toBe('Create a team');
     expect(pickMembers(12, 20)).toBe('12 of 20');
     expect(divingFor('Ana Silva', 'Los Gauchos')).toBe('Diving as Ana Silva for Los Gauchos');
   });
@@ -305,10 +309,9 @@ describe('copy', () => {
     expect(BRIDGE.team(gauchos, null)).toBe('LOS GAUCHOS');
     expect(BRIDGE.team(drupal, 1)).toBe('DRUPAL · RANK 1');
     expect(BRIDGE.rank(4)).toBe('RANK 4');
-    expect(BRIDGE.ranked(5120, 180, drupal)).toBe('AVG 5,120 · 180 TO DRUPAL');
-    expect(BRIDGE.ranked(6020, 0, null)).toBe('AVG 6,020 · TOP TEAM');
-    expect(BRIDGE.unranked(1)).toBe('NEEDS 1 MORE FINISHER');
-    expect(BRIDGE.unranked(2)).toBe('NEEDS 2 MORE FINISHERS');
+    expect(BRIDGE.ranked(25600, 180, drupal)).toBe('TOTAL 25,600 · 180 TO DRUPAL');
+    expect(BRIDGE.ranked(6020, 0, null)).toBe('TOTAL 6,020 · TOP TEAM');
+    expect(BRIDGE.unranked).toBe('NO POINTS YET · DIVE TO SCORE');
     expect(BRIDGE.noTeam).toEqual(['NO TEAM YET', 'PICK A TEAM TO RANK']);
     expect(BRIDGE.opens('2026-12-07T09:00:00.000Z')).toBe('TANK OPENS 7 DECEMBER');
     expect(BRIDGE.closedAfter('2026-12-07T18:00:00.000Z')).toBe('TANK CLOSED 7 DECEMBER');
@@ -324,8 +327,7 @@ describe('copy', () => {
     expect(BRIDGE.comms.prefix).toBe('COMMS › ');
     expect(BRIDGE.comms.gap(180, { name: 'Drupal', nickname: null })).toBe('180 to pass Drupal');
     expect(BRIDGE.comms.top).toBe('Top team');
-    expect(BRIDGE.comms.needs(gauchos, 1)).toBe('Los Gauchos needs 1 more finisher');
-    expect(BRIDGE.comms.needs(gauchos, 2)).toBe('Los Gauchos needs 2 more finishers');
+    expect(BRIDGE.comms.noPoints(gauchos)).toBe('Los Gauchos has no points yet');
     expect(BRIDGE.comms.noTeam).toBe('No team yet. Your score still counts.');
     expect(BRIDGE.comms.started('Diego Herrera')).toBe('Diego Herrera is diving too');
     expect(BRIDGE.comms.finished('Diego Herrera', 6900)).toBe('Diego Herrera finished: 6,900');
@@ -361,8 +363,8 @@ describe('copy', () => {
 
   it('words the team part of the End card status line', () => {
     expect(endTeamText({ name: 'DM Argentina', nickname: 'Los Gauchos', rank: 4 })).toBe('Los Gauchos rank 4');
-    expect(endTeamText({ name: 'DM Argentina', nickname: null, rank: null, behind: { finishersNeeded: 2 } })).toBe('DM Argentina needs 2 more finishers');
-    expect(endTeamText({ name: 'DM Argentina', nickname: 'Los Gauchos', rank: null, behind: { finishersNeeded: 1 } })).toBe('Los Gauchos needs 1 more finisher');
+    expect(endTeamText({ name: 'DM Argentina', nickname: null, rank: null, behind: null })).toBe('DM Argentina has no points yet');
+    expect(endTeamText({ name: 'DM Argentina', nickname: 'Los Gauchos', rank: null, behind: null })).toBe('Los Gauchos has no points yet');
   });
 
   it('tells the title when a dive from an earlier visit reached the board', () => {
@@ -374,8 +376,9 @@ describe('copy', () => {
     expect(LEADERBOARD_COPY.teams).toBe('Teams');
     expect(leaderboardYou(56, 8450)).toBe('You: rank 56, best score 8,450.');
     expect(finishedOf(7, 12)).toBe('7 of 12');
-    expect(needsMore(2)).toBe('needs 2 more');
-    expect(teamsFootnote(3)).toBe("A team is ranked once 3 members have finished a dive. Average of members' best scores.");
+    expect(LEADERBOARD_COPY.noPoints).toBe('no points yet');
+    expect(LEADERBOARD_COPY.total).toBe('Total');
+    expect(teamsFootnote()).toBe("Sum of each member's best score.");
   });
 
   it('names a team with its nickname first and the functional name in brackets (Plan 4)', () => {
@@ -384,25 +387,32 @@ describe('copy', () => {
   });
 
   it('words the team rank line for a ranked and an unranked team', () => {
-    const gauchos = { name: 'DM Argentina', nickname: 'Los Gauchos', rank: 4, average: 5120, behind: { team: { name: 'Drupal', nickname: null }, points: 180 } };
-    expect(teamRankLine(gauchos)).toBe('Los Gauchos, rank 4, average 5,120. 180 behind Drupal.');
-    expect(teamRankLine(gauchos, { withBehind: false })).toBe('Los Gauchos, rank 4, average 5,120.');
-    expect(teamRankLine({ ...gauchos, rank: 1, behind: null })).toBe('Los Gauchos, rank 1, average 5,120.');
-    expect(teamRankLine({ name: 'DM Argentina', nickname: 'Los Gauchos', rank: null, average: null, behind: { finishersNeeded: 1 } })).toBe(
-      'Los Gauchos needs 1 more finisher to be ranked.',
+    const gauchos = { name: 'DM Argentina', nickname: 'Los Gauchos', rank: 4, total: 25600, behind: { team: { name: 'Drupal', nickname: null }, points: 180 } };
+    expect(teamRankLine(gauchos)).toBe('Los Gauchos, rank 4, total 25,600. 180 behind Drupal.');
+    expect(teamRankLine(gauchos, { withBehind: false })).toBe('Los Gauchos, rank 4, total 25,600.');
+    expect(teamRankLine({ ...gauchos, rank: 1, behind: null })).toBe('Los Gauchos, rank 1, total 25,600.');
+    expect(teamRankLine({ name: 'DM Argentina', nickname: 'Los Gauchos', rank: null, total: 0, behind: null })).toBe(
+      'Los Gauchos has no points yet.',
     );
-    expect(teamRankLine({ name: 'Drupal', nickname: null, rank: null, behind: { finishersNeeded: 2 } })).toBe('Drupal needs 2 more finishers to be ranked.');
+    expect(teamRankLine({ name: 'Drupal', nickname: null, rank: null, behind: null })).toBe('Drupal has no points yet.');
+  });
+
+  it('words the team totals on the title board and the team page', () => {
+    expect(TITLE_BOARD_COPY.teamsNote).toBe('total of best scores');
+    expect(noRankedTeams).toBe('No team has points yet.');
+    expect(TEAM_PAGE_COPY.total).toBe('Total');
+    expect(teamBehindLine({ rank: null, behind: null })).toBe('No points yet. Dive to put the team on the board.');
   });
 
   it('words the Share texts with the game link', () => {
-    const url = config.share.url;
+    const url = 'https://test.example';
     const gauchos = { name: 'DM Argentina', nickname: 'Los Gauchos', rank: 4 };
     expect(shareDiveText({ score: 6450, team: gauchos }, url)).toBe(`I scored 6,450 in Deep Harvest. Los Gauchos (DM Argentina) is rank 4. Come and dive: ${url}`);
-    expect(shareDiveText({ score: 6450, team: { ...gauchos, rank: null, behind: { finishersNeeded: 2 } } }, url)).toBe(
-      `I scored 6,450 in Deep Harvest. Los Gauchos (DM Argentina) needs 2 more finishers. Come and dive: ${url}`,
+    expect(shareDiveText({ score: 6450, team: { ...gauchos, rank: null, behind: null } }, url)).toBe(
+      `I scored 6,450 in Deep Harvest. Come and dive: ${url}`,
     );
     expect(shareDiveText({ score: 100, team: null }, url)).toBe(`I scored 100 in Deep Harvest. Come and dive: ${url}`);
-    expect(shareTeamText(gauchos, url)).toBe(`Los Gauchos (DM Argentina) is rank 4 in Deep Harvest. Come and dive: ${url}`);
+    expect(inviteText(gauchos, `${url}/?join=K7QM2P`)).toBe('Join Los Gauchos (DM Argentina) in Deep Harvest: https://test.example/?join=K7QM2P');
   });
 
   it('words the email field error with the domain', () => {

@@ -1,12 +1,14 @@
 // The player's own team (Plan 4 spec 4.3 and 4.7): the roster for every member, and the captain's
 // three actions. Every call needs a session.
-//   GET  /api/team/members              200 { team: { id, name, nickname, icon, color, captainId }, rank, average,
+//   GET  /api/team/members              200 { team: { id, name, nickname, icon, color, captainId, inviteCode }, rank, total,
 //                                             members: [{ id, name, finished, bestScore, lastDiveAt }] }
 //                                       400 { error: 'no-team' }
-//   GET  /api/team/comms?rank=N         200 { rank, average, behind, recent: [{ type, name, score?, rank?, at }] }
+//   GET  /api/team/comms?rank=N         200 { rank, total, behind, recent: [{ type, name, score?, rank?, at }] }
 //                                       400 { error: 'no-team' }   (Plan 4f spec 4.6, the Bridge console's comms line)
 //   POST /api/team/remove   { playerId }  204, 403 { error: 'captain' }, 400 { error: 'self' | 'not-member' }
 //   POST /api/team/captain  { playerId }  204, 403 { error: 'captain' }, 400 { error: 'not-member' }
+//   POST /api/team/leave                204, 400 { error: 'no-team' }: the caller leaves; a leaving captain's place goes to the
+//                                       member who joined first, and a player-made team left empty is deleted
 //   POST /api/team/nickname { nickname }  200 { team }, 403 { error: 'captain' }, 400 { error: 'nickname' },
 //                                         409 { error: 'nickname-taken' }
 // The roster lists every member, best score first (members without a finished dive after them);
@@ -22,6 +24,7 @@ import { cleanTeamName, teamNameKey, validNickname } from '../../shared/team-rul
 import { getPool } from '../_lib/db.js';
 import { HttpError, actionFrom, handle, isUuid, json, noContent, readJson } from '../_lib/http.js';
 import { requirePlayer } from '../_lib/session.js';
+import { inTransaction } from '../_lib/transaction.js';
 import { teamRows } from '../_lib/boards.js';
 import { rankTeams, teamStanding } from '../_lib/ranking.js';
 
@@ -32,10 +35,11 @@ async function members(request) {
   const db = getPool();
   const player = await requirePlayer(db, request);
   if (!player.teamId) throw new HttpError(400, 'no-team');
-  const min = config.teams.minFinishers;
-  const board = rankTeams(await teamRows(db, min), min);
-  const { id, name, nickname, icon, color, captainId } = board.find((row) => row.id === player.teamId);
-  const { rank, average } = teamStanding(board, player.teamId);
+  const board = rankTeams(await teamRows(db));
+  const row = board.find((entry) => entry.id === player.teamId);
+  if (!row) throw new HttpError(400, 'no-team');
+  const { id, name, nickname, icon, color, captainId, inviteCode } = row;
+  const { rank, total } = teamStanding(board, player.teamId);
   const { rows } = await db.query(
     `select p.id, p.name,
        coalesce(bool_or(r.status = 'finished'), false) as finished,
@@ -47,16 +51,16 @@ async function members(request) {
      order by "bestScore" desc nulls last, lower(p.name), p.id`,
     [player.teamId],
   );
-  return json({ team: { id, name, nickname, icon, color, captainId }, rank, average, members: rows });
+  return json({ team: { id, name, nickname, icon, color, captainId, inviteCode }, rank, total, members: rows });
 }
 
 async function comms(request) {
   const db = getPool();
   const player = await requirePlayer(db, request);
   if (!player.teamId) throw new HttpError(400, 'no-team');
-  const min = config.teams.minFinishers;
-  const board = rankTeams(await teamRows(db, min), min);
-  const { rank, average, behind } = teamStanding(board, player.teamId);
+  const board = rankTeams(await teamRows(db));
+  if (!board.some((entry) => entry.id === player.teamId)) throw new HttpError(400, 'no-team');
+  const { rank, total, behind } = teamStanding(board, player.teamId);
   const { rows } = await db.query(
     `select p.name, r.status, r.score, r.started_at as "startedAt", r.finished_at as "finishedAt"
      from runs r join players p on p.id = r.player_id
@@ -73,7 +77,7 @@ async function comms(request) {
   );
   const shown = Number(new URL(request.url).searchParams.get('rank'));
   if (rank !== null && Number.isInteger(shown) && shown > rank) recent.unshift({ type: 'rank', rank, at: new Date() });
-  return json({ rank, average, behind, recent: recent.slice(0, config.comms.maxRecent) });
+  return json({ rank, total, behind, recent: recent.slice(0, config.comms.maxRecent) });
 }
 
 // The session's player when they captain their team, else 403 { error: 'captain' }.
@@ -100,15 +104,39 @@ async function remove(request) {
 
 async function captain(request) {
   const body = await readJson(request, config.server.maxBodyBytes);
-  const db = getPool();
-  const current = await requireCaptain(db, request);
+  const pool = getPool();
+  const current = await requireCaptain(pool, request);
   if (!isUuid(body.playerId)) throw new HttpError(400, 'not-member');
-  const { rowCount } = await db.query(
-    'update teams set captain_id = $2 where id = $1 and exists (select 1 from players where id = $2 and team_id = $1)',
-    [current.teamId, body.playerId],
-  );
-  if (rowCount === 0) throw new HttpError(400, 'not-member');
-  return noContent();
+  // The team row is locked first (as leave() does), so a member leaving at the same moment is
+  // either already gone when membership is read or waits for this write.
+  return inTransaction(pool, async (client) => {
+    await client.query('select id from teams where id = $1 for update', [current.teamId]);
+    const { rows } = await client.query('select 1 from players where id = $1 and team_id = $2', [body.playerId, current.teamId]);
+    if (rows.length === 0) throw new HttpError(400, 'not-member');
+    await client.query('update teams set captain_id = $2 where id = $1', [current.teamId, body.playerId]);
+    return noContent();
+  });
+}
+
+// The caller leaves their team in one transaction with the team row locked, so a join never lands
+// in a team that is being deleted. The captaincy goes to the earliest joined member left (ties to
+// the lower id), or to nobody; a player-made team with no member left is deleted.
+async function leave(request) {
+  const pool = getPool();
+  const player = await requirePlayer(pool, request);
+  if (!player.teamId) throw new HttpError(400, 'no-team');
+  return inTransaction(pool, async (client) => {
+    const { rows } = await client.query('select captain_id as "captainId", made_by_player as "madeByPlayer" from teams where id = $1 for update', [player.teamId]);
+    const { rowCount } = await client.query('update players set team_id = null, team_joined_at = null where id = $1 and team_id = $2', [player.id, player.teamId]);
+    if (rows.length === 0 || rowCount === 0) throw new HttpError(400, 'no-team');
+    const { rows: left } = await client.query('select id from players where team_id = $1 order by team_joined_at asc nulls last, id limit 1', [player.teamId]);
+    if (left.length === 0 && rows[0].madeByPlayer) {
+      await client.query('delete from teams where id = $1', [player.teamId]);
+    } else if (rows[0].captainId === player.id) {
+      await client.query('update teams set captain_id = $2 where id = $1', [player.teamId, left[0]?.id ?? null]);
+    }
+    return noContent();
+  });
 }
 
 async function nickname(request) {
@@ -132,6 +160,7 @@ async function nickname(request) {
 const POSTS = new Map([
   ['remove', remove],
   ['captain', captain],
+  ['leave', leave],
   ['nickname', nickname],
 ]);
 

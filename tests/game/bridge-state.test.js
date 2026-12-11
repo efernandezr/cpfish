@@ -5,9 +5,9 @@ const now = new Date('2026-12-01T12:00:00Z');
 const open = { opensAt: '2026-11-24T09:00:00.000Z', closesAt: '2026-12-07T18:00:00.000Z', maxTeamMembers: 20 };
 const later = { ...open, opensAt: '2026-12-07T09:00:00.000Z' };
 const drupal = { id: 't2', name: 'Drupal', nickname: null, icon: 'wave', color: '#ffaa00' };
-const gauchos = { id: 't1', name: 'DM Argentina', nickname: 'Los Gauchos', icon: 'compass', color: '#eb8200', rank: 4, average: 5120, behind: { team: drupal, points: 180 } };
-const top = { ...gauchos, rank: 1, average: 6020, behind: null };
-const unranked = { ...gauchos, rank: null, average: null, behind: { finishersNeeded: 1 } };
+const gauchos = { id: 't1', name: 'DM Argentina', nickname: 'Los Gauchos', icon: 'compass', color: '#eb8200', rank: 4, total: 25600, behind: { team: drupal, points: 180 } };
+const top = { ...gauchos, rank: 1, total: 6020, behind: null };
+const unranked = { ...gauchos, rank: null, total: 0, behind: null };
 const me = (team = gauchos, settings = open, role = 'player') => ({ player: { id: 'p1', name: 'Ana Silva', role }, team, settings, news: { latestId: 2 } });
 
 describe('bridgeView', () => {
@@ -17,17 +17,17 @@ describe('bridgeView', () => {
       status: 'online',
       player: { name: 'Ana Silva' },
       team: gauchos,
-      detail: { kind: 'ranked', average: 5120, gap: 180, next: drupal },
+      detail: { kind: 'ranked', total: 25600, gap: 180, next: drupal },
     });
   });
 
   it('shows the top team with no team above', () => {
-    expect(bridgeView({ mode: 'in', me: me(top) }, now).detail).toEqual({ kind: 'ranked', average: 6020, gap: 0, next: null });
+    expect(bridgeView({ mode: 'in', me: me(top) }, now).detail).toEqual({ kind: 'ranked', total: 6020, gap: 0, next: null });
   });
 
-  it('shows an unranked team with the finishers it still needs', () => {
-    expect(bridgeView({ mode: 'in', me: me(unranked) }, now)).toMatchObject({ state: 'unranked', status: 'online', detail: { kind: 'unranked', needed: 1 } });
-    expect(bridgeView({ mode: 'in', me: me({ ...unranked, behind: null }) }, now).detail).toEqual({ kind: 'unranked', needed: 0 });
+  it('bridgeState gives unranked for a team with no points', () => {
+    expect(bridgeView({ mode: 'in', me: me(unranked) }, now)).toMatchObject({ state: 'unranked', status: 'online', detail: { kind: 'unranked' } });
+    expect(bridgeView({ mode: 'in', me: me(unranked) }, now).detail).toEqual({ kind: 'unranked' });
   });
 
   it('shows a player without a team the no-team state', () => {

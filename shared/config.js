@@ -1066,7 +1066,7 @@ export const config = {
   // Teams (Plan 4 spec 4.3 and 4.4). Made by the admin: a functional name of nameMin to nameMax
   // characters and a nickname of nicknameMin to nicknameMax, one icon (shared/team-icons.js) and one
   // of `colors`, the icon drawn in tileInk on a tile of that color. At most maxMembers players (the
-  // admin's settings can lower or raise it); ranked once minFinishers members finished a dive; the
+  // admin's settings can lower or raise it); ranked by the sum of its members' best dives; the
   // Pick a team list gets a search box from listSearchFrom teams. titlePanel: the title's docked
   // board shows `teams` teams and `players` players, and hides under minWidthPx of window width.
   teams: {
@@ -1075,7 +1075,6 @@ export const config = {
     nicknameMin: 2,
     nicknameMax: 24,
     maxMembers: 20,
-    minFinishers: 3,
     listSearchFrom: 12,
     colors: ['#00a0be', '#00cfcd', '#7fca3f', '#ffaa00', '#eb8200', '#fb4593', '#ab2e78', '#9aa7b4'],
     tileInk: '#04141f',
@@ -1103,8 +1102,6 @@ export const config = {
     frameHeight: 288,
     leafUrl: '/brand/syngenta-leaf-white.png',
   },
-  // The game's public link, copied by the Share buttons (Plan 4 spec 4.4).
-  share: { url: 'https://deep-harvest.vercel.app' },
   // News (Plan 4 spec 4.5): a text of at most maxChars; the drawer shows the latest `show` published.
   news: { maxChars: 280, show: 10 },
   // The organizers' CSV (Plans 3 and 4): the file name GET /api/report.csv sends and the admin
@@ -1125,8 +1122,8 @@ export const config = {
     retryDelaysSec: [5, 15, 30, 60],
     maxQueue: 60,
     // me: the last `me` answer (Plan 4); news: the newest news id seen; queue: the events waiting
-    // to be sent.
-    storageKeys: { me: 'deep-harvest-me', news: 'deep-harvest-news', queue: 'deep-harvest-queue', checkpoint: 'deep-harvest-checkpoint' },
+    // to be sent; invite: a ?join= code not answered yet (team invites, kept in sessionStorage).
+    storageKeys: { me: 'deep-harvest-me', news: 'deep-harvest-news', queue: 'deep-harvest-queue', checkpoint: 'deep-harvest-checkpoint', invite: 'deep-harvest-invite' },
     // Partial dives (2026-12-11, src/net/checkpoint.js): the open dive's counts are kept under
     // storageKeys.checkpoint and refreshed every pingSec; one not refreshed for checkpointStaleSec
     // belongs to a dive that ended with no exit, and goes to the server as its finish.

@@ -56,6 +56,8 @@ import { isSilent } from '../game/sound-mode.js';
 import { showLeaderboardScreen } from '../ui/leaderboard-screen.js';
 import { showAccountScreen } from '../ui/account-screen.js';
 import { showTeamPicker } from '../ui/team-picker.js';
+import { showInviteCard } from '../ui/invite-card.js';
+import { takeJoinCode, inviteState } from './invite.js';
 import { showHowToPlay } from '../ui/how-to-play.js';
 import { createNewsDrawer } from '../ui/news-drawer.js';
 import { teamTile, teamTileSvg } from '../ui/team-icons.js';
@@ -63,7 +65,7 @@ import { copyText, showCopied, LINK_ICON } from '../ui/share.js';
 import { titleView } from './title-state.js';
 import { bridgeView } from './bridge-state.js';
 import { createComms, newDive, receiveEvents, stepComms, defaultComms } from './comms.js';
-import { browserStorage, loadMe, saveMe, clearMe } from '../net/session.js';
+import { browserStorage, browserSession, loadMe, saveMe, clearMe, loadInvite, saveInvite, clearInvite } from '../net/session.js';
 import { createApi } from '../net/api.js';
 import { createReporter, finishOutcome } from '../net/reporter.js';
 import { dropCheckpoint, loadCheckpoints, staleCheckpoints, writeCheckpoint } from '../net/checkpoint.js';
@@ -186,6 +188,18 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
   const storage = browserStorage();
   let account = { mode: 'offline', me: loadMe(storage, config.net.storageKeys.me) };
 
+  // An invite link (team invites spec, Game (title flow)): a ?join= code is kept in this tab's
+  // sessionStorage, so a reload or Log in keeps it, and leaves the address bar at once. The next
+  // title runs the invite card first (runInvite below). pendingInvite: the code, or null.
+  const tabStorage = browserSession();
+  const inviteKey = config.net.storageKeys.invite;
+  const joinLink = takeJoinCode(window.location.search);
+  if (joinLink.search !== window.location.search) {
+    window.history.replaceState(window.history.state, '', `${window.location.pathname}${joinLink.search}${window.location.hash}`);
+  }
+  if (joinLink.code) saveInvite(tabStorage, inviteKey, joinLink.code);
+  let pendingInvite = joinLink.code ?? loadInvite(tabStorage, inviteKey);
+
   // Low-detail mode (Plan 4b spec 7): ?low forces it for this load, then the Pause card's remembered
   // toggle; with neither, the sampler measures the first config.detail.sampleSec of play and
   // decides once. detail: the level now.
@@ -238,7 +252,7 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
   let quiz;
   let balloonTriggers;
   // The Bridge console's comms (Plan 4f): the events queue (src/game/comms.js) and the team's
-  // standing from the latest GET /api/team/comms answer ({ rank, average, behind }, or null).
+  // standing from the latest GET /api/team/comms answer ({ rank, total, behind }, or null).
   let comms = createComms();
   let standing = null;
   // Boots into the title screen (src/ui/title-screen.js); openTitle() below drives it.
@@ -298,7 +312,7 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
     if (!current?.runId || !account.me?.team) return;
     const answer = await api.teamComms(standing?.rank ?? account.me.team.rank ?? null);
     if (dive !== current || answer.status !== 200 || !answer.body) return;
-    standing = { rank: answer.body.rank, average: answer.body.average, behind: answer.body.behind };
+    standing = { rank: answer.body.rank, total: answer.body.total, behind: answer.body.behind };
     comms = receiveEvents(comms, answer.body.recent ?? []);
     hud.setBridge(diveView());
   }
@@ -499,7 +513,7 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
   async function shareDive() {
     if (!endScreen) return;
     const team = account.mode === 'in' ? account.me?.team : null;
-    const text = shareDiveText({ score: sentFinish?.score ?? scoreRun(run.counts, config), team }, config.share.url);
+    const text = shareDiveText({ score: sentFinish?.score ?? scoreRun(run.counts, config), team }, window.location.origin);
     const copied = await copyText(text);
     if (copied) showCopied(uiRoot, { ms: config.hud.toastMs });
     else endScreen?.showShareFallback(text);
@@ -562,6 +576,48 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
     return account.mode !== 'out';
   }
 
+  // The invite card for a pending ?join= code (team invites spec): the invite preview (no session
+  // needed), then the card for its state (src/game/invite.js). Log in opens the Account card and
+  // works the state out again with the fresh account; Join joins by the code and asks `me` again.
+  // The code is cleared once the card is answered. Offline, or with the server out of reach, the
+  // code stays for a later title.
+  async function runInvite() {
+    const code = pendingInvite;
+    if (!code || account.mode === 'offline') return;
+    const answer = await api.invite(code);
+    if (answer.status !== 200 && answer.status !== 404) return;
+    const preview = answer.status === 200 ? answer.body?.team ?? null : null;
+    let state = inviteState({ account, preview });
+    for (;;) {
+      const choice = await showInviteCard(uiRoot, {
+        team: preview,
+        state,
+        myTeam: account.me?.team ?? null,
+        maxMembers: account.me?.settings?.maxTeamMembers ?? config.teams.maxMembers,
+        teams: config.teams,
+      });
+      if (choice === 'login') {
+        if (await showAccountScreen(uiRoot, { api, config, supportEmail: account.me?.support?.email ?? null })) await refreshAccount();
+        state = inviteState({ account, preview });
+        continue;
+      }
+      if (choice !== 'join') break;
+      const joined = await api.joinByCode(code);
+      if (joined.status === 0) return;
+      if (joined.status === 200 && joined.body?.team) {
+        await refreshAccount();
+        break;
+      }
+      const error = joined.body?.error;
+      if (error === 'in-team') await refreshAccount();
+      const next = { 'in-team': 'in-team', full: 'full', team: 'unknown' }[error];
+      if (!next) break;
+      state = next;
+    }
+    pendingInvite = null;
+    clearInvite(tabStorage, inviteKey);
+  }
+
   // The How to play screen (revision 8a, src/ui/how-to-play.js) in one of its three states; the
   // player line shows for a logged-in player in a team, nothing for a practice dive.
   function howToPlay(state) {
@@ -576,10 +632,17 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
   // Back there returns to the title. "Not you? Log out" ends the session and shows the title again;
   // the guest console's Log in and Register (Plan 4f) open the Account card on that tab and come
   // back to the title. The title opens at once with what the game knows and shows the fresh
-  // account when `me` answers (src/ui/title-screen.js).
+  // account when `me` answers (src/ui/title-screen.js). A pending ?join= code shows the invite card
+  // first (runInvite).
   // noticeReady (partial dives): a promise of the line for the dive just left, shown when the
   // server answers its finish; only the first title of this call shows it.
   async function openTitle({ noticeReady = null } = {}) {
+    // A pending invite runs once per call, before the title, so the title opens with the account
+    // the card left (the title shows what accountReady resolves).
+    if (pendingInvite) {
+      await refreshAccount();
+      await runInvite();
+    }
     for (;;) {
       const ready = refreshAccount();
       news?.show('panel', latestNewsId());

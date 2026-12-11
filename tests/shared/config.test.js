@@ -791,7 +791,6 @@ describe('config', () => {
       nicknameMin: 2,
       nicknameMax: 24,
       maxMembers: 20,
-      minFinishers: 3,
       listSearchFrom: 12,
       colors: ['#00a0be', '#00cfcd', '#7fca3f', '#ffaa00', '#eb8200', '#fb4593', '#ab2e78', '#9aa7b4'],
       tileInk: '#04141f',
@@ -800,8 +799,8 @@ describe('config', () => {
     expect(new Set(config.teams.colors).size).toBe(8);
   });
 
-  it('has the share link and the news limits', () => {
-    expect(config.share).toEqual({ url: 'https://deep-harvest.vercel.app' });
+  it('has the news limits and no fixed share link', () => {
+    expect(config.share).toBeUndefined();
     expect(config.news).toEqual({ maxChars: 280, show: 10 });
   });
 
@@ -815,7 +814,7 @@ describe('config', () => {
       pingSec: 60,
       retryDelaysSec: [5, 15, 30, 60],
       maxQueue: 60,
-      storageKeys: { me: 'deep-harvest-me', news: 'deep-harvest-news', queue: 'deep-harvest-queue', checkpoint: 'deep-harvest-checkpoint' },
+      storageKeys: { me: 'deep-harvest-me', news: 'deep-harvest-news', queue: 'deep-harvest-queue', checkpoint: 'deep-harvest-checkpoint', invite: 'deep-harvest-invite' },
       // Partial dives (2026-12-11): over two missed heartbeats of pingSec.
       checkpointStaleSec: 150,
     });

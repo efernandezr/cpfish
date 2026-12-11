@@ -48,6 +48,10 @@ export function createApi({ timeoutMs, fetchFn = (...args) => globalThis.fetch(.
     // Teams (spec 4.3).
     teams: () => call('GET', '/api/teams/list'),
     join: (teamId) => call('POST', '/api/teams/join', { teamId }),
+    createTeam: ({ name, icon, color }) => call('POST', '/api/teams/create', { name, icon, color }),
+    invite: (code) => call('GET', `/api/teams/invite?code=${encodeURIComponent(code)}`),
+    joinByCode: (code) => call('POST', '/api/teams/join', { code }),
+    leaveTeam: () => call('POST', '/api/team/leave', {}),
     teamMembers: () => call('GET', '/api/team/members'),
     // The dive console's comms (Plan 4f): rank is the one shown last, so the server can report a
     // rank gained since; null the first time.

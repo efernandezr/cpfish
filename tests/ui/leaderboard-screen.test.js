@@ -26,9 +26,9 @@ const TEAMS = {
   status: 200,
   body: {
     rows: [
-      { id: 'drupal', rank: 1, name: 'Drupal', nickname: null, icon: 'wave', color: '#ffaa00', members: 9, finishers: 6, average: 5300, finishersNeeded: 0 },
-      { id: 'gauchos', rank: 2, name: 'DM Argentina', nickname: 'Los Gauchos', icon: 'compass', color: '#eb8200', members: 12, finishers: 7, average: 5120, finishersNeeded: 0 },
-      { id: 'coral', rank: null, name: 'DM Philippines', nickname: 'Coral Coders', icon: 'coral', color: '#fb4593', members: 6, finishers: 0, average: null, finishersNeeded: 3 },
+      { id: 'drupal', rank: 1, name: 'Drupal', nickname: null, icon: 'wave', color: '#ffaa00', members: 9, finishers: 6, total: 5300 },
+      { id: 'gauchos', rank: 2, name: 'DM Argentina', nickname: 'Los Gauchos', icon: 'compass', color: '#eb8200', members: 12, finishers: 7, total: 5120 },
+      { id: 'coral', rank: null, name: 'DM Philippines', nickname: 'Coral Coders', icon: 'coral', color: '#fb4593', members: 6, finishers: 0, total: 0 },
     ],
   },
 };
@@ -79,7 +79,7 @@ describe('showLeaderboardScreen', () => {
     expect(root.querySelector('.board__you').textContent).toBe('You: rank 56, best score 3,000.');
   });
 
-  it('switches to Teams by click or the arrow keys: tiles, both names, finishers of members, average or needs N more', async () => {
+  it('switches to Teams by click or the arrow keys: tiles, both names, finishers of members, total or no points yet', async () => {
     const { calls } = open();
     await flush();
     expect(root.querySelector('.board__footnote').hidden).toBe(true);
@@ -87,16 +87,16 @@ describe('showLeaderboardScreen', () => {
     await flush();
     expect(tab('teams').getAttribute('aria-selected')).toBe('true');
     expect(tab('players').tabIndex).toBe(-1);
-    expect([...root.querySelectorAll('.board__table th')].map((th) => th.textContent)).toEqual(['Rank', 'Team', 'Finished', 'Average']);
+    expect([...root.querySelectorAll('.board__table th')].map((th) => th.textContent)).toEqual(['Rank', 'Team', 'Finished', 'Total']);
     expect(cells()).toEqual([
       ['1', 'Drupal', '6 of 9', '5,300'],
       ['2', 'Los GauchosDM Argentina', '7 of 12', '5,120'],
-      ['', 'Coral CodersDM Philippines', '0 of 6', 'needs 3 more'],
+      ['', 'Coral CodersDM Philippines', '0 of 6', 'no points yet'],
     ]);
     expect(root.querySelector('tr.is-you').cells[1].textContent).toContain('Los Gauchos');
     expect(root.querySelector('tbody .team-tile').style.width).toBe('32px');
     expect(root.querySelector('.board__footnote').hidden).toBe(false);
-    expect(root.querySelector('.board__footnote').textContent).toBe(teamsFootnote(config.teams.minFinishers));
+    expect(root.querySelector('.board__footnote').textContent).toBe(teamsFootnote());
     tab('teams').dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowRight', bubbles: true }));
     await flush();
     expect(document.activeElement).toBe(tab('players'));

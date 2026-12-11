@@ -1591,14 +1591,120 @@ body {
 
 .picker__foot {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  gap: 12px;
   margin-top: 16px;
 }
 
 .picker__count {
+  margin-left: auto;
   font-size: 13px;
   color: var(--color-muted);
+}
+
+/* The invite card (team invites): a ?join= link's team, its tile beside the title. */
+.invite__head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.invite__head .card__title {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.invite__head .team-tile {
+  flex: none;
+}
+
+.invite__line {
+  margin: 0 0 10px;
+  line-height: 1.45;
+  color: var(--color-muted);
+}
+
+.invite__members {
+  font-family: var(--font-hud);
+  font-size: 14px;
+}
+
+.invite .card__actions {
+  margin-top: 18px;
+}
+
+/* Create a team (team invites): the name beside a tile of the choice, the icon grid, the colours. */
+.card.team-create {
+  width: min(560px, 94vw);
+  max-height: 92vh;
+  overflow-y: auto;
+}
+
+.team-create__name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.team-create__name .team-tile {
+  flex: none;
+}
+
+.team-create__icons {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 6px;
+}
+
+.team-create__icon {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--color-frame-text);
+  cursor: pointer;
+}
+
+.team-create__icon[aria-pressed='true'] {
+  border-color: var(--color-accent);
+}
+
+.team-create__colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.team-create__color {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 3px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.team-create__color[aria-pressed='true'] {
+  border-color: #ffffff;
+}
+
+.team-create__icon:focus-visible,
+.team-create__color:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.team-create [data-error='form'] {
+  margin-top: 12px;
+}
+
+.team-create .card__actions {
+  margin-top: 20px;
 }
 
 /* Plan 4, Task 8: the docked leaderboard panel. The panel is 400 px at 1440 wide, 340 px from
