@@ -1,6 +1,6 @@
 # Player-made teams, invite links and team totals: Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Any player can create a team or join one from a link any member shares, can leave at any time, and teams rank by the sum of their members' best dives.
 
@@ -51,32 +51,32 @@
 - Produces: `teamBoardRows(board)` rows `{ id, rank, name, nickname, icon, color, members, finishers, total }`.
 - Produces: `me`'s `team` and `/api/team/members`' standing carry `total` in place of `average`; no `finishersNeeded` anywhere. Admin team rows carry `total` in place of `average`.
 
-- [ ] **Step 1: Rewrite the ranking tests**
+- [x] **Step 1: Rewrite the ranking tests**
 
 In `tests/api/ranking.test.js`, replace the `rankTeams` and `teamStanding` cases with:
 - `ranks teams with points by total, then scorers, then name`: rows A total 9000 finishers 2, B total 9000 finishers 3, C total 12000 finishers 1, D total 0 members 5, E total 0 members 2. Expect order C (rank 1), B (2), A (3), D (null), E (null).
 - `a single member's dive ranks a team`: one row total 400 finishers 1 gets rank 1.
 - `teamStanding gives the gap to the team above`: for B above, `behind` equals `{ team: { id, name, nickname, icon, color } of C, points: 3000 }`; for C `behind` null; for D `behind` null and `rank` null.
 
-- [ ] **Step 2: Run them and see them fail**
+- [x] **Step 2: Run them and see them fail**
 
 Run: `pnpm test tests/api/ranking.test.js`
 Expected: FAIL (old ranking needs 3 finishers and an average).
 
-- [ ] **Step 3: Implement the new `rankTeams`, `teamStanding`, `teamBoardRows` and `teamRows(db)`**
+- [x] **Step 3: Implement the new `rankTeams`, `teamStanding`, `teamBoardRows` and `teamRows(db)`**
 
 `teamRows` drops the `$1` parameter and `thirdFinishAt`; `coalesce(sum(m.best), 0)::int as total`. Update the doc comments to match.
 
-- [ ] **Step 4: Update the callers and their tests**
+- [x] **Step 4: Update the callers and their tests**
 
 `api/leaderboard.js`, `teamOf`, `members`, `comms` call `rankTeams(await teamRows(db))`. `TEAM_ROWS` uses `coalesce(sum(b.best) filter (where not p.hidden), 0)::int as total`. Remove `teams.minFinishers` from config. In the API tests, change expectations from `average` and `finishersNeeded` to `total`, and add to `tests/api/leaderboard.test.js`: `a team with one finished member is ranked by its total` (one member, score 5000: rank 1, total 5000) and `a hidden member's score leaves the total`.
 
-- [ ] **Step 5: Run the whole suite**
+- [x] **Step 5: Run the whole suite**
 
 Run: `pnpm test`
 Expected: every API and shared test passes. UI tests that read `average` or `finishersNeeded` may fail; list them in the report for Task 2, do not change UI files here.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add api shared/config.js tests/api tests/shared
@@ -105,25 +105,25 @@ Copy, exactly (replacing the lines named):
 - Admin Teams column heading `'Total'`.
 - Remove `finishersWord` and `needsMore` once unused.
 
-- [ ] **Step 1: Update the tests to the new copy and shapes**
+- [x] **Step 1: Update the tests to the new copy and shapes**
 
 Each listed test file: replace `average` and `finishersNeeded` fixtures with `total`; assert the exact strings above. Add `bridgeState gives unranked for a team with no points` and `comms says the team has no points yet`.
 
-- [ ] **Step 2: Run them and see them fail**
+- [x] **Step 2: Run them and see them fail**
 
 Run: `pnpm test tests/ui tests/game tests/pages`
 Expected: FAIL on the changed strings and shapes.
 
-- [ ] **Step 3: Implement the copy and the screen changes**
+- [x] **Step 3: Implement the copy and the screen changes**
 
 The team page's three stat tiles become Rank, Total, Members (`members` with `ofTotal(maxTeamMembers)`). The leaderboard's team columns: Rank, Team, Finished, Total.
 
-- [ ] **Step 4: Run the whole suite**
+- [x] **Step 4: Run the whole suite**
 
 Run: `pnpm test`
 Expected: all pass. `grep -rn "finishersNeeded\|minFinishers" src api shared tests` prints nothing.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src tests
@@ -160,29 +160,29 @@ alter table players add column team_joined_at timestamptz;
 update players set team_joined_at = created_at where team_id is not null;
 ```
 
-- [ ] **Step 1: Write the code rule tests**
+- [x] **Step 1: Write the code rule tests**
 
 `tests/shared/invite-code.test.js`: `newInviteCode` with `pick = () => 0` is `'AAAAAA'`, with `pick = (n) => n - 1` is `'999999'`; 200 default codes all match `/^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{6}$/`; `normalizeInviteCode(' k7qm2p ')` is `'K7QM2P'`; `normalizeInviteCode('K7QM2O')` (an O) and `('K7QM2')` are null; `inviteLink('https://a.b', 'K7QM2P')` and `inviteLink('https://a.b/', 'K7QM2P')` are both `'https://a.b/?join=K7QM2P'`.
 
-- [ ] **Step 2: Run and see them fail**
+- [x] **Step 2: Run and see them fail**
 
 Run: `pnpm test tests/shared/invite-code.test.js`
 Expected: FAIL, module missing.
 
-- [ ] **Step 3: Implement `shared/invite-code.js` and the migration**
+- [x] **Step 3: Implement `shared/invite-code.js` and the migration**
 
-- [ ] **Step 4: Wire the codes in**
+- [x] **Step 4: Wire the codes in**
 
 Admin teams POST inserts `newInviteCode()` and retries up to 5 times when the error's `constraint` is `teams_invite_code_key` (other unique errors keep their 409). Admin players PATCH sets `team_joined_at = now()` when `teamId` changes to a team. `teamOf` and `members` return `inviteCode`; `TEAM_ROWS` returns `invite_code as "inviteCode", made_by_player as "madeByPlayer"`. Update `seedTeam` and `seedPlayer`.
 
 Tests to add: `tests/api/migrate.test.js` `006 gives every existing team a distinct code and marks it admin-made`; `tests/api/admin.test.js` `a team the admin creates gets an invite code`; `tests/api/auth.test.js` `me carries the team's invite code`.
 
-- [ ] **Step 5: Migrate the local database and run everything**
+- [x] **Step 5: Migrate the local database and run everything**
 
 Run: `pnpm db:migrate && pnpm test`
 Expected: migration 006 applied once; all tests pass.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add db shared api tests
@@ -204,7 +204,7 @@ git commit -m "Give every team an invite code"
   - `POST /api/team/leave`: session and a team, else 400 `no-team`. 204. Clears the player's team; when they were captain, `captain_id` becomes the member with the earliest `team_joined_at` (ties to the lower id), or null with no member left; a player-made team left with no member is deleted.
 - Produces (client `createApi`): `createTeam({ name, icon, color })`, `invite(code)`, `joinByCode(code)`, `leaveTeam()`.
 
-- [ ] **Step 1: Write the API tests**
+- [x] **Step 1: Write the API tests**
 
 In `tests/api/teams.test.js`:
 - `creates a team with its creator as captain` (201, `inviteCode` matches the alphabet, `me` shows the team, `captainId` is the creator).
@@ -217,19 +217,19 @@ In `tests/api/teams.test.js`:
 - `two players joining the last place: one joins, the other gets full` (two concurrent `join` calls, cap 1 place left).
 - `a join racing the last leave of a player-made team ends with no member in a deleted team` (run leave and join concurrently; afterwards either the team exists with the joiner, or it is gone and the joiner has no team).
 
-- [ ] **Step 2: Run and see them fail**
+- [x] **Step 2: Run and see them fail**
 
 Run: `pnpm test tests/api/teams.test.js`
 Expected: FAIL on the new actions (404 `action`).
 
-- [ ] **Step 3: Implement the four actions and the client methods**
+- [x] **Step 3: Implement the four actions and the client methods**
 
-- [ ] **Step 4: Run everything**
+- [x] **Step 4: Run everything**
 
 Run: `pnpm test`
 Expected: all pass.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add api src/net tests
@@ -251,27 +251,27 @@ Copy, exactly:
 - `TEAM_PAGE_COPY.invite: 'Copy invite link'`, `TEAM_PAGE_COPY.leave: 'Leave team'`, `TEAM_PAGE_COPY.leaveConfirm: 'Sure? Leave'`
 - `ADMIN_COPY.inviteLink: 'Invite link'`, `ADMIN_COPY.playerMade: 'Player-made'`
 
-- [ ] **Step 1: Write the tests**
+- [x] **Step 1: Write the tests**
 
 - Title Share copies `'https://test.example'` (from the `origin` option).
 - Team page: every member (not only the captain) sees Copy invite link, which copies `'Join Los Gauchos (DM Argentina) in Deep Harvest: https://test.example/?join=K7QM2P'`; Leave team needs a second click (`'Sure? Leave'`), calls `leaveTeam` once and then sends the page to `/`.
 - Admin Teams tab shows each team's link (`<origin>/?join=<code>`) and the Player-made mark only on `madeByPlayer` rows.
 - `config.share` no longer exists.
 
-- [ ] **Step 2: Run and see them fail**
+- [x] **Step 2: Run and see them fail**
 
 Run: `pnpm test tests/ui tests/pages tests/shared`
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 The dive's Share text in `game.js` uses `shareDiveText(..., window.location.origin)`. `grep -rn "share.url" src api shared` prints nothing afterwards.
 
-- [ ] **Step 4: Run everything**
+- [x] **Step 4: Run everything**
 
 Run: `pnpm test`
 Expected: all pass.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add shared src tests
@@ -299,32 +299,32 @@ Copy, exactly:
 - `PICK_COPY.intro: 'Join a team from the list or create your own. You can leave your team at any time from the team page.'`, `PICK_COPY.create: 'Create a team'`, `PICK_COPY.empty: 'No teams yet. Create the first one.'`
 - `CREATE_TEAM_COPY = { title: 'Create a team', name: 'Team name', nameHint: (min, max) => \`${min} to ${max} characters. You become its captain.\`, nameError: (min, max) => \`Use ${min} to ${max} characters.\`, nameTaken: 'Another team already has that name.', icon: 'Icon', color: 'Color', create: 'Create', back: 'Back', failed: 'That did not work. Try again in a moment.' }`
 
-- [ ] **Step 1: Write the pure tests**
+- [x] **Step 1: Write the pure tests**
 
 `tests/game/invite.test.js`: `takeJoinCode('?join=k7qm2p&debug')` gives `{ code: 'K7QM2P', search: '?debug' }`; `('?join=K7QM2P')` gives search `''`; `('?debug')` gives code null; `('?join=bad')` gives code null and drops `join`. `inviteState`: preview null is `unknown`; `full: true` is `full`; mode `out` is `login`; a team in `me` is `in-team`; else `join`.
 
-- [ ] **Step 2: Run and see them fail**
+- [x] **Step 2: Run and see them fail**
 
 Run: `pnpm test tests/game/invite.test.js`
 
-- [ ] **Step 3: Implement `src/game/invite.js`**
+- [x] **Step 3: Implement `src/game/invite.js`**
 
-- [ ] **Step 4: Write the card tests**
+- [x] **Step 4: Write the card tests**
 
 `tests/ui/invite-card.test.js`: each state shows its exact copy and buttons (`join`: Join and Not now; `login`: Log in or register to join and Not now; `in-team`, `full`, `unknown`: the line and OK, resolving `dismiss`); Escape resolves `dismiss`.
 `tests/ui/team-create.test.js`: an icon and a colour start selected; a one-character name shows `nameError(2, 40)` and sends nothing; 409 `name-taken` shows `nameTaken`; success resolves `{ team }`.
 `tests/ui/team-picker.test.js`: Create a team opens the create card and a created team resolves the picker with `{ team }`; the empty list shows `PICK_COPY.empty`.
 
-- [ ] **Step 5: Implement the cards, the picker button, the styles and the `game.js` wiring**
+- [x] **Step 5: Implement the cards, the picker button, the styles and the `game.js` wiring**
 
 The cards reuse the `card-backdrop` and `card` classes and the existing tile drawing.
 
-- [ ] **Step 6: Run everything and check it in the browser**
+- [x] **Step 6: Run everything and check it in the browser**
 
 Run: `pnpm test && pnpm build`
 Expected: all pass, build green. Then on `pnpm dev:full` (port 3000, local database), with two test players: create a team as one, copy the link from the team page, open it in a fresh browser context, register the second player, Join; the address bar shows no `join` after load; leave as the captain and see the other member become captain. Screenshots of the invite card and the create card go in the report.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add src shared tests
@@ -336,16 +336,16 @@ git commit -m "Invite card from ?join= links and Create a team in the picker"
 **Files:**
 - Modify: `docs/system-map.md` (the four new actions, the invite path from link to team, totals in place of averages)
 
-- [ ] **Step 1: Update the system map**
+- [x] **Step 1: Update the system map**
 
-- [ ] **Step 2: Whole-branch review (opus) and its fix wave**
+- [x] **Step 2: Whole-branch review (opus) and its fix wave**
 
-- [ ] **Step 3: Full suite and build**
+- [x] **Step 3: Full suite and build**
 
 Run: `pnpm test && pnpm build`
 Expected: all pass.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add docs/system-map.md
