@@ -694,10 +694,10 @@ export const config = {
     glowRange: 0.2,
   },
   pieces: [
-    { id: 1, zone: 1, team: 'Lighthouses', video: '/videos/team-1.mp4', durationSec: 8, position: { x: -36, y: 2, z: -38.5 }, color: 0x10c0c8 },
-    { id: 2, zone: 2, team: 'Lynx Marketing', video: '/videos/team-2.mp4', durationSec: 8, position: { x: 36, y: 2.5, z: -36 }, color: 0xe0106a },
-    { id: 3, zone: 3, team: 'Flagship Programs and MaSE', video: '/videos/team-3.mp4', durationSec: 8, position: { x: -46, y: 2.2, z: 16 }, color: 0xffb300 },
-    { id: 4, zone: 4, team: 'In House Agency', video: '/videos/team-4.mp4', durationSec: 8, position: { x: 48, y: 2, z: 20 }, color: 0x7ed957 },
+    { id: 1, zone: 1, team: 'Lighthouses', video: '/videos/lighthouses.mp4', durationSec: 8, position: { x: -36, y: 2, z: -38.5 }, color: 0x10c0c8 },
+    { id: 2, zone: 2, team: 'Lynx Marketing', video: '/videos/placeholders/team-2.mp4', durationSec: 8, position: { x: 36, y: 2.5, z: -36 }, color: 0xe0106a },
+    { id: 3, zone: 3, team: 'Flagship Programs and MaSE', video: '/videos/Insyders.mp4', durationSec: 8, position: { x: -46, y: 2.2, z: 16 }, color: 0xffb300 },
+    { id: 4, zone: 4, team: 'In House Agency', video: '/videos/campaigns.mp4', durationSec: 8, position: { x: 48, y: 2, z: 20 }, color: 0x7ed957 },
     { id: 5, zone: 5, team: 'Martech', video: '/videos/team-5.mp4', durationSec: 8, position: { x: 4, y: 2, z: -53 }, color: 0x9b6bff },
   ],
   // Golden Eggs (Plan 2b, Task 5): two bonus pickups in odd, reachable spots (the egg collider tests
