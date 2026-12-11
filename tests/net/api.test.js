@@ -40,6 +40,10 @@ describe('createApi', () => {
     await api.logout();
     await api.teams();
     await api.join('t1');
+    await api.createTeam({ name: 'N', icon: 'wave', color: '#fff', extra: 1 });
+    await api.invite('abc 1');
+    await api.joinByCode('ABCDEF');
+    await api.leaveTeam();
     await api.teamMembers();
     await api.teamComms(4);
     await api.teamComms();
@@ -53,6 +57,10 @@ describe('createApi', () => {
       ['/api/auth/logout', 'POST', {}],
       ['/api/teams/list', 'GET', undefined],
       ['/api/teams/join', 'POST', { teamId: 't1' }],
+      ['/api/teams/create', 'POST', { name: 'N', icon: 'wave', color: '#fff' }],
+      ['/api/teams/invite?code=abc%201', 'GET', undefined],
+      ['/api/teams/join', 'POST', { code: 'ABCDEF' }],
+      ['/api/team/leave', 'POST', {}],
       ['/api/team/members', 'GET', undefined],
       ['/api/team/comms?rank=4', 'GET', undefined],
       ['/api/team/comms', 'GET', undefined],

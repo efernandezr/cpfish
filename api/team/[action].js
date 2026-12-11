@@ -7,6 +7,8 @@
 //                                       400 { error: 'no-team' }   (Plan 4f spec 4.6, the Bridge console's comms line)
 //   POST /api/team/remove   { playerId }  204, 403 { error: 'captain' }, 400 { error: 'self' | 'not-member' }
 //   POST /api/team/captain  { playerId }  204, 403 { error: 'captain' }, 400 { error: 'not-member' }
+//   POST /api/team/leave                204, 400 { error: 'no-team' }: the caller leaves; a leaving captain's place goes to the
+//                                       member who joined first, and a player-made team left empty is deleted
 //   POST /api/team/nickname { nickname }  200 { team }, 403 { error: 'captain' }, 400 { error: 'nickname' },
 //                                         409 { error: 'nickname-taken' }
 // The roster lists every member, best score first (members without a finished dive after them);
@@ -109,6 +111,35 @@ async function captain(request) {
   return noContent();
 }
 
+// The caller leaves their team in one transaction with the team row locked, so a join never lands
+// in a team that is being deleted. The captaincy goes to the earliest joined member left (ties to
+// the lower id), or to nobody; a player-made team with no member left is deleted.
+async function leave(request) {
+  const pool = getPool();
+  const player = await requirePlayer(pool, request);
+  if (!player.teamId) throw new HttpError(400, 'no-team');
+  const client = await pool.connect();
+  try {
+    await client.query('begin');
+    const { rows } = await client.query('select captain_id as "captainId", made_by_player as "madeByPlayer" from teams where id = $1 for update', [player.teamId]);
+    const { rowCount } = await client.query('update players set team_id = null, team_joined_at = null where id = $1 and team_id = $2', [player.id, player.teamId]);
+    if (rows.length === 0 || rowCount === 0) throw new HttpError(400, 'no-team');
+    const { rows: left } = await client.query('select id from players where team_id = $1 order by team_joined_at asc nulls last, id limit 1', [player.teamId]);
+    if (left.length === 0 && rows[0].madeByPlayer) {
+      await client.query('delete from teams where id = $1', [player.teamId]);
+    } else if (rows[0].captainId === player.id) {
+      await client.query('update teams set captain_id = $2 where id = $1', [player.teamId, left[0]?.id ?? null]);
+    }
+    await client.query('commit');
+    return noContent();
+  } catch (error) {
+    await client.query('rollback').catch(() => {});
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
 async function nickname(request) {
   const body = await readJson(request, config.server.maxBodyBytes);
   const db = getPool();
@@ -130,6 +161,7 @@ async function nickname(request) {
 const POSTS = new Map([
   ['remove', remove],
   ['captain', captain],
+  ['leave', leave],
   ['nickname', nickname],
 ]);
 
