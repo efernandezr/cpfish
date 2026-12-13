@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { FIRST_RUN_STEPS, firstRunStart, afterAccount, teamNote, afterTeam, accountTab, howToPlayFirst, orderTeams } from '../../src/game/first-run.js';
+import { FIRST_RUN_STEPS, firstRunStart, afterAccount, teamNote, afterTeam, accountTab, howToPlayFirst, orderTeams, opensTitleAtOnce, joinOutcome, afterJoin } from '../../src/game/first-run.js';
 
 const flags = [
   { marked: false, heldPlayer: false },
@@ -70,5 +70,41 @@ describe('first-run rules', () => {
     ];
     expect(orderTeams(rows).map((r) => r.id)).toEqual(['d', 'b', 'a', 'c']);
     expect(rows.map((r) => r.id)).toEqual(['a', 'b', 'c', 'd']);
+  });
+
+  it('opensTitleAtOnce only for a cached player with a team', () => {
+    expect(opensTitleAtOnce({ player: { id: 'p' }, team: { id: 1 } })).toBe(true);
+    expect(opensTitleAtOnce(null)).toBe(false);
+    expect(opensTitleAtOnce(undefined)).toBe(false);
+    expect(opensTitleAtOnce({ player: { id: 'p' }, team: null })).toBe(false);
+    expect(opensTitleAtOnce({ player: null, team: null })).toBe(false);
+  });
+
+  it('joinOutcome maps the join answers', () => {
+    expect(joinOutcome({ status: 200, body: { team: { id: 1 } } })).toBe('joined');
+    expect(joinOutcome({ status: 0 })).toBe('offline');
+    expect(joinOutcome({ status: 0, body: null })).toBe('offline');
+    expect(joinOutcome({ status: 503 })).toBe('offline');
+    expect(joinOutcome({ status: 500, body: { error: 'server' } })).toBe('offline');
+    expect(joinOutcome({ status: 400, body: { error: 'in-team' } })).toBe('in-team');
+    expect(joinOutcome({ status: 400, body: { error: 'full' } })).toBe('full');
+    expect(joinOutcome({ status: 404, body: { error: 'team' } })).toBe('unknown');
+    expect(joinOutcome({ status: 400, body: { error: 'something-else' } })).toBe('unknown');
+    expect(joinOutcome({ status: 200, body: { team: null } })).toBe('unknown');
+    expect(joinOutcome({ status: 200, body: {} })).toBe('unknown');
+  });
+
+  it('afterJoin sends a joined player to step 4 unless the browser was marked', () => {
+    expect(afterJoin('joined', { markedAtStart: false })).toEqual({ next: 'howto', note: null, keepCode: false });
+    expect(afterJoin('joined', { markedAtStart: true })).toEqual({ next: 'title', note: null, keepCode: false });
+  });
+
+  it("afterJoin sends a refused join to step 3 with the invite card's line", () => {
+    expect(afterJoin('full', { markedAtStart: false })).toEqual({ next: 'team', note: 'full', keepCode: false });
+    expect(afterJoin('unknown', { markedAtStart: false })).toEqual({ next: 'team', note: 'unknown', keepCode: false });
+    expect(afterJoin('in-team', { markedAtStart: false })).toEqual({ next: 'title', note: null, keepCode: false });
+    expect(afterJoin('offline', { markedAtStart: false })).toEqual({ next: 'team', note: null, keepCode: true });
+    expect(afterJoin('full', { markedAtStart: true })).toEqual({ next: 'team', note: 'full', keepCode: false });
+    expect(() => afterJoin('weird', { markedAtStart: false })).toThrow();
   });
 });

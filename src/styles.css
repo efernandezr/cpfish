@@ -3035,6 +3035,26 @@ body {
   margin-left: auto;
 }
 
+/* Step 4 of the first run (the first-run state): the progress line under the footer, at its right
+   as on steps 1 to 3, and with the window closed the title's opens on or closed on line on its
+   own row above Back and Go to the menu. */
+.howto__dialog > .first-run__progress {
+  margin-top: -14px;
+}
+
+.howto--closed .howto__footer {
+  flex-wrap: wrap;
+}
+
+.howto__closed {
+  order: -1;
+  flex: 1 0 100%;
+  margin: 0;
+  text-align: right;
+  font-size: 15px;
+  color: var(--color-title-top);
+}
+
 .howto__button {
   padding: 11px 34px;
   border: 0;

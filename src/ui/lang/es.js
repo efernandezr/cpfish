@@ -66,6 +66,8 @@ export default {
   'howToPlay.buttons.back': 'Volver',
   'howToPlay.buttons.dive': '¡A bucear!',
   'howToPlay.buttons.login': 'Iniciar sesión',
+  'howToPlay.buttons.startFirstRunDive': 'Empezar mi primera inmersión',
+  'howToPlay.buttons.toMenu': 'Ir al menú',
   // The mission pill: '+1,000 each'.
   missionPoints: '{points} cada uno',
 

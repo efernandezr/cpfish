@@ -91,6 +91,9 @@ export const HOW_TO_PLAY = {
     back: t('howToPlay.buttons.back'),
     dive: t('howToPlay.buttons.dive'),
     login: t('howToPlay.buttons.login'),
+    // Step 4 of the first run: the first dive, or the menu while the window is closed.
+    startFirstRunDive: t('howToPlay.buttons.startFirstRunDive'),
+    toMenu: t('howToPlay.buttons.toMenu'),
   },
 };
 

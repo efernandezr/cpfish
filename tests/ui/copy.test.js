@@ -112,7 +112,7 @@ describe('copy', () => {
     expect(HOW_TO_PLAY.mission.extras.map((item) => item.id)).toEqual(['rings', 'bugs', 'quiz']);
     expect(HOW_TO_PLAY.wins.map((item) => item.id)).toEqual(['videos', 'extras', 'team']);
     expect(missionPoints(config.scoring)).toBe('+1,000 each');
-    expect(Object.keys(HOW_TO_PLAY.buttons)).toEqual(['back', 'dive', 'login']);
+    expect(Object.keys(HOW_TO_PLAY.buttons)).toEqual(['back', 'dive', 'login', 'startFirstRunDive', 'toMenu']);
     // Every steer row is a CONTROLS_KEYS group with a How to play label; the hint row stays out.
     expect([...HOW_TO_PLAY.controls].sort()).toEqual(CONTROLS_KEYS.map((group) => group.id).filter((id) => id !== 'hint').sort());
     expect(CONTROLS_KEYS.every((group) => typeof group.howToLabel === 'string')).toBe(true);
