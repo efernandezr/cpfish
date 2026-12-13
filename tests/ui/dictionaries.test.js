@@ -12,6 +12,16 @@ const BUDGET_RATIO = 1.3;
 const BUDGET_OVERRIDES = {
   // Compartir (9) and Compartilhar (12): the natural word for Share. Task 10 checks the pixels.
   'title.share': 12,
+  // Picker button column is 96 px: the longest word that fits in it with its padding (Unirme, Entrar).
+  'pick.join': 6,
+  'invite.join': 6,
+  // Stat line under the team name stays on one line where English does (Task 10 capture).
+  'bridge.unranked': 29,
+  'bridge.ranked.next': 34,
+  // Hint labels on How to play: one line (Disparar (mantener), Atirar (segurar)).
+  'controlsKeys.fire.howToLabel': 19,
+  // Step 1 lead is two lines in all three languages.
+  'firstRun.welcome.goal': 112,
 };
 const BUDGETED_LANGUAGES = ['es', 'pt-BR'];
 const BUDGETED_KEYS = [
@@ -22,6 +32,11 @@ const BUDGETED_KEYS = [
   'title.share',
   'bridge.guest.text',
   'bridge.unranked',
+  'bridge.ranked.next',
+  'pick.join',
+  'invite.join',
+  'controlsKeys.fire.howToLabel',
+  'firstRun.welcome.goal',
   'bridge.offline',
   'bridge.noTeam.0',
   'bridge.noTeam.1',
