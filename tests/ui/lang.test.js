@@ -1,0 +1,56 @@
+// @vitest-environment jsdom
+import { describe, expect, it } from 'vitest';
+import { createTranslator, language } from '../../src/ui/lang/index.js';
+
+describe('the language block', () => {
+  it('fills the slots of an English line', () => {
+    const { t } = createTranslator('en', { dictionaries: { en: { 'a.hi': 'Hi {name}' } } });
+    expect(t('a.hi', { name: 'Ana' })).toBe('Hi Ana');
+  });
+
+  it('falls back to English for a key the language lacks', () => {
+    const { t } = createTranslator('es', { dictionaries: { en: { 'a.hi': 'Hi {name}' }, es: {} } });
+    expect(t('a.hi', { name: 'Ana' })).toBe('Hi Ana');
+  });
+
+  it('throws on a key English does not have', () => {
+    const { t } = createTranslator('en', { dictionaries: { en: {} } });
+    expect(() => t('a.missing')).toThrow('Unknown copy key: a.missing');
+  });
+
+  it('picks the plural form', () => {
+    const en = { 'a.v': { one: '{count} video', other: '{count} videos' } };
+    const es = { 'a.v': { one: '{count} video', many: '{count} de videos', other: '{count} videos' } };
+    const english = createTranslator('en', { dictionaries: { en, es } });
+    expect(english.t('a.v', { count: 1 })).toBe('1 video');
+    expect(english.t('a.v', { count: 2 })).toBe('2 videos');
+    expect(english.t('a.v', { count: 1000 })).toBe('1,000 videos');
+    const spanish = createTranslator('es', { dictionaries: { en, es } });
+    const form = new Intl.PluralRules('es').select(1000);
+    expect(spanish.t('a.v', { count: 1000 })).toBe(es['a.v'][form].replace('{count}', '1.000'));
+  });
+
+  it('formats numbers with grouping always', () => {
+    const dictionaries = { en: {} };
+    expect(createTranslator('en', { dictionaries }).formatNumber(1000)).toBe('1,000');
+    expect(createTranslator('es', { dictionaries }).formatNumber(1000)).toBe('1.000');
+    expect(createTranslator('pt-BR', { dictionaries }).formatNumber(1000)).toBe('1.000');
+  });
+
+  it("formats dates with the language's date locale", () => {
+    const dictionaries = { en: {} };
+    const options = { day: 'numeric', month: 'long' };
+    expect(createTranslator('en', { dictionaries }).formatDate('2026-12-07T12:00:00Z', options)).toBe('7 December');
+    expect(createTranslator('es', { dictionaries }).formatDate('2026-12-07T12:00:00Z', options)).toBe('7 de diciembre');
+  });
+
+  it('upper follows the language', () => {
+    const dictionaries = { en: {} };
+    expect(createTranslator('en', { dictionaries }).upper('start dive')).toBe('START DIVE');
+    expect(createTranslator('es', { dictionaries }).upper('buceo')).toBe('BUCEO');
+  });
+
+  it("the module's language is English in the test environment", () => {
+    expect(language).toBe('en');
+  });
+});

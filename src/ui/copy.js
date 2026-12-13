@@ -1,9 +1,13 @@
-// Every user-facing string in one place. English only. No em dashes or en dashes.
+// Every user-facing string goes through this file, the one door the screens use. The words come
+// from the dictionaries in src/ui/lang/ (English is the fallback), and numbers and dates through
+// the same block. Brand words the logo paints, the campaign name and key-cap symbols stay literal
+// here. No em dashes or en dashes.
 import { teamDisplayName } from '../../shared/team-rules.js';
+import { t, formatNumber } from './lang/index.js';
 
 // The HUD's controls hint (bottom center since Plan 4f, between the Bridge console and the crew
 // radio): the short reminder; the How to play cards teach the full set.
-export const CONTROLS_LINE = 'Arrows move · W/S rise and dive · Space fires · Esc pauses · H hides this';
+export const CONTROLS_LINE = t('controlsLine');
 
 export const TITLE_COPY = {
   name: 'Deep Harvest',
@@ -12,42 +16,48 @@ export const TITLE_COPY = {
   logoAlt: 'Deep Harvest: Dive into the GDM year',
   // The menu bar (Plan 4i): START DIVE behind the cursor glyph; START with the window tag when
   // the game is closed; Share's visible label, with its full action as the item's accessible name.
-  start: 'START DIVE',
-  startClosed: 'START',
-  howTo: 'How to play',
-  leaderboard: 'Leaderboard',
-  share: 'Share',
-  shareLabel: 'Share the game',
-  offline: 'Scoreboard offline. Start plays a practice dive; it is not ranked.',
-  comingSoon: 'coming soon',
-  menuLabel: 'Main menu',
+  start: t('title.start'),
+  startClosed: t('title.startClosed'),
+  howTo: t('title.howTo'),
+  leaderboard: t('title.leaderboard'),
+  share: t('title.share'),
+  shareLabel: t('title.shareLabel'),
+  offline: t('title.offline'),
+  comingSoon: t('title.comingSoon'),
+  menuLabel: t('title.menuLabel'),
   gdmLogoAlt: 'GDM, Global Digital Marketing',
   syngentaLogoAlt: 'Syngenta',
   menuCursor: '>',
 };
 
-export const CANVAS_LABEL = 'Deep Harvest aquarium';
+export const CANVAS_LABEL = t('canvasLabel');
 
 // The loading screen (Task 15). index.html carries these words too, so they show before the
 // bundle runs; tests/ui/copy.test.js keeps the two in step, as it does for the page title.
-export const LOADING_COPY = { label: 'Loading' };
+export const LOADING_COPY = { label: t('loading.label') };
 
 // The controls as keys, for the keyboard picture on the Pause card (Task 18, src/ui/keys-figure.js,
 // which reads `keys` and `label`) and for Steer the sub on How to play (src/ui/how-to-play.js,
 // which reads `howToKeys` when present, else `keys`, and `howToLabel`, and skips the `hint` row). The arrows are plain Unicode arrows, not dashes.
 export const CONTROLS_KEYS = [
-  { id: 'move', keys: ['↑', '↓'], label: 'Forward and back', howToLabel: 'Forward and back' },
-  { id: 'turn', keys: ['←', '→'], label: 'Turn (or A/D)', howToLabel: 'Turn (or A and D)' },
-  { id: 'climb', keys: ['W', 'S'], label: 'Rise and dive', howToLabel: 'Rise and dive' },
-  { id: 'look', keys: [], mouse: true, howToKeys: ['Drag'], label: 'Drag to look', howToLabel: 'Look around with the mouse' },
-  { id: 'fire', keys: ['Space'], label: 'Fire (hold)', howToLabel: 'Fire (hold it down)' },
-  { id: 'pause', keys: ['Esc'], label: 'Pause', howToLabel: 'Pause' },
-  { id: 'hint', keys: ['H'], label: 'Hide hint', howToLabel: 'Hide hint' },
+  { id: 'move', keys: ['↑', '↓'], label: t('controlsKeys.move.label'), howToLabel: t('controlsKeys.move.howToLabel') },
+  { id: 'turn', keys: ['←', '→'], label: t('controlsKeys.turn.label'), howToLabel: t('controlsKeys.turn.howToLabel') },
+  { id: 'climb', keys: ['W', 'S'], label: t('controlsKeys.climb.label'), howToLabel: t('controlsKeys.climb.howToLabel') },
+  {
+    id: 'look',
+    keys: [],
+    mouse: true,
+    howToKeys: [t('controlsKeys.look.howToKey')],
+    label: t('controlsKeys.look.label'),
+    howToLabel: t('controlsKeys.look.howToLabel'),
+  },
+  { id: 'fire', keys: ['Space'], label: t('controlsKeys.fire.label'), howToLabel: t('controlsKeys.fire.howToLabel') },
+  { id: 'pause', keys: ['Esc'], label: t('controlsKeys.pause.label'), howToLabel: t('controlsKeys.pause.howToLabel') },
+  { id: 'hint', keys: ['H'], label: t('controlsKeys.hint.label'), howToLabel: t('controlsKeys.hint.howToLabel') },
 ];
 
 // What a screen reader reads for the keyboard picture.
-export const CONTROLS_FIGURE_LABEL =
-  'Controls: Up and Down arrows forward and back, Left and Right arrows or A and D turn, W rise, S dive, Space fire, drag with the mouse to look, Esc pause, H hide the hint.';
+export const CONTROLS_FIGURE_LABEL = t('controlsFigureLabel');
 
 // How to play (revision 8a, Claude Design handoff of 2026-10-05): one screen over the dimmed tank,
 // the mission card (the videos) on the left, the controls and How you win on the right. The steer
@@ -55,58 +65,62 @@ export const CONTROLS_FIGURE_LABEL =
 // config.scoring.video through missionPoints, so the points are not typed in here. The `id` of a chip
 // or a win line picks its colour in styles.css. Golden Eggs stay in the game, not on this screen.
 export const HOW_TO_PLAY = {
-  title: 'Your mission: discover our 2026',
+  title: t('howToPlay.title'),
   mission: {
-    head: 'Find the videos. Watch them all.',
-    text: 'Each of the 5 puzzle pieces hides a video on what GDM achieved in 2026. Watch each one to the end.',
-    extrasLabel: 'Extra points:',
+    head: t('howToPlay.mission.head'),
+    text: t('howToPlay.mission.text'),
+    extrasLabel: t('howToPlay.mission.extrasLabel'),
     extras: [
-      { id: 'rings', name: 'Rings' },
-      { id: 'bugs', name: 'Bugs' },
-      { id: 'quiz', name: 'Challenges' },
+      { id: 'rings', name: t('howToPlay.mission.extras.rings.name') },
+      { id: 'bugs', name: t('howToPlay.mission.extras.bugs.name') },
+      { id: 'quiz', name: t('howToPlay.mission.extras.quiz.name') },
     ],
   },
-  steerTitle: 'Steer the sub',
+  steerTitle: t('howToPlay.steerTitle'),
   controls: ['move', 'turn', 'climb', 'fire', 'look', 'pause'],
-  winTitle: 'How you win',
+  winTitle: t('howToPlay.winTitle'),
   wins: [
-    { id: 'videos', head: 'Watch all 5 videos' },
-    { id: 'extras', head: 'Grab extra points' },
-    { id: 'team', head: 'Bring your team' },
+    { id: 'videos', head: t('howToPlay.wins.videos.head') },
+    { id: 'extras', head: t('howToPlay.wins.extras.head') },
+    { id: 'team', head: t('howToPlay.wins.team.head') },
   ],
-  needAccount: 'You need an account to get on the board.',
+  needAccount: t('howToPlay.needAccount'),
   // Between the team's display name and its functional name in the player line.
-  playerSeparator: ' · ',
-  buttons: { back: 'Back', dive: 'Dive in', login: 'Log in' },
+  playerSeparator: t('howToPlay.playerSeparator'),
+  buttons: {
+    back: t('howToPlay.buttons.back'),
+    dive: t('howToPlay.buttons.dive'),
+    login: t('howToPlay.buttons.login'),
+  },
 };
 
 // The mission pill from config.scoring: '+1,000 each'.
-export const missionPoints = (scoring) => `${signedPoints(scoring.video)} each`;
+export const missionPoints = (scoring) => t('missionPoints', { points: signedPoints(scoring.video) });
 
 export const PAUSE_CARD = {
-  title: 'Paused',
-  lines: ['The tank waits for you.'],
+  title: t('pause.title'),
+  lines: [t('pause.lines.0')],
   buttons: [
-    { id: 'resume', label: 'Resume' },
-    { id: 'restart', label: 'Restart' },
-    { id: 'menu', label: 'Main menu' },
+    { id: 'resume', label: t('pause.buttons.resume.label') },
+    { id: 'restart', label: t('pause.buttons.restart.label') },
+    { id: 'menu', label: t('pause.buttons.menu.label') },
   ],
 };
 
 // Low-detail mode (Plan 4b spec 7): the toast when the game switches by itself, and the Pause card's
 // toggle, which names the level now.
-export const LOW_DETAIL_TOAST = 'Low detail on for a smoother dive';
-export const detailButton = (level) => ({ id: 'detail', label: level === 'low' ? 'Detail: Low' : 'Detail: High' });
+export const LOW_DETAIL_TOAST = t('lowDetailToast');
+export const detailButton = (level) => ({ id: 'detail', label: level === 'low' ? t('detail.low') : t('detail.high') });
 
 // The Pause card of a bonus dive (Plan 4c spec 5.4): the score is already on the board, so there is
 // no Restart and no Stop confirmation; Surface and save sends the finish and shows the End card.
 export const BONUS_PAUSE_CARD = {
-  title: 'Paused',
-  lines: ['Bonus dive: your score is saved. Surface whenever you like.'],
+  title: t('bonusPause.title'),
+  lines: [t('bonusPause.lines.0')],
   buttons: [
-    { id: 'resume', label: 'Resume' },
-    { id: 'surface', label: 'Surface and save' },
-    { id: 'menu', label: 'Main menu' },
+    { id: 'resume', label: t('bonusPause.buttons.resume.label') },
+    { id: 'surface', label: t('bonusPause.buttons.surface.label') },
+    { id: 'menu', label: t('bonusPause.buttons.menu.label') },
   ],
 };
 
@@ -116,45 +130,49 @@ export const BONUS_PAUSE_CARD = {
 // only asks. score: the dive's score now; saved: whether leaving sends it to the board.
 export function confirmStopCard({ score, saved }) {
   const lines =
-    score <= 0 ? ['Nothing scored yet.'] : saved ? [`Your ${formatScore(score)} points are saved to the board.`] : ['This is a practice dive: its points are not saved.'];
+    score <= 0
+      ? [t('confirmStop.nothing')]
+      : saved
+        ? [t('confirmStop.saved', { points: formatScore(score) })]
+        : [t('confirmStop.practice')];
   return {
-    title: 'Stop this dive?',
+    title: t('confirmStop.title'),
     lines,
     buttons: [
-      { id: 'back', label: 'Keep playing' },
-      { id: 'stop', label: 'Yes, stop the dive' },
+      { id: 'back', label: t('confirmStop.buttons.back') },
+      { id: 'stop', label: t('confirmStop.buttons.stop') },
     ],
   };
 }
 
-export const teamVideoLabel = (title) => `Team video: ${title}`;
+export const teamVideoLabel = (title) => t('teamVideoLabel', { title });
 
-export const piecesFoundLabel = (count, total) => `Pieces found: ${count} of ${total}`;
+export const piecesFoundLabel = (count, total) => t('piecesFoundLabel', { count, total });
 
-export const formatScore = (score) => score.toLocaleString('en-US');
+export const formatScore = (score) => formatNumber(score);
 
-export const scoreLabel = (score) => `Score: ${formatScore(score)}`;
+export const scoreLabel = (score) => t('scoreLabel', { score: formatScore(score) });
 
 export const VIDEO_COPY = {
-  play: 'Play',
-  pause: 'Pause',
-  mute: 'Mute',
-  unmute: 'Unmute',
-  volume: 'Volume',
-  close: 'Close',
-  retry: 'Try again',
-  loading: 'Loading...',
-  pressPlay: 'Press Play to start the video.',
-  keepWatching: 'Keep watching to the end to count this piece.',
-  failed: 'The video could not load.',
-  progress: 'Video progress',
+  play: t('video.play'),
+  pause: t('video.pause'),
+  mute: t('video.mute'),
+  unmute: t('video.unmute'),
+  volume: t('video.volume'),
+  close: t('video.close'),
+  retry: t('video.retry'),
+  loading: t('video.loading'),
+  pressPlay: t('video.pressPlay'),
+  keepWatching: t('video.keepWatching'),
+  failed: t('video.failed'),
+  progress: t('video.progress'),
   timeLeft: (sec) => {
     const whole = Math.max(0, Math.ceil(sec));
-    return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')} left`;
+    return t('video.timeLeft', { minutes: Math.floor(whole / 60), seconds: String(whole % 60).padStart(2, '0') });
   },
-  watched: 'Watched',
-  reward: (points) => `+${formatScore(points)} at the end`,
-  found: (points) => `+${formatScore(points)} piece found`,
+  watched: t('video.watched'),
+  reward: (points) => t('video.reward', { points: formatScore(points) }),
+  found: (points) => t('video.found', { points: formatScore(points) }),
 };
 
 // Toast text for points, with a plain hyphen-minus for losses: '+50', '-25', '+1,000 Team 3'.
@@ -166,47 +184,55 @@ export const pointsToast = (points, label = '') => (label ? `${signedPoints(poin
 // The total comes from scoreRun, so the card never repeats Enrique's rule; each cell shows the
 // points one source earned and its count.
 export const END_CARD = {
-  badge: 'Dive complete',
-  title: 'All 5 pieces found!',
-  bonusTitle: 'Bonus dive done!',
-  newBest: 'New best',
+  badge: t('end.badge'),
+  title: t('end.title'),
+  bonusTitle: t('end.bonusTitle'),
+  newBest: t('end.newBest'),
   // Under the two main buttons. Only pests score in a bonus dive (spec decision 1).
-  keepHint: 'Keep diving: same tank, pests still score.',
+  keepHint: t('end.keepHint'),
   // The HUD tag beside the score during a bonus dive.
-  bonusTag: 'Bonus dive',
+  bonusTag: t('end.bonusTag'),
   buttons: {
-    keep: 'Keep diving',
-    again: 'Play again',
-    share: 'Share score',
-    leaderboard: 'Leaderboard',
-    menu: 'Main menu',
+    keep: t('end.buttons.keep'),
+    again: t('end.buttons.again'),
+    share: t('end.buttons.share'),
+    leaderboard: t('end.buttons.leaderboard'),
+    menu: t('end.buttons.menu'),
   },
 };
-
-const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
 
 // The breakdown cells: videos, Golden Eggs, rings (only when the dive passed one), quiz (only
 // with a right answer, Plan 4d), pests hit, pest touches. tone names the cell's color in styles.css.
 export function endCard(counts, score, scoring, { bonus = false } = {}) {
   const cells = [
-    { id: 'videos', points: counts.videos * scoring.video, label: plural(counts.videos, 'video watched', 'videos watched'), tone: 'videos' },
-    { id: 'eggs', points: counts.eggs * scoring.goldenEgg, label: plural(counts.eggs, 'Golden Egg', 'Golden Eggs'), tone: 'eggs' },
+    { id: 'videos', points: counts.videos * scoring.video, label: t('end.cells.videos', { count: counts.videos }), tone: 'videos' },
+    { id: 'eggs', points: counts.eggs * scoring.goldenEgg, label: t('end.cells.eggs', { count: counts.eggs }), tone: 'eggs' },
   ];
   if (counts.rings > 0) {
-    const chained = counts.chainRings > 0 ? `, ${counts.chainRings} chained` : '';
+    const rings = t('end.cells.rings', { count: counts.rings });
     cells.push({
       id: 'rings',
       points: counts.rings * scoring.ring + counts.chainRings * (scoring.chainRing - scoring.ring),
-      label: `${plural(counts.rings, 'ring', 'rings')}${chained}`,
+      label: counts.chainRings > 0 ? t('end.cells.ringsChained', { rings, chained: formatNumber(counts.chainRings) }) : rings,
       tone: 'rings',
     });
   }
   if (counts.quizCorrect > 0) {
-    cells.push({ id: 'quiz', points: counts.quizCorrect * scoring.quizCorrect, label: plural(counts.quizCorrect, 'right answer', 'right answers'), tone: 'quiz' });
+    cells.push({
+      id: 'quiz',
+      points: counts.quizCorrect * scoring.quizCorrect,
+      label: t('end.cells.quiz', { count: counts.quizCorrect }),
+      tone: 'quiz',
+    });
   }
   cells.push(
-    { id: 'pestHits', points: counts.pestHits * scoring.pestHit, label: plural(counts.pestHits, 'pest hit', 'pests hit'), tone: 'pests' },
-    { id: 'pestTouches', points: counts.pestTouches * scoring.pestTouch, label: plural(counts.pestTouches, 'pest touch', 'pest touches'), tone: 'touches' },
+    { id: 'pestHits', points: counts.pestHits * scoring.pestHit, label: t('end.cells.pestHits', { count: counts.pestHits }), tone: 'pests' },
+    {
+      id: 'pestTouches',
+      points: counts.pestTouches * scoring.pestTouch,
+      label: t('end.cells.pestTouches', { count: counts.pestTouches }),
+      tone: 'touches',
+    },
   );
   return {
     badge: END_CARD.badge,
@@ -227,19 +253,18 @@ export function endCard(counts, score, scoring, { bonus = false } = {}) {
 }
 
 export const GPU_COPY = {
-  title: 'Graphics acceleration is off',
-  intro: 'This game needs your browser to use the graphics chip. Turn it on, then reload this page.',
-  chrome: 'Chrome: open Settings, then System, turn on "Use graphics acceleration when available", then Relaunch.',
-  edge: 'Edge: open Settings, then System and performance, turn on "Use graphics acceleration when available", then Restart.',
-  softwareBanner:
-    'Your browser is drawing without the graphics chip, so the game may run slowly. Turning on graphics acceleration in your browser settings fixes this.',
-  dismiss: 'OK',
+  title: t('gpu.title'),
+  intro: t('gpu.intro'),
+  chrome: t('gpu.chrome'),
+  edge: t('gpu.edge'),
+  softwareBanner: t('gpu.softwareBanner'),
+  dismiss: t('gpu.dismiss'),
 };
 
 // The zone 5 projector screen (Plan 4 spec 5.2): the title card's words, and the card shown for
 // a highlight whose image has not arrived.
 export const PROJECTOR_TITLE = 'GDM Crazy 2026';
-export const projectorPlaceholder = (number) => `Highlight ${number}`;
+export const projectorPlaceholder = (number) => t('projectorPlaceholder', { number });
 
 
 // Crew radio dive notes (Plan 2b): the content, a list a non-developer can edit. Each note has an
@@ -249,101 +274,76 @@ export const projectorPlaceholder = (number) => `Highlight ${number}`;
 // man portrait, take the portrait's place) and a text of at most 80 characters (two lines). An
 // alert also has a trigger: 'swarm' (first time near a pest swarm), 'eggs' (first time near a
 // Golden Egg) or 'jellyfish' (first time near the jellyfish, Plan 4b). Tips and facts show on a
-// timer in this order; alerts show when their trigger holds.
+// timer in this order; alerts show when their trigger holds. The texts live in the dictionaries
+// as notes.<id>.
 export const DIVE_NOTES = [
-  { id: 'bugs', category: 'tip', speaker: 'skipper', icon: 'bug', text: 'Squash the bugs! Shoot them with the space bar.' },
-  { id: 'rings', category: 'tip', speaker: 'skipper', icon: 'ring', text: 'Follow the rings. Pass the next one within 3 seconds and it counts double.' },
-  {
-    id: 'videos',
-    category: 'tip',
-    speaker: 'skipper',
-    icon: 'play',
-    text: 'Watch each team video to the end. Closing early does not count the piece.',
-  },
+  { id: 'bugs', category: 'tip', speaker: 'skipper', icon: 'bug', text: t('notes.bugs') },
+  { id: 'rings', category: 'tip', speaker: 'skipper', icon: 'ring', text: t('notes.rings') },
+  { id: 'videos', category: 'tip', speaker: 'skipper', icon: 'play', text: t('notes.videos') },
   // The quiz balloons (Plan 4d, renamed Challenges in Plan 4h): 100 points is config.scoring.quizCorrect.
-  { id: 'quiz', category: 'tip', speaker: 'skipper', icon: 'balloon', text: 'Look up. The challenge balloons in the corners pay 100 points an answer.' },
-  {
-    id: 'virestina',
-    category: 'fact',
-    speaker: 'doc',
-    icon: 'virestina',
-    text: 'Did you know? VIRESTINA® (Authence®) launched in Argentina in September 2026.',
-  },
-  { id: 'marco', category: 'fact', speaker: 'doc', icon: 'doc-old', text: 'Did you know? Marco Issenmann is just 29 years old. Tough life!' },
-  {
-    id: 'swarm',
-    category: 'alert',
-    speaker: 'lookout',
-    icon: 'warning',
-    text: 'Careful, Captain! Those bugs will try to sink you. Keep moving and fire.',
-    trigger: 'swarm',
-  },
-  { id: 'eggs', category: 'alert', speaker: 'lookout', icon: 'egg', text: 'Look around! Golden Eggs are hidden near here.', trigger: 'eggs' },
-  {
-    id: 'jellyfish',
-    category: 'alert',
-    speaker: 'lookout',
-    icon: 'jelly',
-    text: 'Jellyfish ahead. They are harmless. So is most of marketing.',
-    trigger: 'jellyfish',
-  },
+  { id: 'quiz', category: 'tip', speaker: 'skipper', icon: 'balloon', text: t('notes.quiz') },
+  { id: 'virestina', category: 'fact', speaker: 'doc', icon: 'virestina', text: t('notes.virestina') },
+  { id: 'marco', category: 'fact', speaker: 'doc', icon: 'doc-old', text: t('notes.marco') },
+  { id: 'swarm', category: 'alert', speaker: 'lookout', icon: 'warning', text: t('notes.swarm'), trigger: 'swarm' },
+  { id: 'eggs', category: 'alert', speaker: 'lookout', icon: 'egg', text: t('notes.eggs'), trigger: 'eggs' },
+  { id: 'jellyfish', category: 'alert', speaker: 'lookout', icon: 'jelly', text: t('notes.jellyfish'), trigger: 'jellyfish' },
 ];
 
 // The crew radio's labels (src/ui/dive-radio.js).
 export const DIVE_RADIO_COPY = {
-  speakers: { skipper: 'Skipper', doc: 'Doc', lookout: 'Lookout' },
-  categories: { tip: 'tip', fact: 'fact', alert: 'alert' },
-  close: 'Esc to close',
-  regionLabel: 'Crew radio',
+  speakers: { skipper: t('diveRadio.speakers.skipper'), doc: t('diveRadio.speakers.doc'), lookout: t('diveRadio.speakers.lookout') },
+  categories: { tip: t('diveRadio.categories.tip'), fact: t('diveRadio.categories.fact'), alert: t('diveRadio.categories.alert') },
+  close: t('diveRadio.close'),
+  regionLabel: t('diveRadio.regionLabel'),
 };
 
 // The speaker line over a note's text: 'Lookout · alert'.
 export const radioSpeakerLine = (note) =>
-  `${DIVE_RADIO_COPY.speakers[note.speaker]} · ${DIVE_RADIO_COPY.categories[note.category]}`;
+  t('radioSpeakerLine', { speaker: DIVE_RADIO_COPY.speakers[note.speaker], category: DIVE_RADIO_COPY.categories[note.category] });
 
 // The sound button, the now playing pill (Plan 4i dial, src/ui/sound-button.js): the modes' names,
 // shown on the pill, on the chip and read by screen readers; M moves to the next mode too. nudge is
 // the first-visit tag under the pill.
 export const SOUND_COPY = {
-  names: { song: 'Deep Harvest Song', jingle: 'Jingle Bells', water: 'Relaxing Water', off: 'No sound (Boring)' },
-  nudge: 'Pick the music here',
+  names: { song: t('sound.names.song'), jingle: t('sound.names.jingle'), water: t('sound.names.water'), off: t('sound.names.off') },
+  nudge: t('sound.nudge'),
 };
 // The Christmas season (spec 2026-11-24): the greeting the season's scene shows.
 export const SEASON_COPY = {
-  christmas: { greeting: "Season's Greetings from GDM", chalkboard: 'Merry Christmas' },
+  christmas: { greeting: t('season.christmas.greeting'), chalkboard: t('season.christmas.chalkboard') },
 };
-export const soundButtonLabel = (mode) => `Sound: ${SOUND_COPY.names[mode]}. Click for the next mode`;
+export const soundButtonLabel = (mode) => t('soundButtonLabel', { name: SOUND_COPY.names[mode] });
 // The pill's hover hint: the mode one click away.
-export const soundButtonTitle = (next) => `Next: ${SOUND_COPY.names[next]} (M)`;
+export const soundButtonTitle = (next) => t('soundButtonTitle', { name: SOUND_COPY.names[next] });
 
 // The rings (Plan 4b, main design 4.8): the toasts '+25 ring' and '+50 chain'. No ring counter in
 // the HUD (its corner holds the score and the pieces); the End card lists them.
-export const RING_TOAST = 'ring';
-export const CHAIN_TOAST = 'chain';
+export const RING_TOAST = t('ringToast');
+export const CHAIN_TOAST = t('chainToast');
 
 // Golden Eggs (Plan 2b): the toast ('+250 Golden Egg'), the HUD counter and its screen-reader label.
-export const EGG_TOAST = 'Golden Egg';
-export const eggsCounter = (found, total) => `eggs ${found}/${total}`;
-export const eggsFoundLabel = (found, total) => `Golden Eggs found: ${found} of ${total}`;
+export const EGG_TOAST = t('eggToast');
+export const eggsCounter = (found, total) => t('eggsCounter', { found, total });
+export const eggsFoundLabel = (found, total) => t('eggsFoundLabel', { found, total });
 
 // The quiz balloons (Plan 4d spec 5, src/ui/quiz-card.js): the card over the frozen tank, the
 // toast ('+100 quiz') and the line a balloon says in a bonus dive. The practice and offline lines
 // explain why a choice scores nothing then: the server holds the right answers (spec 7).
 export const QUIZ_COPY = {
-  another: 'Another question',
-  back: 'Back to the dive',
-  noMore: 'This challenge has no more questions for you in this dive.',
-  closed: 'Quiz closed in a bonus dive: only pests score now.',
-  practice: 'Practice dive: the board checks answers, so this one does not count.',
-  offline: 'The board is offline: this answer does not count.',
-  optionsLabel: 'Answers',
+  another: t('quiz.another'),
+  back: t('quiz.back'),
+  noMore: t('quiz.noMore'),
+  closed: t('quiz.closed'),
+  practice: t('quiz.practice'),
+  offline: t('quiz.offline'),
+  optionsLabel: t('quiz.optionsLabel'),
 };
-export const QUIZ_TOAST = 'quiz';
-export const quizBalloonTitle = (id) => `Challenge ${id}`;
-export const quizQuestionOf = (number, total) => `Question ${number} of ${total}`;
-export const quizRightLine = (points) => `${signedPoints(points)} Right!`;
+export const QUIZ_TOAST = t('quizToast');
+export const quizBalloonTitle = (id) => t('quizBalloonTitle', { id });
+export const quizQuestionOf = (number, total) => t('quizQuestionOf', { number, total });
+export const quizRightLine = (points) => t('quizRightLine', { points: signedPoints(points) });
 // answer: the right option's number as the card shows it, 1 to 4.
-export const quizWrongLine = (answer) => `Not this one. The answer was ${answer}.`;
+export const quizWrongLine = (answer) => t('quizWrongLine', { answer });
 
 // The Account card (Plan 4 spec 4.2 and 4.9, src/ui/account-screen.js): Log in and Register tabs,
 // between Start and Pick a team.
@@ -485,6 +485,9 @@ export const END_STATUS = {
 export const rankText = (rank) => `Rank ${rank}`;
 export const rankBestText = (rank, best) => `Rank ${rank} · best ${formatScore(best)}`;
 export const bestOnlyText = (best) => `Your best ${formatScore(best)}`;
+// Still English-only until the second half moves into the dictionaries (the next task).
+const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
+
 // "▲ 6 places": how many places this finish climbed (previousRank minus rank), never for 0 or less.
 export const climbText = (places) => `▲ ${plural(places, 'place', 'places')}`;
 

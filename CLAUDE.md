@@ -39,7 +39,7 @@ when needed.
 - Every tunable number goes in `shared/config.js`. The API imports it too.
 - Rule modules in `src/game/` stay pure (no Three.js, no DOM) and unit tested.
   Scene modules in `src/scene/` only draw.
-- All user-facing strings live in `src/ui/copy.js`. UI is English.
+- Every user-facing string goes through `src/ui/copy.js`, which builds it from the dictionaries in `src/ui/lang/` (English, Spanish, Portuguese (Brazil)); English is the fallback; new strings go into all three dictionaries at once.
 - Rocks, landmarks, the barn, silo and fence have colliders
   (`src/game/collision.js`); keep the collider tests green when placements
   change. Change `src/game/game.js` by editing the current file.
