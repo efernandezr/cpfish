@@ -20,29 +20,30 @@
 - No em dashes or en dashes anywhere: dictionaries, copy, code comments, docs, commit messages.
 - Every tunable number goes in `shared/config.js`.
 - Every user-facing string reaches the screens through `src/ui/copy.js`, which builds it from the dictionaries in `src/ui/lang/`. `copy.js` keeps all of its export names and shapes; new exports may be added, none removed or renamed.
-- English is the fallback: a key missing in `es` or `pt-BR` shows the English line. The test environment picks English, so the existing tests stay green in English. Only the tests whose English copy or behaviour changes on purpose (named in Tasks 7 to 9) are edited.
+- English is the fallback: a key missing in `es` or `pt-BR` shows the English line. The test environment picks English, so the existing tests stay green in English. Only the tests whose English copy or behaviour changes on purpose are edited, each named with its lines in its task (Tasks 7 and 8, ruling PF3).
 - Rule modules in `src/game/` and `shared/` stay pure (no Three.js, no DOM, no storage) and unit tested. Storage helpers live in `src/net/session.js`.
 - Change `src/game/game.js` by editing the current file, never by pasting a listing.
-- `docs/system-map.md` changes in the same commit as any change that adds, removes or rewires a block (Tasks 2, 5 and 8 name it).
+- `docs/system-map.md` changes in the same commit as any change that adds, removes or rewires a block (PF8: Task 1 adds the Language row, Tasks 2 and 5 extend it, Tasks 6, 7 and 8 update the Screens row).
+- `CLAUDE.md`'s copy rule changes in Task 2, the first task that moves strings into the dictionaries, so every later implementer reads a rule that matches this plan (PF6).
 - `scoreRun` (`shared/scoring.js`) and `flagReason` (`api/_lib/flag-run.js`) are Enrique's: untouched.
 - No migration and no server change: nothing under `api/` or `db/` changes, and `find api -name '*.js' -not -path 'api/_lib/*' | wc -l` stays 10.
 - Not translated: the logo and every image, brand names (Deep Harvest, GDM, Syngenta, Insyders, Lynx Marketing, Lighthouses, VIRESTINA, Authence), the five zone team names, team names, nicknames and player names, the quiz questions, the news and the videos. The admin page and the organizers' CSV stay English.
 - Spanish is neutral Latin American with `tú`; Portuguese is Brazilian with `você`. Both are Claude's drafts for a native reader (spec decision 10).
-- Browser checks are the controller's, on its own port 3005: from the worktree, `pnpm db:up && pnpm db:migrate && node scripts/dev-full.js 3005`, then `http://localhost:3005`. Implementer subagents have no browser; their tasks end at tests and the build. Local test players are named `firstrun.*@syngenta.com`; their password lives in the ledger, never in a commit.
-- Commits end with a blank line and `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+- Browser checks are the controller's, on its own port 3005: from the worktree, `pnpm db:up && pnpm db:migrate && node scripts/dev-full.js 3005`, then `http://localhost:3005`. Implementer subagents have no browser; their tasks end at tests and the build. Tasks 8 and 9 are done only when the controller's browser checks pass, recorded in the ledger: those checks are their real gate, beside the pure functions' tests (PF11). Local test players are named `firstrun.*@syngenta.com`; their password lives in the ledger, never in a commit.
+- Commits end with a blank line and `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`, the line this session provides (PF7).
 
 ## Review Focus
 
 Each line names the condition, what a person expects, and the task whose tests pin it.
 
 1. A logged-in player with a team never sees the first run, also with the browser's storage cleared: the session decides before the mark (Task 6 rule tests; Task 8 browser check c).
-2. The session cookie is checked before the storage mark: with no cached player and team, the decision waits for the fresh `me` answer and never reads "no mark" as "new player" while the server says otherwise (Task 6 `firstRunStart` table; Task 8 wiring).
+2. The session cookie is checked before the storage mark: with no cached player and team, the decision waits for the fresh `me` answer and never reads "no mark" as "new player" while the server says otherwise (Task 6 `firstRunStart` table; Task 8 `opensTitleAtOnce` tests and wiring).
 3. The server out of reach on a first visit: no first run, the title opens as today and Start plays a practice dive (Task 6 `offline` rows; Task 8 browser check e, the database stopped).
-4. Outside the open window: steps 1 to 3 run, step 4 says when the tank opens (or closed) and ends on the menu; an admin still gets Start my first dive (Task 8 How to play tests and browser check f).
-5. An invite link: a guest sees the team on step 1, is joined right after step 2, skips step 3 and sees the team on step 4; a player already in a team keeps it, sees the invite card's line and never the first run; a full or unknown code lands on step 3 with its line (Task 6 `afterAccount` table; Task 8 browser checks g and h; Task 9 for the title path).
+4. Outside the open window: steps 1 to 3 run, step 4 says when the tank opens (or closed) and ends on the menu for a non-admin player; an admin keeps Start at any time, as `titleView` gives it, so an admin at step 4 gets Start my first dive (Task 8 How to play tests and browser check f, PF4).
+5. An invite link: a guest sees the team on step 1, is joined right after step 2, skips step 3 and sees the team on step 4; a player already in a team keeps it, sees the invite card's line and never the first run; a full or unknown code lands on step 3 with its line (Task 6 `afterAccount` table; Task 8 `joinOutcome` and `afterJoin` tables and browser checks g and h; Task 9 browser check for the title path).
 6. Escape and Back on every step do what the table in Task 6 says, and Escape never reaches the tank's pause (Tasks 6, 7 and 8 tests).
 7. Focus lands on the step's first control on every mount: Start, the first field, the search box or the first Join, the primary button (Tasks 6, 7 and 8 tests).
-8. Longer Spanish and Portuguese text fits the tight spots: the title's menu bar, the Bridge console, the HUD hint and the crew radio (Task 4 length budgets; Task 10 pixels at 1366 by 768 and 1440 by 900).
+8. Longer Spanish and Portuguese text fits the tight spots: the title's menu bar, the Bridge console, the HUD hint and the crew radio (Task 4 length budgets of English length times 1.3, PF13; Task 10 pixels at 1366 by 768 and 1440 by 900).
 9. Copy values are read when modules load: a change of language reloads the page, drops `?lang=` from the address so the choice sticks, and skips the 5 s loading minimum once (Task 5 tests and browser check).
 10. A language change on step 1 comes back to step 1 in the new language with a pending invite code still kept (Task 5 switch test; Task 8 browser check g).
 
@@ -59,20 +60,20 @@ Calls the spec does not settle. Each says what it costs if wrong.
 - **P7** A language change writes the choice, sets a one-time flag in `sessionStorage`, drops `lang` from the address and reloads with `location.replace`. The flag zeroes the loading minimum on that load only.
 - **P8** The language pill sits on the title (beside the sound pill) and the team page header; the first run has step 1's buttons; the Account card gets no pill. Cost if wrong: one more mount of the same pill.
 - **P9** Step 1's languages are three plain buttons with `aria-pressed`; a click on another language reloads at once. Not a radio group, because arrow keys would reload. Cost if wrong: markup only.
-- **P10** The first-run mark (`config.net.storageKeys.firstRun`, `deep-harvest-first-run`) is written when step 4 ends (dive or menu), when How to play's Dive in starts a first dive from START DIVE, and when a Log in inside the first run finds a team. A browser "held a player" when it had a cached `me` with a player at boot, or a player logs in during this load. A guest with the mark or a held player gets the title. Cost if wrong: an old player whose cookie expired gets the menu instead of the first run (they have Log in there), which is the safer side.
-- **P11** Fast path: a cached `me` with a player and a team at boot opens the title at once, as today. Otherwise the decision waits for the `me` call started at boot (under the loading screen, at most `config.net.timeoutMs`). Cost if wrong: on a slow server a new visitor sees the bare tank for a few seconds before step 1.
-- **P12** Back and Escape per step: step 1 has no Back and ignores Escape; step 2 Back goes to step 1 keeping the name and the email (not the password); step 3 gets a Back to the menu (the mockup has none); step 4 Back goes to the menu without the mark. Cost if wrong: one handler per step.
+- **P10** The first-run mark (`config.net.storageKeys.firstRun`, `deep-harvest-first-run`) is written when step 4 ends (dive or menu), at every dive start (`beginDive`), and whenever the game sees a logged-in player with a team: the cached `me` at boot and every `refreshAccount` answer (PF9). A browser "held a player" when it had a cached `me` with a player at boot, or a player logs in during this load. A guest with the mark or a held player gets the title. The first run reads the mark as it stood when it began (`markedAtStart`), so joining a team inside the run does not skip step 4; START DIVE reads it before `readyToDive`, so a first dive from the title still shows How to play. Cost if wrong: a rare returning player (logged out in a browser that never saw them with a team) sees step 1 once, with its Log in link; a player who got a team outside step 4 and the START path finds How to play only in the menu.
+- **P11** Fast path: a cached `me` with a player and a team at boot opens the title at once, as today (`opensTitleAtOnce`, Task 8). Otherwise the decision waits for the `me` call started at boot (under the loading screen, at most `config.net.timeoutMs`). Cost if wrong: on a slow server a new visitor sees the bare tank for a few seconds before step 1.
+- **P12** Back and Escape per step: step 1 has no Back and ignores Escape; step 2 Back goes to step 1 keeping the name and the email (not the password); step 3 gets a Back to the menu (the mockup has none); step 4 Back goes to the menu (the player has a team by then, so P10 has marked the browser and How to play stays in the menu). Cost if wrong: one handler per step.
 - **P13** The progress line always counts 4 steps; with an invite, step 3 shows as done when it is skipped.
 - **P14** Step 3 orders teams with room first, by members from most to fewest, then by display name and id; full teams last. The search box follows `config.teams.listSearchFrom`, as in the picker. Cost if wrong: one sort function.
 - **P15** `src/ui/account-form.js` is extracted from `account-screen.js` and `src/ui/team-list.js` from `team-picker.js`, so the cards and the steps share one form and one list (spec risk 4.9). Cost if wrong: a larger diff in Task 7, nothing visible.
 - **P16** The plain labels of 2.3 apply to the Account card too: Your name first, its new hint, the new password hint, Create my player. Their tests change on purpose in Task 7.
 - **P17** A taken email moves the form to Log in with the email kept and the line "That email already has a player. Type its password to log in."
-- **P18** A logged-in player without a team at boot lands on step 3 (with a pending invite, the existing invite card comes first); after the join, step 4 if the browser has no mark, else the menu.
-- **P19** From the title path (a guest with the mark), the invite card's Log in or register is followed by the join at once (no second card), then How to play if the browser has no mark, the intro and the dive (decision 6). A player already logged in who clicks Join stays on the title, as today.
+- **P18** A logged-in player without a team at boot lands on step 3 (with a pending invite, the existing invite card comes first); after the join, step 4 if the browser had no mark when the first run began (`markedAtStart`), else the menu.
+- **P19** From the title path (a guest with the mark), the invite card's Log in or register is followed by the join at once (no second card; Task 8's `runInvite`), then How to play if the browser had no mark when START would have read it, the intro and the dive (decision 6; Task 9's two lines in `openTitle`). A player already logged in who clicks Join stays on the title, as today.
 - **P20** The "in English" line shows on the quiz card, the news drawer and the video player; its English value is an empty string, so English shows nothing.
 - **P21** A fixed glossary for the drafts (Task 4); the Marco joke is translated and flagged for Enrique at Stop O1, since it names a colleague.
 - **P22** The CSV export and import scripts of the multilingual phase 2 are deferred: reviewers read in the game through `?lang=`. Cost if wrong: one small task later.
-- **P23** Length budgets in characters stand in for pixels in the tests; Task 10 checks the pixels.
+- **P23** Length budgets in characters stand in for pixels in the tests: each budgeted key's maximum is its English length times 1.3, rounded up (PF13); Task 10 sets pixel-checked ones.
 - **P24** No URL parameter forces the first run; the controller uses a private window or cleared site data. Only `index.html` carries the early lines; `team.html` sets `<html lang>` from its bundle.
 - **P25** The intro preloads when step 4 opens.
 
@@ -82,7 +83,7 @@ Calls the spec does not settle. Each says what it costs if wrong.
 
 **Files:**
 - Create: `src/game/language.js`, `tests/game/language.test.js`, `tests/game/language-cases.js`, `tests/ui/index-language.test.js`
-- Modify: `shared/config.js` (a `languages` block), `index.html` (one inline script after the loading markup)
+- Modify: `shared/config.js` (a `languages` block), `index.html` (one inline script after the loading markup), `docs/system-map.md` (a new Language row, PF8)
 - Test: `tests/shared/config.test.js`
 
 **Interfaces:**
@@ -127,7 +128,7 @@ Expected: FAIL, module and config block missing.
 
 `tests/ui/index-language.test.js` (`// @vitest-environment node`, builds its own `JSDOM` from the `jsdom` package with `runScripts: 'dangerously'`, the `url` carrying the case's search, and `beforeParse` setting `localStorage` and `navigator.languages`):
 - `the early lines pick the same language as the rule` for every row of `CASES`: `document.documentElement.lang` equals `pickLanguage(...)` and `#loading-label` reads `Loading`, `Cargando` or `Carregando` for `en`, `es`, `pt-BR`.
-- `the early lines read the configured storage key`: the inline script's text contains `config.languages.storageKey`.
+- `the early lines read the configured storage key`: the test imports `config` and asserts the inline script's text contains the literal value of `config.languages.storageKey` (`'deep-harvest-lang'` today), so a renamed key fails here (PF5). The classic script cannot import the config; it holds the literal.
 - `the early lines survive a browser that refuses storage` (a `localStorage` getter that throws): the page keeps `lang="en"` and `Loading`.
 
 - [ ] **Step 5: Add the inline script to `index.html`**
@@ -139,10 +140,12 @@ One classic `<script data-lang-rule>` right after the `#loading` block, before t
 Run: `pnpm test && pnpm build`
 Expected: all pass (the existing `index.html` tests in `tests/ui/copy.test.js` included), build green.
 
-- [ ] **Step 7: Commit**
+- [ ] **Step 7: Add the Language row to `docs/system-map.md` and commit**
+
+A new row (PF8): the rule (`src/game/language.js`: address, then the browser's storage, then the browser's languages, then English; the admin page always English) and the early lines in `index.html` that set `<html lang>` and the loading word before the bundle runs. Task 2 extends the row with the block.
 
 ```bash
-git add shared/config.js src/game/language.js index.html tests
+git add shared/config.js src/game/language.js index.html tests docs/system-map.md
 git commit -m "Pick the player's language once per load, before the bundle too"
 ```
 
@@ -150,7 +153,7 @@ git commit -m "Pick the player's language once per load, before the bundle too"
 
 **Files:**
 - Create: `src/ui/lang/index.js`, `src/ui/lang/en.js`, `tests/ui/lang.test.js`
-- Modify: `src/ui/copy.js` (from the top through `quizWrongLine`), `docs/system-map.md` (a Language block row)
+- Modify: `src/ui/copy.js` (from the top through `quizWrongLine`), `docs/system-map.md` (extends Task 1's Language row), `CLAUDE.md` (the copy rule, PF6)
 
 **Interfaces:**
 - Consumes: Task 1's `pickLanguage`, `config.languages`.
@@ -196,12 +199,14 @@ From the top of `copy.js` through `quizWrongLine`: every player string becomes a
 Run: `pnpm test && pnpm build`
 Expected: all pass with no edit to any existing test.
 
-- [ ] **Step 6: Add the Language block to `docs/system-map.md` and commit**
+- [ ] **Step 6: Extend the Language row, change the CLAUDE.md copy rule, and commit**
 
-A row: the rule (`src/game/language.js`) and the early lines in `index.html`; the block (`src/ui/lang/`) with one dictionary per language, `t()`, numbers, dates and plurals by `Intl`; `copy.js` the one door; the choice in `localStorage`; English the fallback; the admin page English.
+The map's Language row (from Task 1) gains the block (`src/ui/lang/`) with one dictionary per language, `t()`, numbers, dates and plurals by `Intl`; `copy.js` the one door; the choice in `localStorage`; English the fallback.
+
+`CLAUDE.md`, the working rule "All user-facing strings live in `src/ui/copy.js`. UI is English." becomes: "Every user-facing string goes through `src/ui/copy.js`, which builds it from the dictionaries in `src/ui/lang/` (English, Spanish, Portuguese (Brazil)); English is the fallback; new strings go into all three dictionaries at once." (PF6; Task 11 updates only the README.)
 
 ```bash
-git add src/ui/lang src/ui/copy.js tests/ui/lang.test.js docs/system-map.md
+git add src/ui/lang src/ui/copy.js tests/ui/lang.test.js docs/system-map.md CLAUDE.md
 git commit -m "Language block and the first half of the English dictionary"
 ```
 
@@ -280,24 +285,19 @@ Glossary for both drafts (P21; native readers may change it):
 
 Tone: rewrite a joke so it is funny or drop it, never word for word. Step 2's lines in the mockups' three-language row are the starting drafts (`¿Quién se sumerge?`, `Crear mi jugador`, `Quem vai mergulhar?`, `Criar meu jogador` and the rest).
 
-Length budgets, in characters (P23), checked for `es` and `pt-BR` (English already fits):
+Length budgets, in characters (P23, PF13), checked for `es` and `pt-BR`: each key's maximum is its English length times 1.3, rounded up (`Math.ceil(en.length * 1.3)`), computed in the test from `en.js`, never typed in. Task 10 replaces a ratio with a pixel-checked number where the capture shows one is needed. The budgeted keys:
 
-| Keys | Max |
-| --- | --- |
-| `controlsLine` | 84 |
-| `title.start`, `title.howTo`, `title.leaderboard`, `title.share` | 14 each |
-| `bridge.guest.text` | 56 |
-| `bridge.unranked` | 34 |
-| `bridge.offline` | 30 |
-| `bridge.noTeam.0`, `bridge.noTeam.1` | 16, 24 |
-| `bridge.comms.noTeam`, `bridge.comms.guest`, `bridge.comms.practice` | 44, 40, 32 |
-| `notes.*` (every crew radio note) | 80 |
-| `sound.names.*`, `sound.nudge` | 20, 24 |
-| `net.practice`, `net.pending` | 46 each |
+- `controlsLine`
+- `title.start`, `title.howTo`, `title.leaderboard`, `title.share`
+- `bridge.guest.text`, `bridge.unranked`, `bridge.offline`, `bridge.noTeam.0`, `bridge.noTeam.1`
+- `bridge.comms.noTeam`, `bridge.comms.guest`, `bridge.comms.practice`
+- `notes.*` (every crew radio note, each against its own English line)
+- `sound.names.*`, `sound.nudge`
+- `net.practice`, `net.pending`
 
 - [ ] **Step 1: Write the tests**
 
-In `tests/ui/dictionaries.test.js`: `keeps the tight spots inside their budgets` over the table above, for `es` and `pt-BR`. Add the three `inEnglish` keys to the empty-value allowlist (English only).
+In `tests/ui/dictionaries.test.js`: `keeps the tight spots inside English length times 1.3` over the keys above, for `es` and `pt-BR` (a `BUDGET_RATIO = 1.3` and a `BUDGET_OVERRIDES = {}` map in the test, which Task 10 fills). Add the three `inEnglish` keys to the empty-value allowlist (English only).
 In `tests/ui/index-language.test.js`: `the loading words match the dictionaries` (the inline table's three words equal each dictionary's `loading.label`).
 `tests/ui/lang-es-pt.test.js` (jsdom; `vi.resetModules()`, `window.history.replaceState({}, '', '/?lang=es')`, then `await import('../../src/ui/copy.js')`):
 - `copy.js speaks Spanish under ?lang=es`: `TITLE_COPY.start` equals `es.js`'s `title.start`, `formatScore(25600)` is `'25.600'`, `TITLE_COPY.name` is still `'Deep Harvest'`.
@@ -379,7 +379,7 @@ git commit -m "Language pill on the title and the team page; a change reloads in
 
 **Files:**
 - Create: `src/game/first-run.js`, `src/ui/first-run.js`, `src/ui/first-run-welcome.js`, `tests/game/first-run.test.js`, `tests/ui/first-run.test.js`, `tests/ui/first-run-welcome.test.js`
-- Modify: `shared/config.js` (`net.storageKeys.firstRun: 'deep-harvest-first-run'`), `src/net/session.js`, `src/ui/copy.js` and the three dictionaries (`FIRST_RUN_COPY`), `src/styles.css`
+- Modify: `shared/config.js` (`net.storageKeys.firstRun: 'deep-harvest-first-run'`), `src/net/session.js`, `src/ui/copy.js` and the three dictionaries (`FIRST_RUN_COPY`), `src/styles.css`, `docs/system-map.md` (Screens row, PF8)
 - Test: `tests/net/session.test.js`
 
 **Interfaces:**
@@ -412,7 +412,7 @@ Back and Escape (P12), the table every step task follows:
 | 1 Welcome | none | ignored |
 | 2 You | to step 1, name and email kept | as Back |
 | 3 Team | to the title menu | as Back |
-| 4 How it works | to the title menu, no mark | as Back |
+| 4 How it works | to the title menu (the browser is marked by then, P10) | as Back |
 
 - [ ] **Step 1: Write the rule and storage tests**
 
@@ -447,10 +447,12 @@ The layer reuses the existing card tokens; the step body is built with room for 
 Run: `pnpm test && pnpm build`
 Expected: all pass. The first run is not wired yet; Task 8 shows it in the browser.
 
-- [ ] **Step 7: Commit**
+- [ ] **Step 7: Update the map's Screens row and commit**
+
+The Screens row gains the first run's frame (PF8): a full-screen layer over the live tank with a progress line of four steps, its rule in `src/game/first-run.js` and its mark in the browser's storage, and step 1 Welcome (the goal, three language buttons, Start, Log in, the invited team). Task 8 adds how the game reaches it.
 
 ```bash
-git add shared/config.js src tests
+git add shared/config.js src tests docs/system-map.md
 git commit -m "First-run rules, the step shell and the Welcome step"
 ```
 
@@ -458,8 +460,8 @@ git commit -m "First-run rules, the step shell and the Welcome step"
 
 **Files:**
 - Create: `src/ui/account-form.js`, `src/ui/team-list.js`, `src/ui/first-run-you.js`, `src/ui/first-run-team.js`, `tests/ui/account-form.test.js`, `tests/ui/team-list.test.js`, `tests/ui/first-run-you.test.js`, `tests/ui/first-run-team.test.js`
-- Modify: `src/ui/account-screen.js` (wraps the form), `src/ui/team-picker.js` (wraps the list), `src/ui/copy.js` and the three dictionaries, `src/styles.css`
-- Test: `tests/ui/account-screen.test.js`, `tests/ui/team-picker.test.js`
+- Modify: `src/ui/account-screen.js` (wraps the form), `src/ui/team-picker.js` (wraps the list), `src/ui/copy.js` and the three dictionaries, `src/styles.css`, `docs/system-map.md` (Screens row, PF8)
+- Test: `tests/ui/account-screen.test.js`, `tests/ui/team-picker.test.js`, `tests/ui/copy.test.js`
 
 **Interfaces:**
 - Consumes: Task 6's shell, `orderTeams`, `teamNote`, `FIRST_RUN_STEPS`; `showTeamCreate`; `INVITE_COPY.members`, `INVITE_COPY.full`, `INVITE_COPY.unknown`.
@@ -484,6 +486,7 @@ Copy, exactly (English):
 - `tests/ui/account-screen.test.js` (changed on purpose, P16): the register expectations read `Your name`, the new hints and `Create my player`, the name field first; the taken-email case expects the Log in tab selected with the email kept. The default tab stays Log in.
 - `tests/ui/team-list.test.js`: `room-first order with no Finished column`; `the name order and the Finished column by default`; `a full team reloads the list with the filled line`; `Join calls onJoined with the team`.
 - `tests/ui/team-picker.test.js`: unchanged and green.
+- `tests/ui/copy.test.js` (changed on purpose, PF3), in `words the Account card, Pick a team and the player line of the spec`: line 286 expects the new `ACCOUNT_COPY.emailTaken`, line 288 `accountPasswordHint(8, 72)` gives `'Make up a new one just for this game. 8 characters or more.'`, line 289 `accountNameHint(40)` gives `'This is how the scoreboard shows you.'`. No other assertion in the file changes.
 - `tests/ui/first-run-you.test.js`: `shows 2 of 4 and focuses the name field`; `registers and resolves the player`; `Already played? Log in switches to the email and password and focuses the email`; `Back and Escape resolve back with the name and the email, not the password`; `a draft comes back on the fields`.
 - `tests/ui/first-run-team.test.js`: `shows 3 of 4, the title, the lede, the later line`; `rows read "7 of 20 members" in room-first order`; `focuses the search box when shown, else the first Join`; `Join resolves the team`; `Create a new team opens the create card and its team resolves the step`; `the create card's Back returns to the list`; `a full or unknown invite shows its line`; `Back and Escape resolve back`.
 
@@ -498,60 +501,97 @@ Run: `pnpm test tests/ui`
 Run: `pnpm test && pnpm build`
 Expected: all pass.
 
-- [ ] **Step 5: Commit**
+- [ ] **Step 5: Update the map's Screens row and commit**
+
+The Screens row (PF8): the Account card and Pick a team now sit on one form (`src/ui/account-form.js`, register view name first, Create my player, a taken email moves to Log in) and one list (`src/ui/team-list.js`), shared with steps 2 You and 3 Team of the first run.
 
 ```bash
-git add src tests
+git add src tests docs/system-map.md
 git commit -m "Steps You and Team on a form and a list shared with the cards; plain labels"
 ```
 
 ### Task 8: Step 4 and the first run in the game flow
 
 **Files:**
-- Modify: `src/ui/how-to-play.js`, `src/ui/copy.js` and the three dictionaries, `src/game/game.js`, `src/styles.css`, `docs/system-map.md`
-- Test: `tests/ui/how-to-play.test.js`
+- Modify: `src/game/first-run.js` (three more pure functions), `src/ui/how-to-play.js`, `src/ui/copy.js` and the three dictionaries, `src/game/game.js`, `src/styles.css`, `docs/system-map.md`
+- Test: `tests/game/first-run.test.js`, `tests/ui/how-to-play.test.js`, `tests/ui/copy.test.js`
 
 **Interfaces:**
-- Consumes: Tasks 5 to 7 (`switchLanguage`, the rules, the mark helpers, the shell, `showWelcome`, `showYou`, `showTeamStep`, `progressLine`); `inviteState`, `showInviteCard`, `titleView`, `opensOnLine`, `closedOnLine`, `preloadIntro`, `introThenRun`.
-- Produces: `showHowToPlay(root, { state, player, team, config, progress = null, closedLine = null })` gains `state: 'first-run'`: the footer reads Back and `HOW_TO_PLAY.buttons.firstDive`, resolving `'dive'` or `'close'`; with `closedLine`, the line shows above the actions and the primary is `HOW_TO_PLAY.buttons.toMenu`, resolving `'menu'`; `progress: { step, total, done }` renders `progressLine`. Other states unchanged.
+- Consumes: Tasks 5 to 7 (`switchLanguage`, `language`, `firstRunStart`, `afterAccount`, `teamNote`, `afterTeam`, `howToPlayFirst`, `FIRST_RUN_STEPS`, `loadFirstRunMark`, `saveFirstRunMark`, the shell, `showWelcome`, `showYou`, `showTeamStep`, `progressLine`); existing `inviteState`, `showInviteCard`, `titleView`, `opensOnLine`, `closedOnLine` (reused for the closed window, PF10), `preloadIntro`, `introThenRun`, `sendFlow`.
+- Produces in `src/game/first-run.js` (pure, PF11):
+  - `opensTitleAtOnce(bootMe): boolean`: true only when the cached `me` at boot has a `player` and a `team`.
+  - `joinOutcome(answer): 'joined' | 'in-team' | 'full' | 'unknown' | 'offline'` for an `api.joinByCode` answer `{ status, body }`: status 200 with `body.team` is `joined`; status 0 or 500 and above is `offline`; error `in-team` is `in-team`; `full` is `full`; `team` and every other refusal is `unknown`. This is today's `runInvite` mapping (`{ 'in-team': 'in-team', full: 'full', team: 'unknown' }`, status 0 keeps the code) moved into one tested place.
+  - `afterJoin(outcome, { markedAtStart }): { next: 'howto' | 'title' | 'team', note: 'full' | 'unknown' | null, keepCode: boolean }`: `joined` gives `{ next: afterTeam({ marked: markedAtStart }), note: null, keepCode: false }`; `in-team` gives `title`; `full` gives `team` with note `full`; `unknown` gives `team` with note `unknown`; `offline` gives `team` with no note and `keepCode: true`.
+- Produces in `src/ui/how-to-play.js`: `showHowToPlay(root, { state, player, team, config, progress = null, closedLine = null })` gains the state `first-run` (step 4). The existing states keep their meaning: `first-dive` is today's START DIVE screen (Back and Dive in), `menu-in` and `menu-out` the menu's (PF14). In `first-run` the footer reads Back and `HOW_TO_PLAY.buttons.startFirstRunDive`, resolving `'dive'` or `'close'`; with `closedLine`, the line shows above the actions and the primary is `HOW_TO_PLAY.buttons.toMenu`, resolving `'menu'`; `progress: { step, total, done }` renders `progressLine`.
+- Produces in `game.js` (helpers Task 9 builds on):
+  - `markFirstRun()`: writes the mark and sets `marked`.
+  - `clearPendingInvite()`: `pendingInvite = null` and `clearInvite(tabStorage, inviteKey)`.
+  - `joinWithCode(code): Promise<outcome>`: `joinOutcome(await api.joinByCode(code))`; `refreshAccount()` on `joined` or `in-team`; `clearPendingInvite()` unless `offline`. Used by `runInvite` and `runFirstRun`; nothing else calls `api.joinByCode`.
+  - `openAccountCard(tab = 'login'): Promise<boolean>`: `showAccountScreen` with `supportEmail`, then `refreshAccount()` on success; true when a player came back. `readyToDive` and `runInvite` call it in place of their inline calls (Task 9 changes only its default). The Bridge console's Log in and Register and How to play's Log in keep their explicit tab.
+  - `diveFromTitle(): Promise<boolean>`: the START DIVE path taken out of `openTitle`'s loop. Reads `showHowTo = howToPlayFirst({ marked })` first (before `readyToDive`, whose refresh may mark the browser, P10); `applyFlow(sendFlow(flow, 'howto'))`; preloads the intro; `readyToDive()`; when `showHowTo`, `howToPlay('first-dive')` and anything but `'dive'` backs out; then `introThenRun()` and true. Backing out sends `applyFlow(sendFlow(flow, 'menu'))` and returns false. `openTitle`'s `start` choice becomes `if (await diveFromTitle()) return; continue;`.
+  - `runInvite()` returns `'joined'` when a join followed an Account card it opened in this call, else `undefined` (decision 6, P19). Its card loop uses `openAccountCard()` for the `login` choice; after it, `inviteState` is worked out again, and a `join` state joins at once with `joinWithCode` (no second card, spec 2.3); the card's Join uses `joinWithCode` too; `in-team`, `full` and `unknown` show the card again in that state; `offline` returns with the code kept.
 
-Copy, exactly (English): `HOW_TO_PLAY.buttons.firstDive: 'Start my first dive'`, `HOW_TO_PLAY.buttons.toMenu: 'Go to the menu'`, `FIRST_RUN_COPY.opens: (iso) => 'The tank opens on <formatDay>.'`, `FIRST_RUN_COPY.closed: (iso) => 'The tank closed on <formatDay>.'`.
+Copy, exactly (English): `HOW_TO_PLAY.buttons.startFirstRunDive: 'Start my first dive'`, `HOW_TO_PLAY.buttons.toMenu: 'Go to the menu'`. The closed-window line is `opensOnLine(iso)` or `closedOnLine(iso)` as the title shows it today; no new key for it (PF10).
+
+The flow (`src/game/flow.js`, unchanged): `title` accepts only `howto`; `howto` accepts `menu`, `intro` and `play`; `intro` accepts `play`. Steps 1 to 3 run while the flow stays in `title` (the attract camera, no event sent). Step 4 sends `howto` before it opens. Its `dive` goes through `introThenRun`, which sends `intro`, then `play` when the intro ends. Its Back and Go to the menu send `menu`, then `openTitle()`. START DIVE through `diveFromTitle` sends `howto` first in every case, the marked one included, because `title` has no `intro` event.
 
 Wiring in `game.js`:
-- At creation: `bootMe = account.me` (the cached copy), `heldPlayer = Boolean(bootMe?.player)`, `marked = loadFirstRunMark(...)`, `markFirstRun()` writes it and sets `marked`. `refreshAccount` sets `heldPlayer = true` whenever it sees a player.
-- `start()` calls `refreshAccount()` at once and keeps the promise; when the loading screen fades, `begin()`: a `bootMe` with a player and a team opens the title at once (P11); else it awaits that promise and follows `firstRunStart({ mode, hasTeam, marked, heldPlayer })`.
-- `runFirstRun(path)` drives the steps with the shell, the flow staying in `title` (the attract camera) until step 4. With a pending invite on `welcome`, `api.invite(code)` gives the preview; only state `login` shows the invited line. After step 2's player: `refreshAccount()`, then `afterAccount`: `title` (a Log in that found a team: `markFirstRun()`); `invite-card` (the existing card, then the title); `join` (`api.joinByCode`; success skips step 3, `done: [3]`; a refusal goes to step 3 with `teamNote`); `team`. The invite code is cleared once used. On path `team` with a pending invite, the existing `runInvite` card comes first. After step 3: `afterTeam`. Step 4: close the shell, preload the intro (P25), send the flow to `howto`, `showHowToPlay` with `state: 'first-run'`, `progress`, and `closedLine` when `titleView(account).startEnabled` is false; `dive` marks and runs `introThenRun`; `menu` marks and opens the title; `close` opens the title unmarked. Step 1's `language` calls `switchLanguage` and stops.
-- START DIVE: after `readyToDive`, How to play `first-dive` only when `howToPlayFirst({ marked })`; its Dive in marks; with the mark, straight to `introThenRun` (spec 2.3; decision 4). How to play from the menu is unchanged.
+- At creation: `bootMe = account.me` (the cached copy); `heldPlayer = Boolean(bootMe?.player)`; `marked = loadFirstRunMark(storage, config.net.storageKeys.firstRun)`; when `bootMe` has a player and a team, `markFirstRun()` (PF9).
+- `refreshAccount()`: an answer with a player sets `heldPlayer = true`; with a player and a team, `markFirstRun()` (PF9).
+- `beginDive()`: `markFirstRun()` first (every dive start, PF9).
+- `start()`: `const firstAnswer = refreshAccount()` at once, beside the reporter; when the loading screen fades, after the sound button and the news drawer, `begin(firstAnswer)` in place of `openTitle()`.
+- `begin(firstAnswer)`: `if (opensTitleAtOnce(bootMe)) return openTitle();` then `await firstAnswer`, then `path = firstRunStart({ mode: account.mode, hasTeam: Boolean(account.me?.team), marked, heldPlayer })`; `title` opens the title, `welcome` and `team` call `runFirstRun(path)`.
+- `runFirstRun(path)`, in this order:
+  1. `markedAtStart = marked`; `shell = createFirstRunShell(uiRoot)`; `skipped = false`; `note = null`.
+  2. Path `team` (logged in, no team): with a pending invite, `await runInvite()` first (its card in the `join` state); if `account.me.team` is then set, go to 7 with `afterTeam({ marked: markedAtStart })`; else step 3 (6).
+  3. Path `welcome` with a pending invite: `answer = await api.invite(code)`; 200 keeps `preview = answer.body.team`; 404 keeps `preview = null` and `inviteGone = true`; any other status keeps the code for a later title and shows no invited line. The invited line shows only when `inviteState({ account, preview })` is `login`.
+  4. Step 1: `showWelcome(shell, { current: language, languages: config.languages, invited, config })`. `language` calls `switchLanguage(code, ...)` and stops (the page reloads; the invite code stays in `sessionStorage`). `start` goes to step 2 with `view: 'register'`. `login` goes to step 2 with `view: 'login'`: the same `showYou`, the same `2 of 4`, Back to step 1.
+  5. Step 2: `showYou(shell, { api, config, supportEmail, view, draft })`. `{ back, draft }` keeps the draft and goes to step 1. `{ player }`: `await refreshAccount()`; `invite = pendingInvite ? (inviteGone ? 'unknown' : preview ? inviteState({ account, preview }) : null) : null`; then `afterAccount({ hasTeam, invite })`:
+     - `title`: `shell.close()`, `openTitle()` (a Log in that found a team; the refresh has marked the browser).
+     - `invite-card`: `shell.close()`, `openTitle()`; the title's prelude runs `runInvite`, whose card says `in-team` or `member`.
+     - `join`: `outcome = await joinWithCode(code)`; `{ next, note } = afterJoin(outcome, { markedAtStart })`; `skipped = next !== 'team'`; `next` picks 6, 7 or the title.
+     - `team`: `note = teamNote(invite)`; a code that was gone or refused is cleared with `clearPendingInvite()`; a code whose preview failed for the network stays for a later title. Step 3.
+  6. Step 3: `showTeamStep(shell, { api, teams: config.teams, maxMembers: account.me.settings.maxTeamMembers, note })`. `{ back }`: `shell.close()`, `openTitle()`. `{ team }`: `await refreshAccount()`, then `afterTeam({ marked: markedAtStart })`: `howto` is 7, `title` closes the shell and opens the title.
+  7. Step 4: `shell.close()`; preload the intro (P25); `applyFlow(sendFlow(flow, 'howto'))`; `view = titleView(account)`; `closedLine = view.startEnabled ? null : view.window === 'before' ? opensOnLine(view.windowDate) : closedOnLine(view.windowDate)`; `choice = await showHowToPlay(uiRoot, { state: 'first-run', player, team, config, progress: { step: 4, total: 4, done: skipped ? [3] : [] }, closedLine })`. `dive`: `await introThenRun()` (the mark comes from `beginDive`). `menu` or `close`: `markFirstRun()`, `applyFlow(sendFlow(flow, 'menu'))`, `openTitle()`.
 
-- [ ] **Step 1: Write the How to play tests**
+- [ ] **Step 1: Write the pure tests**
 
-In `tests/ui/how-to-play.test.js`: `first-run: Back and Start my first dive, focused, with 4 of 4`; `first-run with a skipped step draws step 3 done`; `first-run with the window closed: the line, then Back and Go to the menu, focused, resolving menu`; `first-run Escape resolves close and does not reach window`. The existing state tests stay as they are.
+In `tests/game/first-run.test.js`:
+- `opensTitleAtOnce only for a cached player with a team`: true for `{ player: { id: 'p' }, team: { id: 1 } }`; false for null, `{ player: { id: 'p' }, team: null }` and `{ player: null, team: null }`.
+- `joinOutcome maps the join answers`: `{ status: 200, body: { team: { id: 1 } } }` is `joined`; `{ status: 0 }` and `{ status: 503 }` are `offline`; 400 `in-team` is `in-team`; 400 `full` is `full`; 404 `team` is `unknown`; 400 with an unknown error is `unknown`; 200 with no team is `unknown`.
+- `afterJoin sends a joined player to step 4 unless the browser was marked`: `joined` with `markedAtStart: false` gives `{ next: 'howto', note: null, keepCode: false }`, with `true` gives `next: 'title'`.
+- `afterJoin sends a refused join to step 3 with the invite card's line`: `full` gives `{ next: 'team', note: 'full', keepCode: false }`; `unknown` gives note `unknown`; `in-team` gives `next: 'title'`; `offline` gives `{ next: 'team', note: null, keepCode: true }`.
 
-- [ ] **Step 2: Run them and see them fail**
+- [ ] **Step 2: Write the How to play and copy tests**
 
-Run: `pnpm test tests/ui/how-to-play.test.js`
+In `tests/ui/how-to-play.test.js`: `first-run: Back and Start my first dive, focused, with 4 of 4`; `first-run with a skipped step draws step 3 done`; `first-run with the window closed: the line, then Back and Go to the menu, focused, resolving menu`; `first-run Escape resolves close and does not reach window`. The `first-dive`, `menu-in` and `menu-out` tests stay as they are.
+In `tests/ui/copy.test.js` (changed on purpose, PF3): line 111 expects `Object.keys(HOW_TO_PLAY.buttons)` to equal `['back', 'dive', 'login', 'startFirstRunDive', 'toMenu']`. No other assertion in the file changes.
 
-- [ ] **Step 3: Implement the How to play state, the copy, and the wiring in `game.js`**
+- [ ] **Step 3: Run them and see them fail**
 
-- [ ] **Step 4: Run everything**
+Run: `pnpm test tests/game/first-run.test.js tests/ui/how-to-play.test.js tests/ui/copy.test.js`
+
+- [ ] **Step 4: Implement the pure functions, the How to play state, the copy, and the wiring above in `game.js`**
+
+- [ ] **Step 5: Run everything**
 
 Run: `pnpm test && pnpm build`
 Expected: all pass.
 
-- [ ] **Step 5: Browser check (controller, port 3005)**
+- [ ] **Step 6: Browser check (controller, port 3005): the task's gate (PF11)**
 
 Fresh private windows unless noted:
 a. A plain link: loading, step 1 (`1 of 4`, the browser's language pressed), step 2 registers `firstrun.alpha`, step 3 joins a team, step 4 names it, Start my first dive, the intro, the dive; the next START DIVE goes straight to the intro.
-b. A reload on step 2 comes back to step 1; Back on step 2 keeps the name and the email.
+b. A reload on step 2 comes back to step 1; Back on step 2 keeps the name and the email. Step 1's Log in opens step 2 on the email and password, `2 of 4`, Back to step 1.
 c. As `firstrun.alpha` with `localStorage` cleared (cookie kept): the title, never step 1.
 d. A player who left the team from the team page: step 3, then the menu (the browser is marked).
 e. The database stopped (`docker stop` of the local Postgres container): the title, offline line, Start plays a practice dive; started again afterwards.
-f. The window closed from the admin Settings tab (as the owner account): step 4 shows the opens line and Go to the menu; reopened afterwards.
+f. The window closed from the admin Settings tab by the owner account in another browser (PF4). A new non-admin player `firstrun.charlie` in a private window: steps 1 to 3, then step 4 with the opens line and Go to the menu, the menu's Start greyed. The owner account keeps Start at any time (`titleView`); with no team it lands on step 3 like any player, with Back to the menu. Reopen the window afterwards.
 g. `?join=<code>` of a team with room: step 1 names it; Español on step 1 reloads into step 1 still naming it; step 2; step 3 skipped (`4 of 4` with 3 done).
-h. `?join=<code>` as a logged-in player in another team: the invite card's line, the team kept, no first run.
-Escape and Back on each step as the table in Task 6; focus visible on each mount. Screenshots of the four steps in English in the ledger.
+h. `?join=<code>` as a logged-in player in another team: the invite card's line, the team kept, no first run. `?join=<code>` of a full team as a guest: step 3 with the full line.
+Escape and Back on each step as the table in Task 6; focus visible on each mount. Screenshots of the four steps in English in the ledger. The task is done when every check passes, recorded in the ledger.
 
-- [ ] **Step 6: Update the map (the Screens row: the first run, its four steps, the rule, the mark) and commit**
+- [ ] **Step 7: Update the map (the Screens row: how the game reaches the first run, step 4, the mark) and commit**
 
 ```bash
 git add src tests docs/system-map.md
@@ -560,31 +600,37 @@ git commit -m "The guided first run: four steps before the first dive, the menu 
 
 ### Task 9: The fixes of 2.3 on the screens that stay
 
+Builds on Task 8's invite code (PF12): `runInvite`, `joinWithCode`, `openAccountCard` and `diveFromTitle` are not rewritten here. This task changes two places only.
+
 **Files:**
-- Modify: `src/game/game.js` (`readyToDive`, `runInvite`, `openTitle`)
+- Modify: `src/game/game.js` (the default of `openAccountCard`; the invite prelude at the top of `openTitle`)
 
 **Interfaces:**
-- Consumes: Task 6's `accountTab`, `howToPlayFirst`; Task 8's `marked`, `heldPlayer`, `markFirstRun`.
-- Produces: every Account card opened without an explicit tab (`readyToDive`, the invite card's Log in or register) opens on `accountTab({ marked, heldPlayer })`; the Bridge console's Log in and Register and How to play's Log in keep their own tab. `runInvite` returns `'joined'` when a join followed an Account card it opened, else nothing: after that Account card, state `join` joins at once with no second card (spec 2.3). `openTitle` treats `'joined'` like START DIVE: How to play `first-dive` when `howToPlayFirst`, then the intro and the dive (P19, decision 6).
+- Consumes: Task 6's `accountTab`; Task 8's `marked`, `heldPlayer`, `openAccountCard`, `runInvite` (returns `'joined'` after an account it opened), `diveFromTitle`.
+- Produces:
+  - `openAccountCard(tab = accountTab({ marked, heldPlayer }))`: the one-line change of its default, so `readyToDive` and the invite card's Log in or register open on Register for a browser that never held a player and on Log in otherwise (spec 2.3). Explicit tabs are untouched.
+  - The prelude of `openTitle`: `if (pendingInvite) { await refreshAccount(); if ((await runInvite()) === 'joined' && (await diveFromTitle())) return; }`. An invitee who just made or logged into an account goes to How to play (when `howToPlayFirst`), the intro and the dive with no title in between (decision 6, P19); a backed-out dive falls through to the title loop as usual. Flow events: `diveFromTitle` sends `howto`, then `introThenRun` sends `intro` and `play`, or `menu` on a back-out.
 
-- [ ] **Step 1: Implement the three changes in `game.js`**
+- [ ] **Step 1: Confirm the rules this task calls are tested**
 
-The rules they call are tested in Task 6; `game.js` has no unit tests.
+`accountTab` and `howToPlayFirst` (Task 6) and `joinOutcome` (Task 8) carry the decisions; `game.js` has no unit tests, so the browser check in Step 4 is this task's gate (PF11).
 
-- [ ] **Step 2: Run everything**
+- [ ] **Step 2: Implement the two changes**
+
+- [ ] **Step 3: Run everything**
 
 Run: `pnpm test && pnpm build`
 Expected: all pass.
 
-- [ ] **Step 3: Browser check (controller, port 3005)**
+- [ ] **Step 4: Browser check (controller, port 3005): the task's gate**
 
-A marked browser, logged out: START DIVE opens the Account card on Log in. A private window after an offline first visit (database stopped at load, started again): START DIVE opens it on Register. A marked browser, logged out, `?join=<code>`: the invite card, Log in or register, the account, then How to play or the intro at once, no second invite card. A logged-in player without a team opening the link from the title path: Join keeps the title.
+A marked browser, logged out: START DIVE opens the Account card on Log in. A private window after an offline first visit (database stopped at load, started again): START DIVE opens it on Register, then How to play `first-dive` before the intro. A marked browser, logged out, `?join=<code>`: the invite card, Log in or register, the account, then the intro (or How to play when the browser was unmarked) at once, no second invite card, no title in between. A logged-in player without a team who opens the link while the title path runs: Join keeps the title. Recorded in the ledger.
 
-- [ ] **Step 4: Commit**
+- [ ] **Step 5: Commit**
 
 ```bash
 git add src/game/game.js
-git commit -m "Account card on the right tab; an invite joins right after the account"
+git commit -m "Account card on the right tab; an invite joins right after the account and dives"
 ```
 
 ### Task 10: The layout pass in three languages
@@ -618,7 +664,7 @@ git commit -m "Layout pass: Spanish and Portuguese fit at 1366 by 768 and 1440 b
 ### Task 11: Docs, the whole-branch review and Enrique's play
 
 **Files:**
-- Modify: `docs/system-map.md` (one last read against the code), `README.md` (languages, the first run, `?lang=`), `CLAUDE.md` (the copy rule now reads: every user-facing string goes through the dictionaries behind `src/ui/copy.js`; the UI speaks English, Spanish and Portuguese (Brazil))
+- Modify: `docs/system-map.md` (one last read against the code), `README.md` (languages, the first run, `?lang=`). `CLAUDE.md` changed in Task 2 (PF6).
 
 - [ ] **Step 1: Update the docs**
 
@@ -634,7 +680,7 @@ Expected: all pass, build green, `10`, no change under `api` or `db`.
 - [ ] **Step 4: Commit**
 
 ```bash
-git add docs README.md CLAUDE.md
+git add docs README.md
 git commit -m "Docs: the first run and three languages"
 ```
 
