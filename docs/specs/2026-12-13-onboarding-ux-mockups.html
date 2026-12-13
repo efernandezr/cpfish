@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deep Harvest: onboarding, three alternatives</title>
+<style>
+* { box-sizing: border-box; }
+html { background: #04141f; }
+body { margin: 0; padding: 32px 28px 80px; color: #ffffff; font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.45; }
+h1 { font-size: 26px; margin: 0 0 6px; }
+code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.92em; }
+.lead { color: rgba(255, 255, 255, 0.72); max-width: 900px; margin: 0 0 22px; }
+.cols, .trio { display: grid; grid-template-columns: repeat(3, minmax(360px, 1fr)); gap: 22px; align-items: start; min-width: 1140px; }
+.trio { margin-top: 14px; }
+.col { background: rgba(51, 76, 86, 0.35); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 10px; padding: 18px; }
+.col--pick { border-color: #ffaa00; box-shadow: 0 0 0 1px #ffaa00; }
+.col h2 { margin: 0; font-size: 20px; }
+.tag { display: inline-block; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); margin-bottom: 8px; }
+.tag--pick { background: #ffaa00; color: #000000; }
+.col .what { color: rgba(255, 255, 255, 0.72); margin: 6px 0 12px; min-height: 66px; }
+table.counts { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 16px; }
+table.counts td { padding: 5px 0; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+table.counts td:last-child { text-align: right; font-weight: 700; font-family: ui-monospace, Menlo, Consolas, monospace; }
+.shot { margin: 0 0 16px; }
+.shot figcaption { font-size: 13px; color: rgba(255, 255, 255, 0.72); margin-top: 6px; display: flex; justify-content: space-between; gap: 10px; }
+.shot figcaption b { color: #ffffff; }
+.shot figcaption a { color: #ffaa00; white-space: nowrap; }
+.shot .close { display: none; }
+.frame { container-type: inline-size; width: 100%; aspect-ratio: 16 / 10; border-radius: 6px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.4); background: #0b6a8f; }
+.screen { --u: calc(100cqw / 1440); }
+.shot:target { position: fixed; inset: 0; z-index: 10; margin: 0; padding: 24px; background: rgba(4, 20, 31, 0.96); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.shot:target .frame, .shot:target figcaption { width: min(94vw, calc((100vh - 110px) * 1.6)); }
+.shot:target figcaption { font-size: 15px; }
+.shot:target .open { display: none; }
+.shot:target .close { display: inline; }
+h2.band { font-size: 20px; margin: 40px 0 4px; }
+.today { margin: 0 0 22px; padding: 12px 16px; border-left: 3px solid #fb4593; background: rgba(251, 69, 147, 0.1); border-radius: 0 6px 6px 0; max-width: 1100px; }
+.end { margin-top: 36px; color: rgba(255, 255, 255, 0.72); font-size: 13px; max-width: 900px; }
+
+.screen { position: relative; width: calc(var(--u) * 1440); height: calc(var(--u) * 900); overflow: hidden; color: #ffffff; font-family: Arial, Helvetica, sans-serif; font-size: calc(var(--u) * 18);
+  background:
+    radial-gradient(ellipse at 30% -10%, rgba(0, 230, 190, 0.28), transparent 55%),
+    radial-gradient(ellipse at 75% 0%, rgba(0, 207, 205, 0.18), transparent 50%),
+    linear-gradient(#0b6a8f 0%, #095475 45%, #06324a 78%, #04141f 100%); }
+.screen::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--u) * 120); background: linear-gradient(transparent, rgba(4, 20, 31, 0.85)); pointer-events: none; }
+.dim { position: absolute; inset: 0; background: rgba(4, 20, 31, 0.62); }
+.kelp { position: absolute; bottom: 0; width: calc(var(--u) * 26); border-radius: calc(var(--u) * 26) calc(var(--u) * 26) 0 0; background: linear-gradient(#5f7800, #264600); opacity: 0.7; }
+.logo { font-weight: 900; font-style: italic; letter-spacing: calc(var(--u) * 1); line-height: 0.95; background: linear-gradient(#fce500, #eb8200); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.logo small { display: block; font-style: normal; font-weight: 700; letter-spacing: calc(var(--u) * 4); color: #ffffff; -webkit-text-fill-color: #ffffff; margin-top: calc(var(--u) * 8); }
+.logo--corner { position: absolute; top: calc(var(--u) * 44); left: calc(var(--u) * 86); font-size: calc(var(--u) * 64); }
+.logo--corner small { font-size: calc(var(--u) * 14); }
+.logo--center { font-size: calc(var(--u) * 96); text-align: center; }
+.logo--center small { font-size: calc(var(--u) * 18); }
+.pills { position: absolute; top: calc(var(--u) * 28); right: calc(var(--u) * 40); display: flex; gap: calc(var(--u) * 12); z-index: 3; }
+.pill { display: flex; align-items: center; gap: calc(var(--u) * 10); padding: calc(var(--u) * 10) calc(var(--u) * 18); border-radius: calc(var(--u) * 999); background: rgba(4, 20, 31, 0.82); border: calc(var(--u) * 1) solid rgba(255, 255, 255, 0.14); font-size: calc(var(--u) * 16); font-weight: 700; }
+.pill--lang { border-color: #ffaa00; }
+.pill .bars { display: inline-flex; gap: calc(var(--u) * 3); align-items: flex-end; height: calc(var(--u) * 16); }
+.pill .bars i { width: calc(var(--u) * 4); background: #00e6be; border-radius: calc(var(--u) * 2); }
+.pill kbd { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: calc(var(--u) * 12); border: calc(var(--u) * 1) solid rgba(255, 255, 255, 0.4); border-radius: calc(var(--u) * 4); padding: calc(var(--u) * 1) calc(var(--u) * 6); }
+.stack { position: absolute; left: calc(var(--u) * 86); right: calc(var(--u) * 480); bottom: calc(var(--u) * 104); z-index: 2; }
+.helper { font-size: calc(var(--u) * 20); line-height: 1.5; margin: 0 0 calc(var(--u) * 18); text-shadow: 0 calc(var(--u) * 2) calc(var(--u) * 6) rgba(0, 0, 0, 0.5); }
+.helper a, .link { color: #ffaa00; text-decoration: underline; font-weight: 700; }
+.menu { display: flex; border-radius: calc(var(--u) * 10); overflow: hidden; border: calc(var(--u) * 1) solid rgba(255, 255, 255, 0.14); background: rgba(4, 20, 31, 0.82); }
+.menu div { flex: 1; padding: calc(var(--u) * 20) calc(var(--u) * 16); text-align: center; font-size: calc(var(--u) * 18); font-weight: 700; border-left: calc(var(--u) * 1) solid rgba(255, 255, 255, 0.12); }
+.menu .start { flex: 1.4; text-align: left; padding-left: calc(var(--u) * 24); background: #eb8200; color: #04141f; letter-spacing: calc(var(--u) * 1); border-left: 0; }
+.marks { position: absolute; left: calc(var(--u) * 86); bottom: calc(var(--u) * 40); font-size: calc(var(--u) * 16); font-weight: 700; color: rgba(255, 255, 255, 0.72); letter-spacing: calc(var(--u) * 1); z-index: 2; }
+.board { position: absolute; right: calc(var(--u) * 40); top: calc(var(--u) * 230); width: calc(var(--u) * 380); background: rgba(4, 20, 31, 0.82); border: calc(var(--u) * 1) solid rgba(255, 255, 255, 0.14); border-radius: calc(var(--u) * 10); padding: calc(var(--u) * 24); z-index: 2; }
+.board h4 { margin: 0 0 calc(var(--u) * 12); font-size: calc(var(--u) * 14); letter-spacing: calc(var(--u) * 2); color: rgba(255, 255, 255, 0.72); }
+.board p { margin: 0; padding: calc(var(--u) * 11) 0; font-size: calc(var(--u) * 17); border-top: calc(var(--u) * 1) solid rgba(255, 255, 255, 0.12); display: flex; justify-content: space-between; }
+.board b { color: #ffaa00; font-family: ui-monospace, Menlo, Consolas, monospace; }
+.center { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 2; }
+.card { width: calc(var(--u) * 560); background: #334c56; border: calc(var(--u) * 1) solid rgba(255, 255, 255, 0.14); border-radius: calc(var(--u) * 10); padding: calc(var(--u) * 32) calc(var(--u) * 36); box-shadow: 0 calc(var(--u) * 20) calc(var(--u) * 60) rgba(0, 0, 0, 0.45); }
+.card--wide { width: calc(var(--u) * 760); }
+.card h2 { margin: 0 0 calc(var(--u) * 16); font-size: calc(var(--u) * 32); }
+.card .lede { margin: calc(var(--u) * -6) 0 calc(var(--u) * 18); font-size: calc(var(--u) * 17); color: rgba(255, 255, 255, 0.72); line-height: 1.4; }
+.tabs { display: flex; gap: calc(var(--u) * 8); float: right; }
+.tabs span { padding: calc(var(--u) * 9) calc(var(--u) * 20); border-radius: calc(var(--u) * 6); font-weight: 700; font-size: calc(var(--u) * 16); border: calc(var(--u) * 1) solid rgba(255, 255, 255, 0.4); color: rgba(255, 255, 255, 0.72); }
+.tabs .on { background: #ffffff; color: #04141f; border-color: #ffffff; }
+.label { display: block; font-size: calc(var(--u) * 15); font-weight: 700; margin: calc(var(--u) * 14) 0 calc(var(--u) * 6); }
+.field { display: flex; align-items: center; height: calc(var(--u) * 46); background: #ffffff; color: #04141f; border-radius: calc(var(--u) * 6); padding: 0 calc(var(--u) * 14); font-size: calc(var(--u) * 18); }
+.field em { margin-left: auto; font-style: normal; color: #334c56; padding-left: calc(var(--u) * 12); border-left: calc(var(--u) * 1) solid #c8d0d4; }
+.field--ghost { color: #6b7a82; }
+.hint { font-size: calc(var(--u) * 14); color: rgba(255, 255, 255, 0.72); margin: calc(var(--u) * 6) 0 0; line-height: 1.35; }
+.hint--gap { margin-top: calc(var(--u) * 16); }
+.hint--inset { margin-left: calc(var(--u) * 164); }
+.actions { display: flex; gap: calc(var(--u) * 12); margin-top: calc(var(--u) * 24); align-items: center; }
+.actions .push { margin-left: auto; }
+.btn { display: inline-block; padding: calc(var(--u) * 12) calc(var(--u) * 26); border-radius: calc(var(--u) * 6); font-size: calc(var(--u) * 17); font-weight: 700; background: #ffaa00; color: #000000; white-space: nowrap; }
+.btn--ghost { background: transparent; color: #ffffff; border: calc(var(--u) * 1) solid rgba(255, 255, 255, 0.4); padding: calc(var(--u) * 11) calc(var(--u) * 25); }
+.btn--big { font-size: calc(var(--u) * 24); padding: calc(var(--u) * 18) calc(var(--u) * 64); border-radius: calc(var(--u) * 10); }
+.btn--small { font-size: calc(var(--u) * 15); padding: calc(var(--u) * 8) calc(var(--u) * 20); }
+.rows { border: calc(var(--u) * 1) solid rgba(255, 255, 255, 0.14); border-radius: calc(var(--u) * 6); margin-top: calc(var(--u) * 12); }
+.row { display: flex; align-items: center; gap: calc(var(--u) * 14); padding: calc(var(--u) * 10) calc(var(--u) * 14); border-top: calc(var(--u) * 1) solid rgba(255, 255, 255, 0.12); font-size: calc(var(--u) * 17); }
+.row:first-child { border-top: 0; }
+.tile { display: inline-block; width: calc(var(--u) * 40); height: calc(var(--u) * 40); border-radius: calc(var(--u) * 8); flex: none; }
+.tile--s { width: calc(var(--u) * 32); height: calc(var(--u) * 32); border-radius: calc(var(--u) * 6); }
+.row .name { font-weight: 700; flex: 1; }
+.row .num { color: rgba(255, 255, 255, 0.72); font-size: calc(var(--u) * 15); }
+.welcome { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding-bottom: calc(var(--u) * 40); }
+.welcome .goal { font-size: calc(var(--u) * 26); line-height: 1.4; max-width: calc(var(--u) * 820); margin: calc(var(--u) * 34) 0 calc(var(--u) * 30); text-shadow: 0 calc(var(--u) * 2) calc(var(--u) * 8) rgba(0, 0, 0, 0.6); }
+.welcome .ask { font-size: calc(var(--u) * 16); letter-spacing: calc(var(--u) * 2); text-transform: uppercase; color: rgba(255, 255, 255, 0.72); margin: 0 0 calc(var(--u) * 12); }
+.langs { display: flex; gap: calc(var(--u) * 14); margin-bottom: calc(var(--u) * 34); }
+.langs span { padding: calc(var(--u) * 14) calc(var(--u) * 34); border-radius: calc(var(--u) * 10); font-size: calc(var(--u) * 20); font-weight: 700; background: rgba(4, 20, 31, 0.82); border: calc(var(--u) * 2) solid rgba(255, 255, 255, 0.4); }
+.langs .on { border-color: #ffaa00; background: rgba(255, 170, 0, 0.18); }
+.welcome .already { margin-top: calc(var(--u) * 26); font-size: calc(var(--u) * 17); }
+.invited { display: inline-flex; align-items: center; gap: calc(var(--u) * 12); margin-bottom: calc(var(--u) * 10); }
+.steps { position: absolute; right: calc(var(--u) * 48); bottom: calc(var(--u) * 36); z-index: 3; display: flex; align-items: center; gap: calc(var(--u) * 10); font-size: calc(var(--u) * 15); font-weight: 700; color: rgba(255, 255, 255, 0.72); }
+.steps i { width: calc(var(--u) * 34); height: calc(var(--u) * 6); border-radius: calc(var(--u) * 3); background: rgba(255, 255, 255, 0.25); }
+.steps i.on { background: #ffaa00; }
+.steps i.done { background: #7fca3f; }
+.howto { position: absolute; top: calc(var(--u) * 56); left: calc(var(--u) * 86); right: calc(var(--u) * 86); z-index: 2; }
+.howto h2 { font-size: calc(var(--u) * 36); margin: 0 0 calc(var(--u) * 22); }
+.howto .grid { display: flex; gap: calc(var(--u) * 22); }
+.howto .box { background: #334c56; border: calc(var(--u) * 1) solid rgba(255, 255, 255, 0.14); border-radius: calc(var(--u) * 10); padding: calc(var(--u) * 24) calc(var(--u) * 26); }
+.howto .mission { flex: 1; }
+.howto .side { flex: 1; display: flex; flex-direction: column; gap: calc(var(--u) * 22); }
+.howto .art { height: calc(var(--u) * 190); border-radius: calc(var(--u) * 8); margin-bottom: calc(var(--u) * 18); background: linear-gradient(135deg, #00a0be, #0b6a8f 60%, #334c56); display: flex; align-items: center; justify-content: center; color: rgba(255, 255, 255, 0.72); font-size: calc(var(--u) * 14); letter-spacing: calc(var(--u) * 2); }
+.howto h3 { margin: 0 0 calc(var(--u) * 10); font-size: calc(var(--u) * 24); }
+.howto p { margin: 0 0 calc(var(--u) * 12); font-size: calc(var(--u) * 17); line-height: 1.45; color: rgba(255, 255, 255, 0.72); }
+.howto p.extras { margin: 0; color: #ffffff; font-weight: 700; }
+.pts { display: inline-block; background: #ffaa00; color: #000000; font-weight: 700; border-radius: calc(var(--u) * 999); padding: calc(var(--u) * 4) calc(var(--u) * 12); font-size: calc(var(--u) * 15); margin-left: calc(var(--u) * 8); vertical-align: middle; }
+.chip { display: inline-block; padding: calc(var(--u) * 6) calc(var(--u) * 14); border-radius: calc(var(--u) * 999); border: calc(var(--u) * 1) solid rgba(255, 255, 255, 0.4); font-weight: 700; font-size: calc(var(--u) * 15); margin-left: calc(var(--u) * 6); }
+.keys { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 12) calc(var(--u) * 18); font-size: calc(var(--u) * 16); }
+.keys span { display: flex; align-items: center; gap: calc(var(--u) * 8); }
+.cap { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: calc(var(--u) * 14); background: #04141f; border: calc(var(--u) * 1) solid rgba(255, 255, 255, 0.4); border-radius: calc(var(--u) * 5); padding: calc(var(--u) * 4) calc(var(--u) * 9); }
+.howto p.win { font-size: calc(var(--u) * 18); font-weight: 700; margin: calc(var(--u) * 8) 0; color: #ffffff; }
+.howto .foot { display: flex; align-items: center; gap: calc(var(--u) * 12); margin-top: calc(var(--u) * 22); font-size: calc(var(--u) * 17); font-weight: 700; }
+.howto .foot .push { margin-left: auto; }
+.hud-score { position: absolute; top: calc(var(--u) * 28); left: calc(var(--u) * 40); font-family: ui-monospace, Menlo, Consolas, monospace; font-size: calc(var(--u) * 28); font-weight: 700; color: #ffaa00; z-index: 2; }
+.hud-pieces { position: absolute; top: calc(var(--u) * 28); right: calc(var(--u) * 40); display: flex; gap: calc(var(--u) * 6); z-index: 2; }
+.hud-pieces i { width: calc(var(--u) * 46); height: calc(var(--u) * 30); border-radius: calc(var(--u) * 5); border: calc(var(--u) * 2) solid rgba(255, 255, 255, 0.4); font-style: normal; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: calc(var(--u) * 15); display: flex; align-items: center; justify-content: center; }
+.boat { position: absolute; left: calc(var(--u) * 610); top: calc(var(--u) * 400); width: calc(var(--u) * 220); height: calc(var(--u) * 96); border-radius: calc(var(--u) * 60); background: linear-gradient(#fce500, #ffaa00); box-shadow: 0 calc(var(--u) * 30) calc(var(--u) * 60) rgba(0, 0, 0, 0.35); }
+.boat::before { content: ""; position: absolute; left: calc(var(--u) * 132); top: calc(var(--u) * 22); width: calc(var(--u) * 46); height: calc(var(--u) * 46); border-radius: 50%; background: #00cfcd; border: calc(var(--u) * 5) solid #334c56; }
+.boat::after { content: ""; position: absolute; left: calc(var(--u) * 70); top: calc(var(--u) * -30); width: calc(var(--u) * 60); height: calc(var(--u) * 36); border-radius: calc(var(--u) * 12) calc(var(--u) * 12) 0 0; background: #ffaa00; }
+.piece { position: absolute; left: calc(var(--u) * 1010); top: calc(var(--u) * 300); width: calc(var(--u) * 70); height: calc(var(--u) * 70); border-radius: calc(var(--u) * 14); background: #00cfcd; transform: rotate(12deg); box-shadow: 0 0 calc(var(--u) * 60) #00cfcd; }
+.coach { position: absolute; left: 50%; bottom: calc(var(--u) * 96); transform: translateX(-50%); z-index: 2; display: flex; align-items: center; gap: calc(var(--u) * 18); padding: calc(var(--u) * 18) calc(var(--u) * 30); border-radius: calc(var(--u) * 10); background: rgba(4, 20, 31, 0.9); border: calc(var(--u) * 2) solid #ffaa00; font-size: calc(var(--u) * 24); font-weight: 700; white-space: nowrap; }
+.coach .cap { font-size: calc(var(--u) * 24); padding: calc(var(--u) * 8) calc(var(--u) * 16); }
+.coach small { display: block; font-size: calc(var(--u) * 14); font-weight: 400; color: rgba(255, 255, 255, 0.72); margin-top: calc(var(--u) * 4); }
+.gain { color: #50e600; font-family: ui-monospace, Menlo, Consolas, monospace; }
+.inline { display: grid; grid-template-columns: calc(var(--u) * 150) 1fr; gap: calc(var(--u) * 12) calc(var(--u) * 14); align-items: center; margin-top: calc(var(--u) * 18); }
+.inline .label { margin: 0; }
+.note { position: absolute; left: calc(var(--u) * 40); bottom: calc(var(--u) * 30); z-index: 3; font-size: calc(var(--u) * 15); color: rgba(255, 255, 255, 0.72); }
+</style>
+</head>
+<body id="top">
+<h1>Deep Harvest: an easier start, three alternatives</h1>
+<p class="lead">Mockups for <code>docs/specs/2026-12-13-onboarding-ux-design.md</code>. Each frame is a 1440 by 900 screen, scaled down. Click Enlarge under a frame to see it large. The logo is drawn as text here; the game keeps its image in every language. Team names and scores are examples.</p>
+<p class="today"><b>Today, for a new player from a plain link:</b> 5 screens, 5 clicks and 3 fields before the sub moves (title, Account card opening on the Log in tab, Pick your team, How to play, intro). From an invite link: 6 clicks. A returning player: 2 clicks. English only.</p>
+
+<div class="cols">
+<section class="col">
+  <span class="tag">A, light</span><h2>Straighten the path</h2>
+  <p class="what">Same screens. Fix the wrong turns, add a language pill, drop the repeats.</p>
+  <table class="counts"><tr><td>New player, clicks before the dive</td><td>4</td></tr><tr><td>Fields before the dive</td><td>3</td></tr><tr><td>Invite link, clicks</td><td>3</td></tr><tr><td>Returning player, clicks</td><td>1</td></tr><tr><td>Server change</td><td>none</td></tr><tr><td>Effort</td><td>S</td></tr></table>
+  <figure class="shot" id="a1">
+  <div class="frame"><div class="screen"><i class="kelp" style="left:6%;height:22%"></i><i class="kelp" style="left:9%;height:14%"></i><i class="kelp" style="left:88%;height:26%"></i><i class="kelp" style="left:92%;height:16%"></i><div class="logo logo--corner">DEEP<br>HARVEST<small>DIVE INTO THE GDM YEAR</small></div><div class="pills"><span class="pill pill--lang">English &#9662;</span><span class="pill"><span class="bars"><i style="height:40%"></i><i style="height:100%"></i><i style="height:65%"></i></span>Deep Harvest Song <kbd>M</kbd></span></div>
+<div class="board"><h4>TOP TEAMS</h4><p>1 Basel Gang <b>20,800</b></p><p>2 Reef Raiders <b>14,250</b></p><p>3 Kelp Crew <b>9,100</b></p></div>
+<div class="stack"><p class="helper">New here? <b>START DIVE</b> sets you up in a minute.<br>Played before? <a>Log in</a></p>
+<div class="menu"><div class="start">&gt; START DIVE</div><div>How to play</div><div>Leaderboard</div><div>Share</div></div></div>
+<div class="marks">syngenta &nbsp; GDM</div></div></div>
+  <figcaption><span><b>A1 Title, guest.</b> One way in, one helper line, the language pill.</span><a class="open" href="#a1">Enlarge</a><a class="close" href="#top">Close</a></figcaption>
+</figure>
+  <figure class="shot" id="a2">
+  <div class="frame"><div class="screen"><i class="kelp" style="left:6%;height:22%"></i><i class="kelp" style="left:9%;height:14%"></i><i class="kelp" style="left:88%;height:26%"></i><i class="kelp" style="left:92%;height:16%"></i><div class="dim"></div><div class="pills"><span class="pill pill--lang">English &#9662;</span></div><div class="center"><div class="card">
+<div class="tabs"><span>Log in</span><span class="on">Register</span></div>
+<h2>Who is diving?</h2>
+<span class="label">Your name</span><div class="field">Ana Silva</div><p class="hint">This is how the scoreboard shows you.</p>
+<span class="label">Work email</span><div class="field">ana.silva<em>@syngenta.com</em></div>
+<span class="label">Password</span><div class="field">&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;</div><p class="hint">Make up a new one just for this game. 8 characters or more.</p>
+<div class="actions"><span class="btn">Create my player</span><span class="btn btn--ghost">Back</span></div></div></div></div></div>
+  <figcaption><span><b>A2 Account card.</b> Opens on Register for a new browser. Name first.</span><a class="open" href="#a2">Enlarge</a><a class="close" href="#top">Close</a></figcaption>
+</figure>
+  <figure class="shot" id="a3">
+  <div class="frame"><div class="screen"><i class="kelp" style="left:6%;height:22%"></i><i class="kelp" style="left:9%;height:14%"></i><i class="kelp" style="left:88%;height:26%"></i><i class="kelp" style="left:92%;height:16%"></i><div class="dim"></div><div class="center"><div class="card card--wide"><h2>Pick your team</h2>
+<p class="lede">Not sure? Ask a colleague for their team's link, or create your own.</p>
+<div class="field field--ghost">Search by team name</div><div class="rows">
+<div class="row"><span class="tile" style="background:#00a0be"></span><span class="name">Basel Gang</span><span class="num">16 of 20 members</span><span class="btn btn--small">Join</span></div>
+<div class="row"><span class="tile" style="background:#fb4593"></span><span class="name">Reef Raiders</span><span class="num">7 of 20 members</span><span class="btn btn--small">Join</span></div>
+<div class="row"><span class="tile" style="background:#7fca3f"></span><span class="name">Kelp Crew</span><span class="num">3 of 20 members</span><span class="btn btn--small">Join</span></div>
+<div class="row"><span class="tile" style="background:#ab2e78"></span><span class="name">Los Gauchos</span><span class="num">2 of 20 members</span><span class="btn btn--small">Join</span></div>
+</div>
+<div class="actions"><span class="btn btn--ghost">Back</span><span class="btn btn--ghost">Create a team</span></div></div></div></div></div>
+  <figcaption><span><b>A3 Pick your team.</b> A helper line, fullest teams first.</span><a class="open" href="#a3">Enlarge</a><a class="close" href="#top">Close</a></figcaption>
+</figure>
+</section>
+<section class="col col--pick">
+  <span class="tag tag--pick">B, medium, recommended</span><h2>A guided first run</h2>
+  <p class="what">Four short steps after the loading screen, first visit only. Language is step 1. Returning players get the menu.</p>
+  <table class="counts"><tr><td>New player, clicks before the dive</td><td>4</td></tr><tr><td>Fields before the dive</td><td>3</td></tr><tr><td>Invite link, clicks</td><td>3</td></tr><tr><td>Returning player, clicks</td><td>1</td></tr><tr><td>Server change</td><td>none</td></tr><tr><td>Effort</td><td>M</td></tr></table>
+  <figure class="shot" id="b1">
+  <div class="frame"><div class="screen"><i class="kelp" style="left:6%;height:22%"></i><i class="kelp" style="left:9%;height:14%"></i><i class="kelp" style="left:88%;height:26%"></i><i class="kelp" style="left:92%;height:16%"></i><div class="dim"></div><div class="welcome"><div class="logo logo--center">DEEP HARVEST<small>DIVE INTO THE GDM YEAR</small></div>
+<p class="goal">Steer a small sub, find 5 hidden pieces and watch what GDM achieved in 2026. It takes about 10 minutes.</p>
+<p class="ask">Choose your language</p>
+<div class="langs"><span class="on">English</span><span>Español</span><span>Português</span></div>
+<span class="btn btn--big">Start</span>
+<p class="already">I already have a player: <span class="link">Log in</span></p></div><div class="steps"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><span>1 of 4</span></div></div></div>
+  <figcaption><span><b>B1 Welcome.</b> The goal in one sentence, the language, Start.</span><a class="open" href="#b1">Enlarge</a><a class="close" href="#top">Close</a></figcaption>
+</figure>
+  <figure class="shot" id="b2">
+  <div class="frame"><div class="screen"><i class="kelp" style="left:6%;height:22%"></i><i class="kelp" style="left:9%;height:14%"></i><i class="kelp" style="left:88%;height:26%"></i><i class="kelp" style="left:92%;height:16%"></i><div class="dim"></div><div class="center"><div class="card"><h2>Who is diving?</h2>
+<span class="label">Your name</span><div class="field">Ana Silva</div><p class="hint">This is how the scoreboard shows you.</p>
+<span class="label">Work email</span><div class="field">ana.silva<em>@syngenta.com</em></div>
+<span class="label">Password</span><div class="field">&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;</div><p class="hint">Make up a new one just for this game. 8 characters or more.</p>
+<div class="actions"><span class="btn btn--ghost">Back</span><span class="btn push">Create my player</span></div>
+<p class="hint hint--gap"><span class="link">Already played? Log in</span></p></div></div><div class="steps"><i class="done"></i><i class="on"></i><i class=""></i><i class=""></i><span>2 of 4</span></div></div></div>
+  <figcaption><span><b>B2 You.</b> Name, work email, password.</span><a class="open" href="#b2">Enlarge</a><a class="close" href="#top">Close</a></figcaption>
+</figure>
+  <figure class="shot" id="b3">
+  <div class="frame"><div class="screen"><i class="kelp" style="left:6%;height:22%"></i><i class="kelp" style="left:9%;height:14%"></i><i class="kelp" style="left:88%;height:26%"></i><i class="kelp" style="left:92%;height:16%"></i><div class="dim"></div><div class="center"><div class="card card--wide"><h2>Join your team</h2>
+<p class="lede">Your best dive adds to your team's total.</p>
+<div class="field field--ghost">Search for your team...</div><div class="rows">
+<div class="row"><span class="tile" style="background:#00a0be"></span><span class="name">Basel Gang</span><span class="num">16 of 20 members</span><span class="btn btn--small">Join</span></div>
+<div class="row"><span class="tile" style="background:#fb4593"></span><span class="name">Reef Raiders</span><span class="num">7 of 20 members</span><span class="btn btn--small">Join</span></div>
+<div class="row"><span class="tile" style="background:#7fca3f"></span><span class="name">Kelp Crew</span><span class="num">3 of 20 members</span><span class="btn btn--small">Join</span></div>
+<div class="row"><span class="tile" style="background:#ab2e78"></span><span class="name">Los Gauchos</span><span class="num">2 of 20 members</span><span class="btn btn--small">Join</span></div>
+</div>
+<div class="actions"><span>Your team is not here?</span><span class="btn btn--ghost">+ Create a new team</span></div>
+<p class="hint hint--gap">You can change team later from the team page.</p></div></div><div class="steps"><i class="done"></i><i class="done"></i><i class="on"></i><i class=""></i><span>3 of 4</span></div></div></div>
+  <figcaption><span><b>B3 Team.</b> Skipped when the player came from an invite link.</span><a class="open" href="#b3">Enlarge</a><a class="close" href="#top">Close</a></figcaption>
+</figure>
+  <figure class="shot" id="b4">
+  <div class="frame"><div class="screen"><i class="kelp" style="left:6%;height:22%"></i><i class="kelp" style="left:9%;height:14%"></i><i class="kelp" style="left:88%;height:26%"></i><i class="kelp" style="left:92%;height:16%"></i><div class="dim"></div><div class="howto"><h2>Your mission: discover our 2026</h2><div class="grid">
+<div class="box mission"><div class="art">MISSION ART (SAME IMAGE AS TODAY)</div><h3>Find the videos. Watch them all. <span class="pts">+1,000 each</span></h3>
+<p>Each of the 5 puzzle pieces hides a video on what GDM achieved in 2026. Watch each one to the end.</p>
+<p class="extras">Extra points: <span class="chip">Rings</span><span class="chip">Bugs</span><span class="chip">Challenges</span></p></div>
+<div class="side"><div class="box"><h3>Steer the sub</h3><div class="keys">
+<span><span class="cap">&uarr;</span><span class="cap">&darr;</span> Forward and back</span><span><span class="cap">&larr;</span><span class="cap">&rarr;</span> Turn</span>
+<span><span class="cap">W</span><span class="cap">S</span> Rise and dive</span><span><span class="cap">Space</span> Fire</span>
+<span><span class="cap">Drag</span> Look around</span><span><span class="cap">Esc</span> Pause</span></div></div>
+<div class="box"><h3>How you win</h3><p class="win">&#9654; Watch all 5 videos</p><p class="win">+ Grab extra points</p><p class="win">&#9786; Bring your team</p></div></div></div>
+<div class="foot"><span class="tile tile--s" style="background:#fb4593"></span>Diving as Ana Silva for Reef Raiders<span class="btn btn--ghost push">Back</span><span class="btn">Start my first dive</span></div></div><div class="steps"><i class="done"></i><i class="done"></i><i class="done"></i><i class="on"></i><span>4 of 4</span></div></div></div>
+  <figcaption><span><b>B4 How it works.</b> Today's How to play, as the last step.</span><a class="open" href="#b4">Enlarge</a><a class="close" href="#top">Close</a></figcaption>
+</figure>
+</section>
+<section class="col">
+  <span class="tag">C, bold</span><h2>Dive first, sign up at the first piece</h2>
+  <p class="what">One click to play as a guest. The game asks for the account when there are points to save.</p>
+  <table class="counts"><tr><td>New player, clicks before the dive</td><td>1</td></tr><tr><td>Fields before the dive</td><td>0 (3 later)</td></tr><tr><td>Invite link, clicks</td><td>2</td></tr><tr><td>Returning player, clicks</td><td>1</td></tr><tr><td>Server change</td><td>migration, guests</td></tr><tr><td>Effort</td><td>L</td></tr></table>
+  <figure class="shot" id="c1">
+  <div class="frame"><div class="screen"><i class="kelp" style="left:6%;height:22%"></i><i class="kelp" style="left:9%;height:14%"></i><i class="kelp" style="left:88%;height:26%"></i><i class="kelp" style="left:92%;height:16%"></i><div class="dim"></div><div class="pills"><span class="pill pill--lang">English &#9662;</span><span class="pill"><span class="bars"><i style="height:40%"></i><i style="height:100%"></i><i style="height:65%"></i></span>Deep Harvest Song <kbd>M</kbd></span></div><div class="welcome"><div class="logo logo--center">DEEP HARVEST<small>DIVE INTO THE GDM YEAR</small></div>
+<p class="goal">Steer a small sub, find 5 hidden pieces and watch what GDM achieved in 2026.</p>
+<span class="btn btn--big">Play</span>
+<p class="already">I already have a player: <span class="link">Log in</span></p></div></div></div>
+  <figcaption><span><b>C1 Welcome.</b> One button. The language pill top right.</span><a class="open" href="#c1">Enlarge</a><a class="close" href="#top">Close</a></figcaption>
+</figure>
+  <figure class="shot" id="c2">
+  <div class="frame"><div class="screen"><i class="kelp" style="left:6%;height:22%"></i><i class="kelp" style="left:9%;height:14%"></i><i class="kelp" style="left:88%;height:26%"></i><i class="kelp" style="left:92%;height:16%"></i><div class="hud-score">SCORE 0</div><div class="hud-pieces"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i></div>
+<div class="piece"></div><div class="boat"></div>
+<div class="coach"><span class="cap">&uarr;</span><span>Press the Up arrow to move<small>Hint 1 of 4. The next one comes when you use this key.</small></span></div>
+<div class="note">Guest dive. No account yet.</div></div></div>
+  <figcaption><span><b>C2 In the dive.</b> The coach teaches one key at a time.</span><a class="open" href="#c2">Enlarge</a><a class="close" href="#top">Close</a></figcaption>
+</figure>
+  <figure class="shot" id="c3">
+  <div class="frame"><div class="screen"><i class="kelp" style="left:6%;height:22%"></i><i class="kelp" style="left:9%;height:14%"></i><i class="kelp" style="left:88%;height:26%"></i><i class="kelp" style="left:92%;height:16%"></i><div class="hud-score">SCORE 1,000</div><div class="dim"></div><div class="center"><div class="card card--wide">
+<h2>Piece 1 of 5 found. <span class="gain">+1,000</span></h2>
+<p class="lede">Save your points and get on the scoreboard.</p>
+<div class="inline"><span class="label">Your name</span><div class="field">Ana Silva</div>
+<span class="label">Work email</span><div class="field">ana.silva<em>@syngenta.com</em></div>
+<span class="label">Password</span><div class="field">&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;</div>
+<span class="label">Your team</span><div class="field field--ghost">Search or pick... &nbsp;&#9662;</div></div>
+<p class="hint hint--inset"><span class="link">+ Create a new team</span></p>
+<div class="actions"><span class="btn btn--ghost">Later</span><span class="btn push">Save my points</span></div></div></div></div></div>
+  <figcaption><span><b>C3 Save your points.</b> After the first video. Later keeps the dive going.</span><a class="open" href="#c3">Enlarge</a><a class="close" href="#top">Close</a></figcaption>
+</figure>
+</section>
+</div>
+
+<h2 class="band">One screen in three languages (B2)</h2>
+<p class="lead">Spanish and Portuguese run about 20 to 25 percent longer than English. The new screens are drawn with that room. The translations here are drafts for a native reader to check.</p>
+<div class="trio">
+  <figure class="shot" id="l-en">
+  <div class="frame"><div class="screen"><i class="kelp" style="left:6%;height:22%"></i><i class="kelp" style="left:9%;height:14%"></i><i class="kelp" style="left:88%;height:26%"></i><i class="kelp" style="left:92%;height:16%"></i><div class="dim"></div><div class="center"><div class="card"><h2>Who is diving?</h2>
+<span class="label">Your name</span><div class="field">Ana Silva</div><p class="hint">This is how the scoreboard shows you.</p>
+<span class="label">Work email</span><div class="field">ana.silva<em>@syngenta.com</em></div>
+<span class="label">Password</span><div class="field">&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;</div><p class="hint">Make up a new one just for this game. 8 characters or more.</p>
+<div class="actions"><span class="btn btn--ghost">Back</span><span class="btn push">Create my player</span></div>
+<p class="hint hint--gap"><span class="link">Already played? Log in</span></p></div></div><div class="steps"><i class="done"></i><i class="on"></i><i class=""></i><i class=""></i><span>2 of 4</span></div></div></div>
+  <figcaption><span><b>English.</b> </span><a class="open" href="#l-en">Enlarge</a><a class="close" href="#top">Close</a></figcaption>
+</figure>
+  <figure class="shot" id="l-es">
+  <div class="frame"><div class="screen"><i class="kelp" style="left:6%;height:22%"></i><i class="kelp" style="left:9%;height:14%"></i><i class="kelp" style="left:88%;height:26%"></i><i class="kelp" style="left:92%;height:16%"></i><div class="dim"></div><div class="center"><div class="card"><h2>¿Quién se sumerge?</h2>
+<span class="label">Tu nombre</span><div class="field">Ana Silva</div><p class="hint">Así apareces en la tabla de puntos.</p>
+<span class="label">Correo del trabajo</span><div class="field">ana.silva<em>@syngenta.com</em></div>
+<span class="label">Contraseña</span><div class="field">&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;</div><p class="hint">Inventa una nueva solo para este juego. 8 caracteres o más.</p>
+<div class="actions"><span class="btn btn--ghost">Atrás</span><span class="btn push">Crear mi jugador</span></div>
+<p class="hint hint--gap"><span class="link">¿Ya jugaste? Inicia sesión</span></p></div></div><div class="steps"><i class="done"></i><i class="on"></i><i class=""></i><i class=""></i><span>2 de 4</span></div></div></div>
+  <figcaption><span><b>Español.</b> </span><a class="open" href="#l-es">Enlarge</a><a class="close" href="#top">Close</a></figcaption>
+</figure>
+  <figure class="shot" id="l-pt">
+  <div class="frame"><div class="screen"><i class="kelp" style="left:6%;height:22%"></i><i class="kelp" style="left:9%;height:14%"></i><i class="kelp" style="left:88%;height:26%"></i><i class="kelp" style="left:92%;height:16%"></i><div class="dim"></div><div class="center"><div class="card"><h2>Quem vai mergulhar?</h2>
+<span class="label">Seu nome</span><div class="field">Ana Silva</div><p class="hint">É assim que você aparece no placar.</p>
+<span class="label">E-mail do trabalho</span><div class="field">ana.silva<em>@syngenta.com</em></div>
+<span class="label">Senha</span><div class="field">&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;</div><p class="hint">Crie uma nova só para este jogo. 8 caracteres ou mais.</p>
+<div class="actions"><span class="btn btn--ghost">Voltar</span><span class="btn push">Criar meu jogador</span></div>
+<p class="hint hint--gap"><span class="link">Já jogou? Entre na sua conta</span></p></div></div><div class="steps"><i class="done"></i><i class="on"></i><i class=""></i><i class=""></i><span>2 de 4</span></div></div></div>
+  <figcaption><span><b>Português (Brasil).</b> </span><a class="open" href="#l-pt">Enlarge</a><a class="close" href="#top">Close</a></figcaption>
+</figure>
+</div>
+
+<h2 class="band">B1 when the player came from an invite link</h2>
+<div class="trio">
+  <figure class="shot" id="b1i">
+  <div class="frame"><div class="screen"><i class="kelp" style="left:6%;height:22%"></i><i class="kelp" style="left:9%;height:14%"></i><i class="kelp" style="left:88%;height:26%"></i><i class="kelp" style="left:92%;height:16%"></i><div class="dim"></div><div class="welcome"><div class="logo logo--center">DEEP HARVEST<small>DIVE INTO THE GDM YEAR</small></div>
+<p class="goal"><span class="invited"><span class="tile" style="background:#fb4593"></span><span><b>Reef Raiders</b> invited you to their team.</span></span><br>Steer a small sub, find 5 hidden pieces and watch what GDM achieved in 2026. It takes about 10 minutes.</p>
+<p class="ask">Choose your language</p>
+<div class="langs"><span class="on">English</span><span>Español</span><span>Português</span></div>
+<span class="btn btn--big">Start</span>
+<p class="already">I already have a player: <span class="link">Log in</span></p></div><div class="steps"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><span>1 of 4</span></div></div></div>
+  <figcaption><span><b>B1 with an invite.</b> The team is named on the first screen. Step 3 is skipped.</span><a class="open" href="#b1i">Enlarge</a><a class="close" href="#top">Close</a></figcaption>
+</figure>
+</div>
+
+<p class="end">Colours come from <code>docs/brand-palette.md</code> and the tokens in <code>src/styles.css</code> (water #0b6a8f, frame #334c56, accent #ffaa00, ink #04141f). Fonts are the game's two system stacks. This file makes no outside request.</p>
+</body>
+</html>
