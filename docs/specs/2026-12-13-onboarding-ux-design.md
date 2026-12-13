@@ -1,7 +1,31 @@
 # Deep Harvest: an easier start for players who are not gamers
 
-Status: design proposal for Enrique's review, 2026-12-13. No code written. Based on `plan-2` at
-6359a18. Mockups: `docs/specs/2026-12-13-onboarding-ux-mockups.html` (open it in a browser).
+Status: approved 2026-12-13. Enrique picked Alternative B, the guided first run ("B, guided first
+run"), with English, Spanish and Portuguese (Brazil); the logo and images stay the same. Based on
+`plan-2` at 6359a18. Mockups: `docs/specs/2026-12-13-onboarding-ux-mockups.html`. The decisions
+table below overrides the body where they differ.
+
+
+## Decisions taken for the build
+
+Enrique chose B and named the three languages. The open questions of section 7 he did not answer;
+the build takes the calls made there, recorded as rulings he can reverse at the stop.
+
+| # | Question | Taken for the build | Kind |
+| --- | --- | --- | --- |
+| 0 | Which alternative | B, the guided first run, with the fixes of 2.3 inside it. A and C are not built | Enrique, 2026-12-13 |
+| 0b | Languages | English, Spanish, Portuguese (Brazil). Logo and images unchanged | Enrique, 2026-12-13 |
+| 1 | Email and password before playing | Kept as today | Ruling O1 |
+| 2 | Team before the first dive | Required, as today | Ruling O2 |
+| 3 | Intro video | Plays on every dive from the title, as today | Ruling O3 |
+| 4 | How to play | Part of the first dive only; from the menu after that | Ruling O4 |
+| 5 | Where the language lives | In the browser only; no migration | Ruling O5 |
+| 6 | An invitee after the account | Straight to How it works and the first dive | Ruling O6 |
+| 7 | Drop-off numbers | Not needed for B; not pulled | Ruling O7 |
+| 8 | Quiz, news, videos | Stay English, with one line saying so in Spanish and Portuguese | Ruling O8 |
+| 9 | Now or next edition | Built for the running event | Ruling O9 |
+| 10 | Who writes Spanish and Portuguese | Claude drafts both. Enrique reads the Spanish. A native reader for the Portuguese is raised again before any deploy | Ruling O10, open part Enrique's |
+| 11 | Server | No migration, no new function file; 10 function files stay 10 | Ruling O11 |
 
 ## Why
 
