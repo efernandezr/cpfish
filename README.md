@@ -34,6 +34,28 @@ Content is Syngenta Internal.
 
 The full block map is `docs/system-map.md`.
 
+## Languages and the first run
+
+The game speaks English, Spanish (tú) and Portuguese (Brazil, você). The
+language comes from `?lang=es` (or `en`, `pt-BR`) in the address, then the
+player's last choice, then the browser's languages, then English. A language
+pill on the title and the team page changes it and reloads the page in about a
+second. The admin page stays English, and so do the quiz questions, news and
+video titles. The Spanish and Portuguese texts are drafts until a native reader
+checks them; Portuguese needs that read before any deploy.
+
+Every string lives in `src/ui/lang/` (`en.js`, `es.js`, `pt-BR.js`) and reaches
+the screens through `src/ui/copy.js`. A new player-facing string goes into all
+three dictionaries.
+
+A new player meets a guided first run after the loading screen: step 1 Welcome
+(language and Log in), step 2 You (name, email, password), step 3 Team (pick or
+create one) and step 4 How it works, then the first dive. A player who came by
+an invite link skips step 3 and joins the invited team right after the account.
+A browser that has already seen a player with a team goes straight to the
+title. The Account card opens on Register for a browser that never held a
+player, and on Log in otherwise.
+
 ## Hosting today
 
 Vercel serves the static files and the functions (`vercel.json`; the
