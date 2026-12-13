@@ -9,6 +9,6 @@ export function loadingDone(elapsedSec, ready, { minSec }) {
 // 0 to 1, never going back.
 export function loadingProgress(elapsedSec, ready, loading) {
   if (loadingDone(elapsedSec, ready, loading)) return 1;
-  const t = Math.min(Math.max(elapsedSec / loading.minSec, 0), 1);
+  const t = loading.minSec > 0 ? Math.min(Math.max(elapsedSec / loading.minSec, 0), 1) : 1;
   return loading.holdAt * (1 - (1 - t) * (1 - t));
 }

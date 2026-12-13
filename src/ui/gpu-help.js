@@ -25,10 +25,10 @@ export function showSoftwareBanner(root, { doc = document } = {}) {
   banner.className = 'gpu-banner';
   banner.setAttribute('role', 'status');
   const text = doc.createElement('span');
-  text.textContent = GPU_COPY.softwareBanner;
+  text.className = 'gpu-banner__text';
   const dismiss = doc.createElement('button');
   dismiss.type = 'button';
-  dismiss.textContent = GPU_COPY.dismiss;
+  dismiss.className = 'gpu-banner__dismiss';
   dismiss.addEventListener(
     'click',
     () => {
@@ -38,7 +38,14 @@ export function showSoftwareBanner(root, { doc = document } = {}) {
     { once: true },
   );
   banner.append(text, dismiss);
+  relabelSoftwareBanner(banner);
   root.classList.add('has-gpu-banner');
   root.append(banner);
   return banner;
+}
+
+// The banner's words in the language in force (a language change, Task 11b).
+export function relabelSoftwareBanner(banner) {
+  banner.querySelector('.gpu-banner__text').textContent = GPU_COPY.softwareBanner;
+  banner.querySelector('.gpu-banner__dismiss').textContent = GPU_COPY.dismiss;
 }

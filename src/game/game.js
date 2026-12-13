@@ -27,7 +27,6 @@ import { preloadIntro, playIntro } from '../ui/intro-video.js';
 import { titleCameraPose } from './title-camera.js';
 import { createBloom, startBloom, stepBloom, bloomAmount } from './bloom.js';
 import { createNotes, stepNotes, alertTriggers } from './notes.js';
-import { nearScreen } from './projector-frames.js';
 import { createRenderer, fitToWindow, setRendererDetail } from '../scene/renderer.js';
 import { createEnvironment } from '../scene/environment.js';
 import { createSubModel } from '../scene/sub-model.js';
@@ -50,6 +49,8 @@ import { showCard } from '../ui/cards.js';
 import { showEndCard } from '../ui/end-card.js';
 import { showQuizCard } from '../ui/quiz-card.js';
 import { showTitleScreen } from '../ui/title-screen.js';
+import { switchLanguage } from '../ui/language-switch.js';
+import { language, onLanguageChange } from '../ui/lang/index.js';
 import { createKeysFigure } from '../ui/keys-figure.js';
 import { createDiveRadio } from '../ui/dive-radio.js';
 import { createSoundButton } from '../ui/sound-button.js';
@@ -60,13 +61,18 @@ import { showTeamPicker } from '../ui/team-picker.js';
 import { showInviteCard } from '../ui/invite-card.js';
 import { takeJoinCode, inviteState } from './invite.js';
 import { showHowToPlay } from '../ui/how-to-play.js';
+import { createFirstRunShell } from '../ui/first-run.js';
+import { showWelcome } from '../ui/first-run-welcome.js';
+import { showYou } from '../ui/first-run-you.js';
+import { showTeamStep } from '../ui/first-run-team.js';
+import { FIRST_RUN_STEPS, firstRunStart, afterAccount, teamNote, afterTeam, accountTab, howToPlayFirst, opensTitleAtOnce, joinOutcome, afterJoin } from './first-run.js';
 import { createNewsDrawer } from '../ui/news-drawer.js';
 import { teamTile, teamTileSvg } from '../ui/team-icons.js';
 import { copyText, showCopied, LINK_ICON } from '../ui/share.js';
 import { titleView } from './title-state.js';
 import { bridgeView } from './bridge-state.js';
 import { createComms, newDive, receiveEvents, stepComms, defaultComms } from './comms.js';
-import { browserStorage, browserSession, loadMe, saveMe, clearMe, loadInvite, saveInvite, clearInvite } from '../net/session.js';
+import { browserStorage, browserSession, loadMe, saveMe, clearMe, loadInvite, saveInvite, clearInvite, loadFirstRunMark, saveFirstRunMark } from '../net/session.js';
 import { createApi } from '../net/api.js';
 import { createReporter, finishOutcome } from '../net/reporter.js';
 import { dropCheckpoint, loadCheckpoints, staleCheckpoints, writeCheckpoint } from '../net/checkpoint.js';
@@ -94,6 +100,8 @@ import {
   lastDiveNotice,
   shareDiveText,
   SEASON_COPY,
+  opensOnLine,
+  closedOnLine,
 } from '../ui/copy.js';
 
 const STILL = { forward: 0, turn: 0, vertical: 0, fire: false };
@@ -101,9 +109,9 @@ const controlsFigure = () => createKeysFigure(CONTROLS_KEYS, CONTROLS_FIGURE_LAB
 const NO_DRAG = { active: false, deltaX: 0, deltaY: 0 };
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-// The crew radio's two lists: tips and facts on a timer, alerts on their trigger.
-const TIMED_NOTES = DIVE_NOTES.filter((note) => !note.trigger);
-const ALERT_NOTES = DIVE_NOTES.filter((note) => note.trigger);
+// The crew radio's two lists: tips and facts on a timer, alerts on their trigger. Made again on a
+// language change (DIVE_NOTES is rebuilt then); the schedule keys the notes by id.
+const splitNotes = () => ({ timed: DIVE_NOTES.filter((note) => !note.trigger), alerts: DIVE_NOTES.filter((note) => note.trigger) });
 
 // Wires input, rules, scene and UI. The rules live in the pure modules; this file only connects them.
 export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
@@ -115,7 +123,6 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
 
   const environment = createEnvironment(scene, config);
   // The projector's images load once, the first time the sub comes near the screen (spec 5.2).
-  let projectorLoading = false;
   environment.projector?.setReducedMotion(reducedMotion);
   environment.setReducedMotion(reducedMotion);
   const subModel = createSubModel(config.floor, config.subModel, {
@@ -176,6 +183,7 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
     brandMarks: { virestina: config.brand.virestinaMark },
     reducedMotion,
   });
+  let diveNotes = splitNotes();
   // The sound (Plan 4i): the song and the water behind one mode, src/audio/sound.js.
   const sound = createSound({ song: SEA_THEME, jingle: JINGLE_THEME }, config.audio);
   // Created as the loading screen fades (start below), with the title screen.
@@ -188,6 +196,32 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
   // is the copy kept from the last answer, or null, and Start plays a practice dive).
   const storage = browserStorage();
   let account = { mode: 'offline', me: loadMe(storage, config.net.storageKeys.me) };
+
+  // A language change, live (Task 11b): from the title's pill or step 1 of the first run. The
+  // switch stores the choice, sets <html lang> and calls setLanguage; copy.js rebuilds first, then
+  // the listener below redraws the screens built at boot, and the title or the first-run shell,
+  // while open, redraw themselves. No reload, no loading screen.
+  const changeLanguage = (code) => switchLanguage(code, { storage, location: window.location, history: window.history, doc: document, languages: config.languages });
+  onLanguageChange(() => {
+    diveNotes = splitNotes();
+    hud.relabel(CONTROLS_LINE);
+    radio.relabel();
+    soundButton?.relabel();
+    news?.relabel();
+  });
+
+  // The first run (onboarding spec 4.1): four steps after the loading screen for a browser with no
+  // player yet. bootMe: the copy of `me` kept from the last visit, read before any answer;
+  // heldPlayer: this browser once held a player; marked: the browser's first-run mark, written
+  // whenever a player with a team is seen and at every dive start (PF9).
+  const bootMe = account.me;
+  let heldPlayer = Boolean(bootMe?.player);
+  let marked = loadFirstRunMark(storage, config.net.storageKeys.firstRun);
+  function markFirstRun() {
+    saveFirstRunMark(storage, config.net.storageKeys.firstRun);
+    marked = true;
+  }
+  if (bootMe?.player && bootMe?.team) markFirstRun();
 
   // An invite link (team invites spec, Game (title flow)): a ?join= code is kept in this tab's
   // sessionStorage, so a reload or Log in keeps it, and leaves the address bar at once. The next
@@ -227,7 +261,7 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
   // or null between dives. endScreen: the open End card (src/ui/end-card.js), whose status line
   // follows the finish. sentFinish: the breakdown and score the last finish carried, so a bonus
   // dive (Plan 4c) re-sends only when the counts changed. titleNotice: a ranked finish from an
-  // earlier visit, shown once on the title.
+  // earlier visit, shown once on the title (a function that words it in the language in force).
   let dive = null;
   let endScreen = null;
   let sentFinish = null;
@@ -434,6 +468,8 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
   // A new dive asks the server for a run (Plan 3). The tank never waits for the answer: the dive's
   // events wait on `started`, and a dive the server never started plays as a practice run.
   function beginDive() {
+    // Any dive start marks the browser: the first run never shows here again (PF9).
+    markFirstRun();
     startQuiz();
     hud.setBridge(diveView());
     const current = { started: null, runId: null, mode: 'starting', pending: false, result: null };
@@ -479,8 +515,9 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
     // dive that Restart began.
     // Matched on the counts too: a bonus dive's earlier finish may answer first.
     if (leaving && leaving.dive.runId === item.runId && leaving.key === JSON.stringify(item.event.breakdown) && !(dive && dive.runId === item.runId)) {
-      const line = result.state === 'ranked' && result.rank !== null ? lastDiveNotice(result) : null;
-      if (line && dive) hud.showToast(line, 'notice');
+      // The title's line as a function, so a language change words it again (Task 11b).
+      const line = result.state === 'ranked' && result.rank !== null ? () => lastDiveNotice(result) : null;
+      if (line && dive) hud.showToast(line(), 'notice');
       leaving.resolve(line);
       leaving = null;
       return;
@@ -491,7 +528,7 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
       dive.result = result;
       showEndStatus(dive);
     } else if (result.state === 'ranked' && result.rank !== null && !(dive && dive.runId === item.runId)) {
-      titleNotice = lastDiveNotice(result);
+      titleNotice = () => lastDiveNotice(result);
     }
   }
 
@@ -542,6 +579,8 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
     if (answer.status === 200 && answer.body?.player) {
       account = { mode: 'in', me: answer.body };
       saveMe(storage, key, answer.body);
+      heldPlayer = true;
+      if (answer.body.team) markFirstRun();
     } else if (answer.status === 401 && answer.body?.error === 'auth') {
       account = { mode: 'out', me: { player: null, team: null, settings: answer.body.settings, news: answer.body.news, support: answer.body.support, quiz: answer.body.quiz } };
       clearMe(storage, key);
@@ -563,10 +602,7 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
   // Before How to play (spec 4.9): an offline Start plays a practice dive; logged out, the Account
   // card; without a team, Pick a team. Resolves false when the player backs out of either.
   async function readyToDive() {
-    if (account.mode === 'out') {
-      if (!(await showAccountScreen(uiRoot, { api, config, supportEmail: account.me?.support?.email ?? null }))) return false;
-      await refreshAccount();
-    }
+    if (account.mode === 'out' && !(await openAccountCard())) return false;
     // The window closed while the title was open (Start was live then): back to the title.
     if (!titleView(account).startEnabled) return false;
     while (account.mode === 'in' && !account.me.team) {
@@ -577,18 +613,47 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
     return account.mode !== 'out';
   }
 
+  // The Account card on a tab, then a fresh `me` when a player came back (resolves true then).
+  // The default tab is Register for a browser that never held a player (spec 2.3), else Log in.
+  async function openAccountCard(tab = accountTab({ marked, heldPlayer })) {
+    const done = await showAccountScreen(uiRoot, { api, config, supportEmail: account.me?.support?.email ?? null, tab });
+    if (!done) return false;
+    await refreshAccount();
+    return true;
+  }
+
+  // The pending ?join= code is used up: gone from memory and from this tab's sessionStorage.
+  function clearPendingInvite() {
+    pendingInvite = null;
+    clearInvite(tabStorage, inviteKey);
+  }
+
+  // The one join by an invite code (the invite card and step 2 of the first run): the outcome from
+  // src/game/first-run.js, a fresh `me` when the player is in a team now, and the code cleared
+  // unless the server was out of reach (then it stays for a later title).
+  async function joinWithCode(code) {
+    const outcome = joinOutcome(await api.joinByCode(code));
+    if (outcome === 'joined' || outcome === 'in-team') await refreshAccount();
+    if (outcome !== 'offline') clearPendingInvite();
+    return outcome;
+  }
+
   // The invite card for a pending ?join= code (team invites spec): the invite preview (no session
   // needed), then the card for its state (src/game/invite.js). Log in opens the Account card and
-  // works the state out again with the fresh account; Join joins by the code and asks `me` again.
-  // The code is cleared once the card is answered. Offline, or with the server out of reach, the
-  // code stays for a later title.
+  // works the state out again with the fresh account: a player who can join now joins at once, with
+  // no second card (onboarding spec 2.3); any other state shows the card again. Join joins by the
+  // code; a refused join shows the card again in the refusal's state. The code is cleared once the
+  // card is answered. Offline, or with the server out of reach, the code stays for a later title.
+  // Resolves 'joined' when a join followed an Account card this call opened (decision 6), else
+  // undefined.
   async function runInvite() {
     const code = pendingInvite;
-    if (!code || account.mode === 'offline') return;
+    if (!code || account.mode === 'offline') return undefined;
     const answer = await api.invite(code);
-    if (answer.status !== 200 && answer.status !== 404) return;
+    if (answer.status !== 200 && answer.status !== 404) return undefined;
     const preview = answer.status === 200 ? answer.body?.team ?? null : null;
     let state = inviteState({ account, preview });
+    let signedIn = false;
     for (;;) {
       const choice = await showInviteCard(uiRoot, {
         team: preview,
@@ -598,36 +663,51 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
         teams: config.teams,
       });
       if (choice === 'login') {
-        if (await showAccountScreen(uiRoot, { api, config, supportEmail: account.me?.support?.email ?? null })) await refreshAccount();
+        if (await openAccountCard()) signedIn = true;
         state = inviteState({ account, preview });
-        continue;
-      }
-      if (choice !== 'join') break;
-      const joined = await api.joinByCode(code);
-      if (joined.status === 0) return;
-      if (joined.status === 200 && joined.body?.team) {
-        await refreshAccount();
+        if (state !== 'join') continue;
+      } else if (choice !== 'join') {
         break;
       }
-      const error = joined.body?.error;
-      if (error === 'in-team') await refreshAccount();
-      const next = { 'in-team': 'in-team', full: 'full', team: 'unknown' }[error];
-      if (!next) break;
-      state = next;
+      const outcome = await joinWithCode(code);
+      if (outcome === 'joined') return signedIn ? 'joined' : undefined;
+      if (outcome === 'offline') return undefined;
+      state = outcome;
     }
-    pendingInvite = null;
-    clearInvite(tabStorage, inviteKey);
+    clearPendingInvite();
+    return undefined;
   }
 
-  // The How to play screen (revision 8a, src/ui/how-to-play.js) in one of its three states; the
-  // player line shows for a logged-in player in a team, nothing for a practice dive.
-  function howToPlay(state) {
+  // The How to play screen (revision 8a, src/ui/how-to-play.js) in one of its four states; the
+  // player line shows for a logged-in player in a team, nothing for a practice dive. extra: the
+  // first-run state's progress and closedLine.
+  function howToPlay(state, extra = {}) {
     const { player, team } = account.mode === 'in' ? (account.me ?? {}) : {};
-    return showHowToPlay(uiRoot, { state, player: player ?? null, team: team ?? null, config });
+    return showHowToPlay(uiRoot, { state, player: player ?? null, team: team ?? null, config, ...extra });
   }
 
-  // Title screen, then How to play. Start plays after the screen's Dive in; Back or Escape there
-  // returns to the menu (Plan 4e decision 3). How to play from the menu shows the same screen:
+  // START DIVE from the title: an account and a team when they are missing (readyToDive), How to
+  // play before the first dive only (onboarding decision 4), then the intro and the dive. The flow
+  // goes to `howto` first in every case, because `title` has no `intro` event. Resolves true once
+  // the dive has begun, false when the player backed out (the flow is back on the menu).
+  // markedAtStart: the mark as it was before an invite's account marked the browser (default: now).
+  async function diveFromTitle({ markedAtStart = marked } = {}) {
+    // Read before readyToDive, whose refresh may mark the browser (P10).
+    const showHowTo = howToPlayFirst({ marked: markedAtStart });
+    applyFlow(sendFlow(flow, 'howto'));
+    // The intro loads while the player picks a team and reads How to play (spec 4.2).
+    if (!introVideo) introVideo = preloadIntro(config.intro);
+    if (!(await readyToDive()) || (showHowTo && (await howToPlay('first-dive')) !== 'dive')) {
+      applyFlow(sendFlow(flow, 'menu'));
+      return false;
+    }
+    await introThenRun();
+    return true;
+  }
+
+  // Title screen. START DIVE goes through diveFromTitle (How to play before the first dive only,
+  // onboarding decision 4); Back or Escape there returns to the menu (Plan 4e decision 3). How to
+  // play from the menu shows the same screen:
   // logged in, its Dive in starts a dive as Start does (revision 8a, Enrique 2026-10-05); logged
   // out, its Log in opens the Account card and comes back to the menu. Start asks for an account and a team first when they are missing (Plan 4);
   // Back there returns to the title. "Not you? Log out" ends the session and shows the title again;
@@ -637,15 +717,24 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
   // first (runInvite).
   // noticeReady (partial dives): a promise of the line for the dive just left, shown when the
   // server answers its finish; only the first title of this call shows it.
-  async function openTitle({ noticeReady = null } = {}) {
+  // accountReady: the load's first `me` answer (begin), standing in for this call's first ask, so a
+  // load asks for `me` once; later titles (Main menu and so on) ask again.
+  async function openTitle({ noticeReady = null, accountReady = null } = {}) {
+    let firstReady = accountReady;
     // A pending invite runs once per call, before the title, so the title opens with the account
-    // the card left (the title shows what accountReady resolves).
+    // the card left (the title shows what accountReady resolves). runInvite asks `me` again
+    // whenever it changed the account, so the first title then shows the account as it stands.
     if (pendingInvite) {
-      await refreshAccount();
-      await runInvite();
+      await (firstReady ?? refreshAccount());
+      // An invitee who just made or logged into an account goes on to How to play (first run),
+      // the intro and the dive with no title between (decision 6); a back-out falls through.
+      const markedAtStart = marked;
+      if ((await runInvite()) === 'joined' && (await diveFromTitle({ markedAtStart }))) return;
+      if (firstReady) firstReady = Promise.resolve(account);
     }
     for (;;) {
-      const ready = refreshAccount();
+      const ready = firstReady ?? refreshAccount();
+      firstReady = null;
       news?.show('panel', latestNewsId());
       ready.then(() => news?.setLatest(latestNewsId()));
       const choice = await showTitleScreen(uiRoot, {
@@ -657,8 +746,9 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
         account,
         accountReady: ready,
         noticeReady,
-        greeting: SEASON_COPY[config.seasonal?.name]?.greeting ?? null,
+        greeting: SEASON_COPY[config.seasonal?.name]?.greeting ? () => SEASON_COPY[config.seasonal.name].greeting : null,
         board: { load: (view) => api.leaderboard(view) },
+        language: { current: language, onPick: changeLanguage },
         config,
       });
       titleNotice = null;
@@ -674,28 +764,16 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
         continue;
       }
       if (choice === 'login' || choice === 'register') {
-        if (await showAccountScreen(uiRoot, { api, config, supportEmail: account.me?.support?.email ?? null, tab: choice })) await refreshAccount();
+        await openAccountCard(choice);
+        continue;
+      }
+      if (choice === 'start') {
+        if (await diveFromTitle()) return;
         continue;
       }
       applyFlow(sendFlow(flow, 'howto'));
-      if (choice === 'start') {
-        // The intro loads while the player picks a team and reads How to play (spec 4.2).
-        if (!introVideo) introVideo = preloadIntro(config.intro);
-        if (!(await readyToDive())) {
-          applyFlow(sendFlow(flow, 'menu'));
-          continue;
-        }
-        if ((await howToPlay('first-dive')) !== 'dive') {
-          applyFlow(sendFlow(flow, 'menu'));
-          continue;
-        }
-        await introThenRun();
-        return;
-      }
       const pick = await howToPlay(account.mode === 'out' ? 'menu-out' : 'menu-in');
-      if (pick === 'login') {
-        if (await showAccountScreen(uiRoot, { api, config, supportEmail: account.me?.support?.email ?? null, tab: pick })) await refreshAccount();
-      }
+      if (pick === 'login') await openAccountCard(pick);
       if (pick === 'dive') {
         if (!introVideo) introVideo = preloadIntro(config.intro);
         if (await readyToDive()) {
@@ -705,6 +783,125 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
       }
       applyFlow(sendFlow(flow, 'menu'));
     }
+  }
+
+  // The first screen after the loading screen (onboarding spec 4.1). A browser whose kept `me` holds
+  // a player with a team opens the title at once, before `me` answers; any other waits for the
+  // first answer, and firstRunStart picks the title or the first run (step 1, or step 3 for a
+  // logged-in player with no team).
+  async function begin(firstAnswer) {
+    if (opensTitleAtOnce(bootMe)) return openTitle({ accountReady: firstAnswer });
+    await firstAnswer;
+    const path = firstRunStart({ mode: account.mode, hasTeam: Boolean(account.me?.team), marked, heldPlayer });
+    if (path === 'title') return openTitle({ accountReady: firstAnswer });
+    return runFirstRun(path);
+  }
+
+  // The first run (onboarding spec 4.2 and 4.3): Welcome, You and Team in one full-screen layer
+  // over the live tank (src/ui/first-run.js) while the flow stays on the title, then How it works
+  // (How to play's first-run state, step 4) and the first dive. path: 'welcome' or 'team'. The
+  // rules for each turn are in src/game/first-run.js. A pending ?join= code: step 1 names the team
+  // for a guest, and the join follows the account at once (step 3 skipped, decision 6).
+  async function runFirstRun(path) {
+    const markedAtStart = marked;
+    let note = null;
+    let step = path;
+    // The invite's preview (its team, or null) and whether the code names no team (a 404).
+    let preview = null;
+    let inviteGone = false;
+    let invited = null;
+    if (path === 'team' && pendingInvite) {
+      // A logged-in player with no team: the invite card in its join state first.
+      await runInvite();
+      if (account.me?.team) step = afterTeam({ marked: markedAtStart });
+    } else if (path === 'welcome' && pendingInvite) {
+      const answer = await api.invite(pendingInvite);
+      if (answer.status === 200) preview = answer.body?.team ?? null;
+      else if (answer.status === 404) inviteGone = true;
+      if (preview && inviteState({ account, preview }) === 'login') invited = preview;
+    }
+    // Made after the invite card, so no empty panel waits under it. A language change keeps the
+    // shell open on its step and flips the card (Task 11b).
+    const shell = createFirstRunShell(uiRoot, { reducedMotion, flipMs: config.languages.flipMs });
+    let view = 'register';
+    let draft = null;
+    for (;;) {
+      if (step === 'welcome') {
+        const picked = await showWelcome(shell, { current: language, languages: config.languages, invited, config, onLanguage: changeLanguage });
+        view = picked.action === 'login' ? 'login' : 'register';
+        step = 'you';
+        continue;
+      }
+      if (step === 'you') {
+        const result = await showYou(shell, { api, config, supportEmail: account.me?.support?.email ?? null, view, draft });
+        if (result.back) {
+          draft = result.draft;
+          step = 'welcome';
+          continue;
+        }
+        await refreshAccount();
+        const invite = pendingInvite ? (inviteGone ? 'unknown' : preview ? inviteState({ account, preview }) : null) : null;
+        const next = afterAccount({ hasTeam: Boolean(account.me?.team), invite });
+        if (next === 'join') {
+          const joined = afterJoin(await joinWithCode(pendingInvite), { markedAtStart });
+          note = joined.note;
+          step = joined.next;
+        } else if (next === 'team') {
+          note = teamNote(invite);
+          // A code that is gone or refused is used up; one whose preview failed for the network
+          // stays for a later title.
+          if (invite === 'unknown' || invite === 'full') clearPendingInvite();
+          step = 'team';
+        } else {
+          // 'title': a Log in that found a team. 'invite-card': the title's prelude shows the
+          // invite card (in-team or member) with the code still pending.
+          step = 'title';
+        }
+        continue;
+      }
+      if (step === 'team') {
+        const result = await showTeamStep(shell, {
+          api,
+          teams: config.teams,
+          maxMembers: account.me?.settings?.maxTeamMembers ?? config.teams.maxMembers,
+          note,
+        });
+        if (result.back) {
+          step = 'title';
+          continue;
+        }
+        await refreshAccount();
+        step = afterTeam({ marked: markedAtStart });
+        continue;
+      }
+      shell.close();
+      if (step === 'howto') return firstRunHowTo();
+      return openTitle();
+    }
+  }
+
+  // Step 4, How it works: How to play in its first-run state with the progress line. Its Start my
+  // first dive plays the intro and the dive (beginDive marks the browser). Outside the open window
+  // (an admin keeps Start, as on the title) the title's opens on or closed on line and Go to the
+  // menu; Back and Escape go to the menu too, and the browser is marked either way.
+  async function firstRunHowTo() {
+    // The intro loads while the player reads the screen (P25).
+    if (!introVideo) introVideo = preloadIntro(config.intro);
+    applyFlow(sendFlow(flow, 'howto'));
+    const view = titleView(account);
+    const closedLine = view.startEnabled ? null : view.window === 'before' ? opensOnLine(view.windowDate) : closedOnLine(view.windowDate);
+    const choice = await howToPlay('first-run', {
+      // Every step before 4 is drawn done, step 3 too when an invite skipped it.
+      progress: { step: FIRST_RUN_STEPS.howto, total: FIRST_RUN_STEPS.total },
+      closedLine,
+    });
+    if (choice === 'dive') {
+      await introThenRun();
+      return;
+    }
+    markFirstRun();
+    applyFlow(sendFlow(flow, 'menu'));
+    await openTitle();
   }
 
   // The sub reached a quiz balloon (Plan 4d spec 4): a live one opens the card over the frozen
@@ -938,10 +1135,6 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
       impact = resolved.impact;
       orbit = stepOrbit(orbit, acceptsInput(flow) ? input.takeDrag() : NO_DRAG, worldStep, config.camera);
       cam = stepCamera(cam, sub, orbit, worldStep, config);
-      if (!projectorLoading && environment.projector && nearScreen(sub.position, environment.projector.position, config.projector.loadRadius)) {
-        projectorLoading = true;
-        environment.projector.load();
-      }
       if (acceptsInput(flow)) {
         // The Bridge console (Plan 4f): the sonar follows the sub; the comms line runs on the
         // tank's clock, an event for config.comms.holdSec, then the default line for this dive.
@@ -991,8 +1184,8 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
       const noteStep = stepNotes(noteSchedule, worldStep, {
         playing: acceptsInput(flow),
         open: radio.isOpen(),
-        timed: TIMED_NOTES,
-        alerts: ALERT_NOTES,
+        timed: diveNotes.timed,
+        alerts: diveNotes.alerts,
         triggered: acceptsInput(flow)
           ? alertTriggers(sub.position, pests.swarms, run.finished ? [] : unfoundEggPositions(), config, jellyPoses(time, config.jellyfish).map((jelly) => jelly.position))
           : [],
@@ -1149,6 +1342,8 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
       // Partial dives: a dive an earlier visit left with no exit goes out as its finish first.
       sendStaleCheckpoints();
       reporter.resume();
+      // The first `me` answer is asked for at once: it decides between the title and the first run.
+      const firstAnswer = refreshAccount();
       setInterval(() => {
         if (document.visibilityState === 'visible' && dive?.runId && !run.finished) reporter.ping(dive.runId);
       }, config.net.pingSec * 1000);
@@ -1175,6 +1370,9 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
         if (document.visibilityState === 'visible') keepCheckpoint();
       });
       titleAfter.then(() => {
+        // The projector's highlights (about 0.9 MB) load as the title appears, so the screen in
+        // zone 5 shows the photos from the first look, near or far.
+        environment.projector?.load();
         // The sound button and the sound arrive with the title screen. The browser may hold the
         // sound until the first key press or click; the player shell waits for it.
         soundButton = createSoundButton(uiRoot, {
@@ -1194,7 +1392,7 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
         });
         sound.setMode(soundButton.mode());
         sound.start();
-        openTitle();
+        begin(firstAnswer).catch((error) => console.error('first run: failed', error));
       });
     },
     renderOnce: () => render(0),

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { config } from '../../shared/config.js';
-import { frameCount, frameAt, flickerOn, frameSource, nearScreen } from '../../src/game/projector-frames.js';
+import { frameCount, frameAt, flickerOn, frameSource } from '../../src/game/projector-frames.js';
 
 const { secondsPerFrame, flickerMs } = config.projector;
 const FRAMES = ['01.jpg', '02.jpg', '03.jpg'];
@@ -32,13 +32,5 @@ describe('projector frames', () => {
     expect(frameSource(0, FRAMES, loaded)).toEqual({ kind: 'title' });
     expect(frameSource(1, FRAMES, loaded)).toEqual({ kind: 'placeholder', number: 1 });
     expect(frameSource(2, FRAMES, loaded)).toEqual({ kind: 'image', file: '02.jpg', image });
-  });
-
-  it('loads the images once the sub is within 35 of the screen', () => {
-    const screen = { x: 0, y: 9, z: -46 };
-    expect(config.projector.loadRadius).toBe(35);
-    expect(nearScreen({ x: 0, y: 8, z: 42 }, screen, 35)).toBe(false);
-    expect(nearScreen({ x: 0, y: 9, z: -11 }, screen, 35)).toBe(true);
-    expect(nearScreen({ x: 20, y: 9, z: -20 }, screen, 35)).toBe(true);
   });
 });

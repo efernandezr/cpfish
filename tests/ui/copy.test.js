@@ -33,6 +33,7 @@ import {
   TITLE_BOARD_COPY,
   TEAM_PAGE_COPY,
   shareDiveText,
+  SHARE_COPY,
   inviteText,
   emailLocalError,
   LOADING_COPY,
@@ -71,6 +72,9 @@ import {
   leaderboardYou,
   finishedOf,
   teamsFootnote,
+  radioLiveLine,
+  shareFallbackLine,
+  confirmLabel,
 } from '../../src/ui/copy.js';
 
 describe('copy', () => {
@@ -108,7 +112,7 @@ describe('copy', () => {
     expect(HOW_TO_PLAY.mission.extras.map((item) => item.id)).toEqual(['rings', 'bugs', 'quiz']);
     expect(HOW_TO_PLAY.wins.map((item) => item.id)).toEqual(['videos', 'extras', 'team']);
     expect(missionPoints(config.scoring)).toBe('+1,000 each');
-    expect(Object.keys(HOW_TO_PLAY.buttons)).toEqual(['back', 'dive', 'login']);
+    expect(Object.keys(HOW_TO_PLAY.buttons)).toEqual(['back', 'dive', 'login', 'startFirstRunDive', 'toMenu']);
     // Every steer row is a CONTROLS_KEYS group with a How to play label; the hint row stays out.
     expect([...HOW_TO_PLAY.controls].sort()).toEqual(CONTROLS_KEYS.map((group) => group.id).filter((id) => id !== 'hint').sort());
     expect(CONTROLS_KEYS.every((group) => typeof group.howToLabel === 'string')).toBe(true);
@@ -273,6 +277,7 @@ describe('copy', () => {
       practice: 'Practice dive: the board checks answers, so this one does not count.',
       offline: 'The board is offline: this answer does not count.',
       optionsLabel: 'Answers',
+      inEnglish: '',
     });
     const tip = DIVE_NOTES.find((note) => note.id === 'quiz');
     expect(tip).toEqual({ id: 'quiz', category: 'tip', speaker: 'skipper', icon: 'balloon', text: 'Look up. The challenge balloons in the corners pay 100 points an answer.' });
@@ -283,10 +288,10 @@ describe('copy', () => {
 
   it('words the Account card, Pick a team and the player line of the spec (Plan 4)', () => {
     expect(ACCOUNT_COPY.title).toBe('Who is diving?');
-    expect(ACCOUNT_COPY.emailTaken).toBe('That email already has an account. Log in instead.');
+    expect(ACCOUNT_COPY.emailTaken).toBe('That email already has a player. Type its password to log in.');
     expect(ACCOUNT_COPY.forgotLink).toBe('Email the organizer');
-    expect(accountPasswordHint(8, 72)).toBe('Pick a password you use nowhere else. 8 to 72 characters.');
-    expect(accountNameHint(40)).toBe('How the boards show you. 1 to 40 characters.');
+    expect(accountPasswordHint(8, 72)).toBe('Make up a new one just for this game. 8 characters or more.');
+    expect(accountNameHint(40)).toBe('This is how the scoreboard shows you.');
     expect(registerNameError(40)).toBe('Type your name, 1 to 40 characters.');
     expect(PICK_COPY.intro).toBe('Join a team from the list or create your own. You can leave your team at any time from the team page.');
     expect(PICK_COPY.empty).toBe('No teams yet. Create the first one.');
@@ -424,5 +429,35 @@ describe('copy', () => {
     expect(SEASON_COPY.christmas.greeting).toBe("Season's Greetings from GDM");
     const strings = [...Object.values(SOUND_COPY.names), SEASON_COPY.christmas.greeting];
     for (const text of strings) expect(text).not.toMatch(/[\u2013\u2014]/);
+  });
+  it('copy.js keeps only brand and symbol literals above the admin block', () => {
+    const text = readFileSync('src/ui/copy.js', 'utf8');
+    const marker = '// Admin page: English only (P1)';
+    expect(text).toContain(marker);
+    const code = text
+      .slice(0, text.indexOf(marker))
+      .split('\n')
+      .filter((line) => !line.trim().startsWith('//'))
+      .join('\n');
+    const pattern = /'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"|`((?:[^`\\]|\\.)*)`/g;
+    const collect = (source) =>
+      [...source.matchAll(pattern)].flatMap((m) => {
+        if (m[3] === undefined) return [m[1] ?? m[2]];
+        // A template's fixed text, then the quoted strings inside its ${...} parts.
+        const inner = [...m[3].matchAll(/\$\{([^}]*)\}/g)].flatMap((part) => collect(part[1]));
+        return [m[3].replace(/\$\{[^}]*\}/g, ''), ...inner];
+      });
+    const literals = collect(code);
+    const allowed = ['Deep Harvest', 'Dive into the GDM year', 'Deep Harvest: Dive into the GDM year', 'GDM, Global Digital Marketing', 'GDM Crazy 2026'];
+    // Identifiers and code inside a template are not words; quoted strings inside it are checked.
+    const words = literals.filter((literal) => /[A-Za-z]/.test(literal) && /\s/.test(literal));
+    expect(words.filter((literal) => !allowed.includes(literal))).toEqual([]);
+  });
+
+  it('glue lines read as before', () => {
+    const swarm = DIVE_NOTES.find((note) => note.id === 'swarm');
+    expect(radioLiveLine(swarm)).toBe(`Lookout \u00b7 alert: ${swarm.text}`);
+    expect(shareFallbackLine('x')).toBe(`${SHARE_COPY.failed} x`);
+    expect(confirmLabel('Remove')).toBe('Remove: Sure?');
   });
 });

@@ -3,6 +3,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { config } from '../../shared/config.js';
 import { createTitleBoard } from '../../src/ui/title-board.js';
 import { TITLE_BOARD_COPY, liveLine, leaderboardYou, noRankedTeams } from '../../src/ui/copy.js';
+import { setLanguage, DICTIONARIES } from '../../src/ui/lang/index.js';
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 const team = (id, rank, average, nickname = null) => ({ id, rank, name: `Team ${id}`, nickname, icon: 'wave', color: '#00a0be', members: 6, finishers: rank ? 3 : 1, total: average });
@@ -75,5 +76,23 @@ describe('createTitleBoard', () => {
     const { panel, onFull } = board();
     panel.element.querySelector('.title-board__full').click();
     expect(onFull).toHaveBeenCalled();
+  });
+});
+
+describe('createTitleBoard, a language change', () => {
+  it('redraws the words and the rows it has, with no new request', async () => {
+    const { panel, load } = board();
+    panel.refresh();
+    await flush();
+    panel.setAccount({ you: 'rank' });
+    setLanguage('es');
+    panel.relabel();
+    expect(panel.element.querySelector('h2').textContent).toBe(DICTIONARIES.es['titleBoard.title']);
+    expect(panel.element.querySelector('.title-board__full').textContent).toBe(DICTIONARIES.es['titleBoard.full']);
+    expect(panel.element.querySelector('.title-board__live').textContent).toBe(liveLine(214));
+    expect(rows(panel, 0)[0].querySelector('.title-board__score').textContent).toBe('6.020');
+    expect(panel.element.querySelector('.title-board__you').textContent).toBe(leaderboardYou(12, 6450));
+    expect(load).toHaveBeenCalledTimes(2);
+    setLanguage('en');
   });
 });

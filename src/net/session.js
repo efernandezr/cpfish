@@ -99,3 +99,21 @@ export function clearInvite(storage, key) {
     // Storage refused: nothing was kept.
   }
 }
+
+// The first-run mark (onboarding spec section 4.1): written when the first run ends, or when a
+// player with a team is seen, so the guided steps never come back to a browser that has played.
+export function loadFirstRunMark(storage, key) {
+  try {
+    return storage?.getItem(key) != null;
+  } catch {
+    return false;
+  }
+}
+
+export function saveFirstRunMark(storage, key) {
+  try {
+    storage?.setItem(key, '1');
+  } catch {
+    // Storage refused: the first run may show again on a later visit.
+  }
+}

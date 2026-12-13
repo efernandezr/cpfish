@@ -10,7 +10,8 @@ import { hexColor } from '../game/math.js';
 // tank, Plan 2b) an egg counter sits next to the segments. With `bridge` ({ sonar: config.hud.sonar,
 // reducedMotion }, Plan 4f) the Bridge console sits bottom left inside the HUD (so it hides with
 // it): the sonar of the pieces (their positions from `pieces`), the captain, the team and rank, the
-// pieces count and the comms line; H folds it with the hint.
+// pieces count and the comms line; H folds it with the hint. relabel(hintText) redraws every word
+// in the language in force from the score, pieces and eggs it shows (a language change, Task 11b).
 export function createHud(
   root,
   { pieces, eggs = 0, hintText, hintSeconds, toastMs, maxToasts, bridge: bridgeOptions = null, doc = document, setTimer = setTimeout, clearTimer = clearTimeout },
@@ -21,7 +22,7 @@ export function createHud(
     <div class="hud__panel">
       <div class="hud__score-row">
         <div class="hud__score"></div>
-        <span class="hud__bonus" role="status" hidden>${END_CARD.bonusTag}</span>
+        <span class="hud__bonus" role="status" hidden></span>
       </div>
       <div class="hud__row">
         <div class="hud__pieces" role="status"></div>
@@ -49,6 +50,7 @@ export function createHud(
     piecesElement.append(segment);
   }
   hint.textContent = hintText;
+  bonusTag.textContent = END_CARD.bonusTag;
   const bridge = bridgeOptions
     ? createBridgeConsole(element, {
         variant: 'dive',
@@ -65,13 +67,18 @@ export function createHud(
   let hintTimer = null;
   let collapsed = false;
   const toastTimers = new Set();
+  let shownScore = 0;
+  let shownFound = [];
+  let shownEggs = 0;
 
   function setScore(score) {
+    shownScore = score;
     scoreElement.textContent = formatScore(score);
     scoreElement.setAttribute('aria-label', scoreLabel(score));
   }
 
   function setFound(ids) {
+    shownFound = ids;
     for (const segment of piecesElement.children) {
       segment.classList.toggle('is-found', ids.includes(Number(segment.dataset.piece)));
     }
@@ -84,6 +91,7 @@ export function createHud(
   }
 
   function setEggs(found) {
+    shownEggs = found;
     eggsElement.querySelector('.hud__eggs-text').textContent = eggsCounter(found, eggs);
     eggsElement.setAttribute('aria-label', eggsFoundLabel(found, eggs));
     eggsElement.classList.toggle('has-found', found > 0);
@@ -96,6 +104,14 @@ export function createHud(
   return {
     setScore,
     setFound,
+    relabel(nextHint = hintText) {
+      hint.textContent = nextHint;
+      bonusTag.textContent = END_CARD.bonusTag;
+      setScore(shownScore);
+      setFound(shownFound);
+      setEggs(shownEggs);
+      bridge?.relabel();
+    },
     // found: how many Golden Eggs the player has found this run.
     setEggs,
     // tone: 'gain' (+50), 'loss' (-25), 'piece' (+1,000 Team N), 'egg' (+250 Golden Egg), 'ring'

@@ -4,15 +4,21 @@
 // one orange button on the right: Dive in when logged in, Log in when logged out.
 //
 // showHowToPlay(root, model, options) resolves one id and removes the screen:
-//   'dive'   Dive in (first-dive and menu-in; the title loop starts a dive as Start does)
+//   'dive'   Dive in (first-dive and menu-in; the title loop starts a dive as Start does), or
+//            Start my first dive (first-run)
 //   'login'  Log in (menu-out; the title loop opens the Account card on that tab)
+//   'menu'   Go to the menu (first-run with the window closed)
 //   'close'  Back, or Escape in every state (the title loop returns to the menu)
-// model: { state, player, team, config }: state is 'first-dive' | 'menu-in' | 'menu-out'; player
-// and team come from `me` (null without, then the footer shows no player line); config gives
-// scoring, teams.tileInk and brand (gameLogo, howToPlayArt). The opening focus is on the orange
-// button. options: { doc }.
+// model: { state, player, team, config, progress, closedLine }: state is 'first-dive' (START DIVE
+// before a first dive), 'menu-in', 'menu-out' (from the menu) or 'first-run' (step 4 of the first
+// run, onboarding spec 4.3); player and team come from `me` (null without, then the footer shows no
+// player line); config gives scoring, teams.tileInk and brand (gameLogo, howToPlayArt). progress:
+// { step, total } draws the first run's progress line under the footer (every earlier step done); closedLine: the
+// title's opens on or closed on line, shown above the actions, with Go to the menu in place of
+// the first dive. The opening focus is on the orange button. options: { doc }.
 import { HOW_TO_PLAY, CONTROLS_KEYS, missionPoints, divingFor } from './copy.js';
 import { teamTile } from './team-icons.js';
+import { progressLine } from './first-run.js';
 import { teamDisplayName, teamSubName } from '../../shared/team-rules.js';
 
 // Stroke icons on a 24 px grid as the handoff draws them (game code, never from the server).
@@ -107,7 +113,7 @@ function winCard(config, doc) {
   return card;
 }
 
-export function showHowToPlay(root, { state, player = null, team = null, config }, { doc = document } = {}) {
+export function showHowToPlay(root, { state, player = null, team = null, config, progress = null, closedLine = null }, { doc = document } = {}) {
   const { title, buttons, needAccount, playerSeparator } = HOW_TO_PLAY;
   const screen = el(doc, 'div', 'howto');
   screen.innerHTML = `
@@ -151,18 +157,32 @@ export function showHowToPlay(root, { state, player = null, team = null, config 
   }
   function onKeydown(event) {
     if (event.code !== 'Escape') return;
+    // A card opened over the screen owns Escape while it is up (the same guard as the first run's
+    // shell).
+    if (root.querySelector(':scope > .card-backdrop')) return;
     // Stops the same key reaching input.js on window (the same reason as in cards.js).
     event.stopPropagation();
     finish('close');
   }
 
   const actions = screen.querySelector('.howto__actions');
-  const primary = state === 'menu-out' ? 'login' : 'dive';
+  const firstRun = state === 'first-run';
+  const primary = state === 'menu-out' ? 'login' : firstRun && closedLine ? 'menu' : 'dive';
+  const labels = { close: buttons.back, login: buttons.login, menu: buttons.toMenu, dive: firstRun ? buttons.startFirstRunDive : buttons.dive };
+  if (firstRun && closedLine) {
+    const closed = el(doc, 'p', 'howto__closed', closedLine);
+    closed.setAttribute('role', 'status');
+    actions.before(closed);
+    screen.classList.add('howto--closed');
+  }
+  if (progress) {
+    screen.querySelector('.howto__dialog').append(progressLine(progress.step, progress.total, { doc }));
+  }
   for (const id of ['close', primary]) {
     const button = doc.createElement('button');
     button.type = 'button';
     button.dataset.id = id;
-    button.textContent = id === 'close' ? buttons.back : buttons[id];
+    button.textContent = labels[id];
     button.className = `howto__button ${id === primary ? 'howto__button--primary' : 'howto__button--secondary'}`;
     button.addEventListener('click', () => finish(id));
     actions.append(button);

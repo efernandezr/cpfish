@@ -795,7 +795,8 @@ describe('config', () => {
       nicknameMin: 2,
       nicknameMax: 24,
       maxMembers: 20,
-      listSearchFrom: 12,
+      listSearchFrom: 5,
+      pageSize: 5,
       colors: ['#00a0be', '#00cfcd', '#7fca3f', '#ffaa00', '#eb8200', '#fb4593', '#ab2e78', '#9aa7b4'],
       tileInk: '#04141f',
       titlePanel: { teams: 5, players: 5, minWidthPx: 1200 },
@@ -818,7 +819,7 @@ describe('config', () => {
       pingSec: 60,
       retryDelaysSec: [5, 15, 30, 60],
       maxQueue: 60,
-      storageKeys: { me: 'deep-harvest-me', news: 'deep-harvest-news', queue: 'deep-harvest-queue', checkpoint: 'deep-harvest-checkpoint', invite: 'deep-harvest-invite' },
+      storageKeys: { me: 'deep-harvest-me', news: 'deep-harvest-news', queue: 'deep-harvest-queue', checkpoint: 'deep-harvest-checkpoint', invite: 'deep-harvest-invite', firstRun: 'deep-harvest-first-run' },
       // Partial dives (2026-12-11): over two missed heartbeats of pingSec.
       checkpointStaleSec: 150,
     });
@@ -830,7 +831,6 @@ describe('config', () => {
       secondsPerFrame: 4,
       flickerMs: 250,
       reelTurnsPerSec: 0.3,
-      loadRadius: 35,
       frames: Array.from({ length: 20 }, (_, i) => `${String(i + 1).padStart(2, '0')}.jpg`),
       folder: '/highlights/',
       frameWidth: 512,
@@ -910,5 +910,15 @@ describe('config: the Bridge console (Plan 4f)', () => {
   it('polls the comms every minute, holds each event 6 s and reports the last 10 minutes', () => {
     expect(config.comms).toEqual({ pollSec: 60, holdSec: 6, recentMinutes: 10, maxRecent: 10 });
     expect(config.comms.pollSec).toBe(config.net.pingSec);
+  });
+});
+
+describe('config languages', () => {
+  it('lists the three languages with English as the fallback', () => {
+    const { languages } = config;
+    expect(languages.supported).toEqual(['en', 'es', 'pt-BR']);
+    expect(languages.fallback).toBe('en');
+    expect(Object.keys(languages.numberLocales).sort()).toEqual([...languages.supported].sort());
+    expect(Object.keys(languages.dateLocales).sort()).toEqual([...languages.supported].sort());
   });
 });

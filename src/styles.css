@@ -1,3 +1,14 @@
+/* Rubik (Task 11d): the cards' type, one variable file served by the game itself (weights 300 to
+   900, the Latin range with the Spanish and Portuguese accents). SIL Open Font License,
+   public/fonts/Rubik-OFL.txt. index.html and team.html preload it. */
+@font-face {
+  font-family: 'Rubik';
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url('/fonts/rubik-latin.woff2') format('woff2');
+}
+
 /* Tokens. Syngenta palette from docs/brand-palette.md for the frame; GDM and team colors for the
    elements players watch (HUD segments, Task 8). */
 :root {
@@ -67,7 +78,32 @@
   --mark-gap: 20px;
   --font-screen: Arial, Helvetica, sans-serif;
   --font-hud: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  /* The cards' type (Task 11d): Rubik, Arial while it loads or where it is missing. */
+  --font-card: 'Rubik', Arial, Helvetica, sans-serif;
   --radius: 10px;
+  /* Deep glass (Task 11d): the framed cards as frosted dark glass over the tank. The fill is the
+     tank ink (config.teams.tileInk) at 62 percent, blurred; the wash dims the tank behind a card
+     lighter than the scrim so the water shows through; the solid ink at 94 percent stands in where
+     backdrop-filter is missing or the player asks for less transparency. Rows, controls and fields
+     are white at low alpha, the selected language the accent at 22 percent. */
+  --glass-fill: rgba(4, 20, 31, 0.62);
+  --glass-solid: rgba(4, 20, 31, 0.94);
+  --glass-wash: rgba(4, 20, 31, 0.55);
+  --glass-blur: blur(18px) saturate(140%);
+  --glass-border: rgba(255, 255, 255, 0.18);
+  --glass-highlight: rgba(255, 255, 255, 0.28);
+  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 24px 60px rgba(0, 0, 0, 0.45);
+  --glass-glow: 0 8px 24px rgba(255, 170, 0, 0.35);
+  --glass-outline: rgba(255, 255, 255, 0.4);
+  --glass-row: rgba(255, 255, 255, 0.06);
+  --glass-control: rgba(255, 255, 255, 0.08);
+  --glass-control-border: rgba(255, 255, 255, 0.22);
+  --glass-field: rgba(255, 255, 255, 0.1);
+  --glass-field-border: rgba(255, 255, 255, 0.24);
+  --glass-placeholder: rgba(255, 255, 255, 0.55);
+  --glass-accent: rgba(255, 170, 0, 0.22);
+  --radius-glass: 24px;
+  --radius-row: 14px;
 }
 
 * {
@@ -110,15 +146,26 @@ body {
 
 .video-modal__panel {
   width: min(960px, 92vw);
-  background: var(--color-frame);
-  border-radius: var(--radius);
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-glass);
   padding: 16px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--glass-shadow);
+  font-family: var(--font-card);
 }
 
 .video-modal__title {
   margin: 0 0 12px;
   font-size: 20px;
+}
+
+/* The team videos stay English: one line under the title says so in Spanish and Portuguese. */
+.video-modal__english {
+  margin: -8px 0 12px;
+  font-size: 13px;
+  color: var(--color-muted);
 }
 
 .video-modal__video {
@@ -211,7 +258,7 @@ body {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  border-radius: var(--radius);
+  border-radius: var(--radius-glass);
   pointer-events: none;
 }
 
@@ -263,7 +310,7 @@ body {
   margin-left: auto;
   background: transparent;
   color: var(--color-frame-text);
-  border: 1px solid var(--color-muted);
+  border: 1px solid var(--glass-outline);
 }
 
 /* Video transition (demo design section 6): the dim is the scrim, the modal fades and scales. */
@@ -675,17 +722,23 @@ body {
   inset: 0;
   display: grid;
   place-items: center;
-  background: var(--color-scrim);
+  background: var(--glass-wash);
   pointer-events: auto;
 }
 
+/* Deep glass (Task 11d): every framed card is frosted dark glass over the tank, set in Rubik. The
+   first-run panel, How to play's cards, the video player's frame and the team page's panels take
+   the same tokens; the fallback for all of them closes this file. */
 .card {
   width: min(520px, 90vw);
-  background: var(--color-frame);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: var(--radius);
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-glass);
   padding: 32px 36px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--glass-shadow);
+  font-family: var(--font-card);
 }
 
 .card__title {
@@ -717,6 +770,27 @@ body {
   background: transparent;
   color: var(--color-frame-text);
   border: 1px solid var(--color-muted);
+}
+
+/* On glass: the primary button glows softly in the accent, a secondary one is a white 40 percent
+   outline (the Share buttons keep their yellow outline). The Join buttons in a row keep no glow.
+   A primary button that cannot be pressed is dimmed. The title's docked board and the admin page
+   keep the plain buttons. */
+:is(.card, .first-run__panel, .page--team .page-panel) .card__button:not(.card__button--secondary, .picker__join) {
+  box-shadow: var(--glass-glow);
+}
+
+:is(.card, .first-run__panel, .page--team .page-panel) .card__button--secondary:not(.page-share__button, [data-id='share']) {
+  border-color: var(--glass-outline);
+}
+
+:is(.card, .first-run__panel, .page--team .page-panel) .card__button:disabled {
+  box-shadow: none;
+}
+
+:is(.card, .first-run__panel, .page--team .page-panel) .card__button:not(.card__button--secondary, .picker__join):disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 /* End card footer: Syngenta mark on the left, GDM logo to its right, both white, directly
@@ -1097,11 +1171,23 @@ body {
    bars; is-playing makes the bars dance (only while the sound really plays); off keeps them flat.
    Under 720 px wide the pill folds to a round button with the bars, and the chip to its left names
    a new mode for config.audio.chipMs. The nudge under it shows once per browser. */
-.sound {
+.corner {
   position: fixed;
   top: 20px;
   right: 24px;
   z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.corner > .language {
+  pointer-events: auto;
+}
+
+.sound {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -1326,7 +1412,7 @@ body {
   white-space: nowrap;
 }
 
-.has-gpu-banner .sound {
+.has-gpu-banner .corner {
   top: 60px;
 }
 
@@ -1361,6 +1447,27 @@ body {
   min-height: 1.45em;
   margin: 10px 0 0;
   color: var(--color-error);
+}
+
+/* The text fields on glass (Task 11d fix round 1): a white 10 percent fill in a 24 percent
+   outline, white text, 46 px tall, radius 14; the accent focus ring stays. The same look holds
+   over the solid fallback. The admin page's own fields stay white. */
+:is(.card, .first-run__panel, .page--team .page-panel) .register__field {
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--glass-field-border);
+  border-radius: var(--radius-row);
+  background: var(--glass-field);
+  color: var(--color-frame-text);
+}
+
+:is(.card, .first-run__panel, .page--team .page-panel) .register__field::placeholder,
+:is(.card, .first-run__panel, .page--team .page-panel) .email-field__input::placeholder {
+  color: var(--glass-placeholder);
+}
+
+:is(.card, .first-run__panel, .page--team .page-panel) .register__field[aria-invalid='true'] {
+  border: 2px solid var(--color-error);
 }
 
 /* The scoreboard tag under the score (Plan 3): practice run or pending. */
@@ -1407,6 +1514,11 @@ body {
   outline-offset: 2px;
 }
 
+/* On a glass card the tabs not chosen take the white 40 percent outline (the admin page keeps its own). */
+.card .board__tab:not([aria-selected='true']) {
+  border-color: var(--glass-outline);
+}
+
 .board__panel {
   min-height: 120px;
   overflow-y: auto;
@@ -1423,7 +1535,7 @@ body {
   position: sticky;
   top: 0;
   padding: 6px 8px;
-  background: var(--color-frame);
+  background: var(--glass-solid);
   color: var(--color-muted);
   font-weight: 400;
   text-align: left;
@@ -1503,6 +1615,28 @@ body {
   color: var(--color-frame);
   font-size: 16px;
   font-weight: 700;
+}
+
+/* The email field on glass (Task 11d fix round 1): the glass field's look, the address in white
+   and the fixed domain in the muted white. */
+:is(.card, .first-run__panel, .page--team .page-panel) .email-field {
+  min-height: 46px;
+  border: 1px solid var(--glass-field-border);
+  border-radius: var(--radius-row);
+  background: var(--glass-field);
+}
+
+:is(.card, .first-run__panel, .page--team .page-panel) .email-field.is-invalid {
+  border: 2px solid var(--color-error);
+}
+
+:is(.card, .first-run__panel, .page--team .page-panel) .email-field__input {
+  color: var(--color-frame-text);
+}
+
+:is(.card, .first-run__panel, .page--team .page-panel) .email-field__suffix {
+  padding-right: 14px;
+  color: var(--color-muted);
 }
 
 .copied-toast {
@@ -1585,6 +1719,7 @@ body {
 .card.picker {
   width: min(820px, 94vw);
   max-height: 92vh;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
 }
@@ -1597,13 +1732,24 @@ body {
 
 .picker__search input {
   width: 100%;
-  min-height: 44px;
+  min-height: 46px;
   margin-top: 8px;
-  padding: 0 12px;
-  border: 1px solid var(--color-field-border);
-  border-radius: var(--radius-field);
+  padding: 0 18px;
+  border: 1px solid var(--glass-field-border);
+  border-radius: 999px;
+  background: var(--glass-field);
+  color: var(--color-frame-text);
   font: inherit;
   font-size: 15px;
+}
+
+.picker__search input::placeholder {
+  color: var(--color-muted);
+}
+
+.picker__search input:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 .picker__head,
@@ -1630,12 +1776,16 @@ body {
   min-height: 0;
   max-height: 430px;
   overflow-y: auto;
-  font-family: var(--font-hud);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
+/* A row on glass (Task 11d): a white 6 percent fill with round corners instead of a rule. */
 .picker__row {
   padding: 8px 10px;
-  border-top: 1px solid var(--color-line);
+  border-radius: var(--radius-row);
+  background: var(--glass-row);
 }
 
 .picker__names {
@@ -1653,6 +1803,15 @@ body {
   display: block;
   font-size: 12px;
   color: var(--color-muted);
+}
+
+/* Both names keep one line, so every row keeps one height; a long one ends in an ellipsis and its
+   title (team-list.js) gives the whole name. */
+.picker__nickname,
+.picker__name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .picker__num {
@@ -2081,6 +2240,13 @@ body {
 .news-drawer__head h2 {
   margin: 0;
   font-size: 24px;
+}
+
+/* The news stays English: one line under the title says so in Spanish and Portuguese. */
+.news-drawer__english {
+  margin: -4px 0 10px;
+  font-size: 13px;
+  color: var(--color-muted);
 }
 
 .news-drawer__head span,
@@ -2619,6 +2785,13 @@ body {
   line-height: 1.35;
 }
 
+/* The questions stay English: one line under the question says so in Spanish and Portuguese. */
+.quiz__english {
+  margin: -8px 0 14px;
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
 .quiz__options {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2631,8 +2804,8 @@ body {
   gap: 10px;
   padding: 10px 12px;
   border: 1px solid var(--color-field-border);
-  border-radius: var(--radius-field);
-  background: rgba(255, 255, 255, 0.06);
+  border-radius: var(--radius-row);
+  background: var(--glass-row);
   color: var(--color-frame-text);
   font: inherit;
   font-size: 15px;
@@ -2748,7 +2921,7 @@ body {
   z-index: 3;
   background: rgba(4, 20, 32, 0.78);
   color: var(--color-frame-text);
-  font-family: var(--font-screen);
+  font-family: var(--font-card);
   pointer-events: auto;
   --howto-rings: #ffaa00;
   --howto-bugs: #7fca3f;
@@ -2797,16 +2970,20 @@ body {
 }
 
 .howto__card {
-  border-radius: 16px;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-glass);
   overflow: hidden;
-  background: var(--color-frame);
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow);
   min-height: 0;
 }
 
 .howto__card--mission {
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
-  box-shadow: 0 0 0 3px var(--color-title-top), 0 24px 60px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 0 0 3px var(--color-title-top), inset 0 1px 0 var(--glass-highlight), 0 24px 60px rgba(0, 0, 0, 0.5);
 }
 
 .howto__card--win {
@@ -3014,11 +3191,31 @@ body {
   margin-left: auto;
 }
 
+/* Step 4 of the first run (the first-run state): the progress line under the footer, at its right
+   as on steps 1 to 3, and with the window closed the title's opens on or closed on line on its
+   own row above Back and Go to the menu. */
+.howto__dialog > .first-run__progress {
+  margin-top: -14px;
+}
+
+.howto--closed .howto__footer {
+  flex-wrap: wrap;
+}
+
+.howto__closed {
+  order: -1;
+  flex: 1 0 100%;
+  margin: 0;
+  text-align: right;
+  font-size: 15px;
+  color: var(--color-title-top);
+}
+
 .howto__button {
   padding: 11px 34px;
   border: 0;
   border-radius: 999px;
-  font-family: var(--font-screen);
+  font-family: var(--font-card);
   font-size: 16px;
   font-weight: 700;
   cursor: pointer;
@@ -3032,13 +3229,14 @@ body {
 .howto__button--primary {
   background: var(--color-accent);
   color: var(--color-accent-text);
+  box-shadow: var(--glass-glow);
 }
 
 .howto__button--secondary {
   padding: 10px 25px;
   background: transparent;
   color: var(--color-frame-text);
-  border: 1px solid var(--color-muted);
+  border: 1px solid var(--glass-outline);
 }
 
 /* 1366 by 768 and smaller laptops: a tighter frame and a smaller logo give the art its height. */
@@ -3644,5 +3842,486 @@ body {
   .intro__ring,
   .intro-bubbles__bubble {
     animation: none;
+  }
+}
+
+/* The language pill (src/ui/language-pill.js): a small pill with a list under it. On the title it
+   sits at the top right to the left of the sound pill (z-index 5, so above the title layer);
+   on the team page it sits in the header. */
+.language {
+  position: relative;
+  display: inline-block;
+}
+
+.language__button {
+  height: 40px;
+  padding: 0 16px;
+  border: 2px solid var(--color-border);
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--color-frame) 85%, transparent);
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.language__button:hover,
+.language__button[aria-expanded='true'] {
+  border-color: var(--color-accent);
+}
+
+.language__list {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  border: 2px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-frame);
+  z-index: 1;
+}
+
+.language__list[hidden] {
+  display: none;
+}
+
+.language__option {
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.language__option:hover,
+.language__option:focus-visible,
+.language__option[aria-current] {
+  background: color-mix(in srgb, var(--color-accent) 25%, transparent);
+}
+
+/* The first run (src/ui/first-run.js, onboarding spec section 4): one full-screen layer over the
+   live tank with the step's panel in the middle and the progress line at its foot. No width is
+   fixed on text, so Spanish and Portuguese (about 25 percent longer) wrap instead of overflowing. */
+.first-run {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  overflow-y: auto;
+  background: var(--glass-wash);
+  font-family: var(--font-card);
+  pointer-events: auto;
+}
+
+.first-run__panel {
+  box-sizing: border-box;
+  width: min(640px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 32px 36px 20px;
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-glass);
+  box-shadow: var(--glass-shadow);
+}
+
+.first-run__step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+}
+
+.first-run__logo {
+  max-width: min(320px, 70%);
+  height: auto;
+}
+
+.first-run__invited {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  text-align: left;
+}
+
+.first-run__invited .team-tile {
+  flex: none;
+}
+
+.first-run__lead {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.first-run__label {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.first-run__languages {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* The language buttons on glass (Task 11d): pills, a white 8 percent fill in a 22 percent outline;
+   the chosen one the accent at 22 percent in a 2 px accent outline, bold (1 px less padding keeps
+   its size). */
+.first-run__language {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--glass-control-border);
+  border-radius: 999px;
+  background: var(--glass-control);
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.first-run__language:hover,
+.first-run__language:focus-visible {
+  border-color: var(--color-accent);
+}
+
+.first-run__language[aria-pressed='true'] {
+  padding: 0 17px;
+  border: 2px solid var(--color-accent);
+  background: var(--glass-accent);
+  font-weight: 700;
+}
+
+.first-run__start {
+  align-self: stretch;
+  margin-top: 4px;
+}
+
+.first-run__already {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.first-run__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.first-run__progress {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  color: var(--color-muted);
+}
+
+.first-run__dots {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.first-run__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--color-field-border);
+  box-sizing: border-box;
+}
+
+.first-run__dot.is-done {
+  background: var(--color-success);
+  border-color: var(--color-success);
+}
+
+.first-run__dot.is-current {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+/* Steps 2 and 3 (src/ui/first-run-you.js, first-run-team.js): the Account form and the team list
+   sit in the step's panel, left aligned, with the same field and row styles as the cards. */
+.first-run__you,
+.first-run__team {
+  align-items: stretch;
+  text-align: left;
+}
+
+.first-run__title {
+  margin: 0;
+}
+
+.first-run__you .account__form {
+  display: block;
+}
+
+.first-run__you .card__actions {
+  margin-top: 20px;
+  justify-content: space-between;
+}
+
+.first-run__you .first-run__already {
+  text-align: center;
+}
+
+.first-run__lede {
+  font-size: 16px;
+  color: var(--color-muted);
+}
+
+.first-run__note {
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-row);
+  line-height: 1.4;
+}
+
+.team-list {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.team-list .picker__foot {
+  flex-wrap: wrap;
+}
+
+.picker__prompt {
+  color: var(--color-muted);
+}
+
+.team-list--no-finished .picker__head,
+.team-list--no-finished .picker__row {
+  grid-template-columns: 52px minmax(0, 1fr) 140px 96px;
+}
+
+/* Pages of five (Task 11c): the list holds the height of a full page, so the card does not jump
+   on a short last page, and it does not scroll. A row is 60 px tall with a 6 px gap (Task 11d). */
+.team-list .picker__list {
+  max-height: none;
+  overflow-y: visible;
+}
+
+.team-list .picker__list.is-paged {
+  min-height: calc(var(--page-rows, 5) * 66px - 6px);
+}
+
+.picker__pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 10px 0 4px;
+}
+
+/* Previous and Next on glass: a white 8 percent fill in a 22 percent outline. The selector matches
+   the glass secondary rule's specificity (0,4,0) and comes later, so its outline wins. Disabled
+   (Previous on page 1, Next on the last page), they dim. */
+:is(.card, .first-run__panel) .team-list .picker__pager .card__button--secondary {
+  background: var(--glass-control);
+  border-color: var(--glass-control-border);
+}
+
+.picker__pager .card__button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.picker__listwrap {
+  position: relative;
+}
+
+.picker__empty {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--color-muted);
+  box-sizing: border-box;
+}
+
+.picker__empty[hidden] {
+  display: none;
+}
+
+.picker__pager.is-idle {
+  visibility: hidden;
+}
+
+.picker__pager[hidden] {
+  display: none;
+}
+
+.picker__page {
+  color: var(--color-muted);
+}
+
+.first-run__back {
+  align-self: flex-start;
+}
+
+/* The team list on a short screen (Task 11d fix round 1 and the final review): step 3 of the first
+   run and the Pick a team card fit at 1366 by 768 and keep five teams a page. Rows of 50 px (a
+   36 px tile; team-icons.js sizes the tile inline at 44, hence the !important) with the 6 px gap,
+   so the list reserves 56 px a row; a 44 px search, a pager of about 40, tighter gaps and padding.
+   Up to 880 px tall, where the full step 3 (about 807 px of panel) would scroll; 1440 by 900 keeps
+   the full layout. The Pick a team card also scrolls when even this does not fit. */
+@media (max-height: 880px) {
+  .first-run__panel:has(.first-run__team) {
+    gap: 12px;
+    padding: 20px 28px 14px;
+  }
+
+  .first-run__team {
+    gap: 12px;
+  }
+
+  .first-run__team .first-run__title {
+    font-size: 26px;
+  }
+
+  .card.picker {
+    padding: 22px 28px;
+  }
+
+  .card.picker .card__title {
+    margin-bottom: 8px;
+    font-size: 26px;
+  }
+
+  .card.picker .picker__intro {
+    margin-bottom: 4px;
+  }
+
+  :is(.first-run__team, .card.picker) .picker__search input {
+    min-height: 44px;
+    margin-top: 4px;
+  }
+
+  :is(.first-run__team, .card.picker) .picker__head {
+    padding: 6px 10px 4px;
+  }
+
+  :is(.first-run__team, .card.picker) .picker__row {
+    padding: 7px 10px;
+  }
+
+  :is(.first-run__team, .card.picker) .picker__row .team-tile {
+    width: 36px !important;
+    height: 36px !important;
+    border-radius: 9px !important;
+  }
+
+  :is(.first-run__team, .card.picker) .picker__nickname {
+    font-size: 16px;
+  }
+
+  :is(.first-run__team, .card.picker) .picker__row .team-tile svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  :is(.first-run__team, .card.picker) .picker__join {
+    padding: 6px 16px;
+  }
+
+  :is(.first-run__team, .card.picker) .picker__list.is-paged {
+    min-height: calc(var(--page-rows, 5) * 56px - 6px);
+  }
+
+  :is(.first-run__team, .card.picker) .picker__pager {
+    padding: 4px 0 0;
+  }
+
+  :is(.first-run__team, .card.picker) .picker__pager .card__button,
+  :is(.first-run__team, .card.picker) .picker__foot .card__button,
+  .first-run__team .first-run__back {
+    padding: 7px 20px;
+  }
+
+  :is(.first-run__team, .card.picker) .picker__foot {
+    margin-top: 8px;
+  }
+}
+
+/* A card opened while the first run is up (the invite card, Create a team) paints above it. */
+.first-run ~ .card-backdrop {
+  z-index: 7;
+}
+
+/* A language change (Task 11b): the card turns in on its vertical axis with the new words,
+   --flip-ms from config.languages.flipMs. The shell adds no class under reduced motion; the
+   query below holds it still all the same. */
+.first-run__panel.is-flipping {
+  animation: first-run-flip var(--flip-ms, 250ms) ease-out;
+}
+
+@keyframes first-run-flip {
+  from {
+    transform: perspective(1200px) rotateY(-90deg);
+  }
+  to {
+    transform: perspective(1200px) rotateY(0deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .first-run__panel.is-flipping {
+    animation: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .first-run__panel {
+    padding: 24px 20px 16px;
+  }
+}
+
+/* The glass fallback (Task 11d), last in the file so it wins over every glass rule above: where
+   backdrop-filter is missing, or the player asks for less transparency, the glass is the solid ink
+   at 94 percent. The team page's panels have the same pair in src/pages/pages.css. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .card,
+  .first-run__panel,
+  .video-modal__panel,
+  .howto__card {
+    background: var(--glass-solid);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .card,
+  .first-run__panel,
+  .video-modal__panel,
+  .howto__card {
+    background: var(--glass-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }

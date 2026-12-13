@@ -63,7 +63,7 @@ describe('showTeamPicker', () => {
     expect(rowsShown()).toEqual(['Team 1', 'Team 10', 'Team 11', 'Team 12']);
     search.querySelector('input').value = 'nothing like it';
     search.querySelector('input').dispatchEvent(new Event('input'));
-    expect(root.querySelector('.picker__status').textContent).toBe(PICK_COPY.noMatch);
+    expect(root.querySelector('.picker__empty').textContent).toBe(PICK_COPY.noMatch);
   });
 
   it('says when there are no teams yet', async () => {

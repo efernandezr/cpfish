@@ -48,7 +48,7 @@ export function openVideoModal({
     modal.setAttribute('aria-label', teamVideoLabel(title));
     modal.innerHTML = `
       <div class="video-modal__panel">
-        <h2 class="video-modal__title"></h2>
+        <h2 class="video-modal__title" lang="en"></h2>
         <video class="video-modal__video" playsinline preload="auto" disablepictureinpicture
           controlslist="nodownload noplaybackrate"></video>
         <div class="video-modal__progress">
@@ -74,6 +74,14 @@ export function openVideoModal({
         <div class="video-modal__confetti" aria-hidden="true"></div>
       </div>`;
     modal.querySelector('.video-modal__title').textContent = title;
+    // The team videos stay in English (spec decision 8); in another language one line under the
+    // title says so.
+    if (VIDEO_COPY.inEnglish) {
+      const english = doc.createElement('p');
+      english.className = 'video-modal__english';
+      english.textContent = VIDEO_COPY.inEnglish;
+      modal.querySelector('.video-modal__title').after(english);
+    }
     modal.style.setProperty('--team-color', color);
 
     if (transition) {

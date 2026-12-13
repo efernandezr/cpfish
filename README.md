@@ -34,6 +34,33 @@ Content is Syngenta Internal.
 
 The full block map is `docs/system-map.md`.
 
+## Languages and the first run
+
+The game speaks English, Spanish (tú) and Portuguese (Brazil, você). The
+language comes from `?lang=es` (or `en`, `pt-BR`) in the address, then the
+player's last choice, then the browser's languages, then English. A language
+pill on the title and the team page changes it and reloads the page in about a
+second. The admin page stays English, and so do the quiz questions, news and
+video titles. The Spanish and Portuguese texts are drafts until a native reader
+checks them; Portuguese needs that read before any deploy.
+
+All the text a player reads is kept in one folder, `src/ui/lang/`, with one
+file per language (`en.js`, `es.js`, `pt-BR.js`). The screens never hold their
+own wording: they ask `src/ui/copy.js`, which picks the line in the player's
+language. A new line of text goes into all three files. Spanish and Portuguese
+use the informal "you" (tú in Spanish, você in Brazilian Portuguese), the
+friendly form a teammate would use.
+
+A new player meets a guided first run after the loading screen: step 1 Welcome
+(language and Log in), step 2 You (name, email, password), step 3 Team (pick or
+create one) and step 4 How it works, then the first dive. A player who came by
+an invite link skips step 3 and joins the invited team right after the account;
+a full or unknown code lands on step 3 with a note saying so.
+A browser that has already seen a player with a team goes straight to the
+title. The Account card opens on Register for a browser that never held a
+player and never finished the first run, and on Log in otherwise (a browser
+that finished the first run opens Log in too).
+
 ## Hosting today
 
 Vercel serves the static files and the functions (`vercel.json`; the
@@ -73,3 +100,4 @@ practice run).
 - `docs/organizer-playbook.md`: the report, hiding a name, flagging a run
 - `docs/brand-palette.md`: the colors the screens use
 - `public/credits.txt`: third-party models and logos with their licenses
+- `public/fonts/Rubik-OFL.txt`: the licence of Rubik (SIL Open Font License), the cards' font, served from `public/fonts/rubik-latin.woff2`

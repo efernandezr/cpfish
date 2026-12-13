@@ -186,4 +186,29 @@ describe('showQuizCard', () => {
     key('Digit1');
     expect(root.querySelector('.quiz')).toBeNull();
   });
+
+  it('shows the in-English line only when the copy has one', () => {
+    expect(QUIZ_COPY.inEnglish).toBe('');
+    open().ask(QUESTION);
+    expect(root.querySelector('.quiz__english')).toBeNull();
+    root.replaceChildren();
+    const before = QUIZ_COPY.inEnglish;
+    QUIZ_COPY.inEnglish = 'Las preguntas están en inglés.';
+    try {
+      open().ask(QUESTION);
+      const lines = root.querySelectorAll('.quiz__english');
+      expect(lines.length).toBe(1);
+      expect(lines[0].textContent).toBe('Las preguntas están en inglés.');
+      expect(root.querySelector('.quiz__question').nextElementSibling).toBe(lines[0]);
+    } finally {
+      QUIZ_COPY.inEnglish = before;
+    }
+  });
+
+  it('marks the question and the answers as English for screen readers', () => {
+    open().ask(QUESTION);
+    expect(root.querySelector('.quiz__question').lang).toBe('en');
+    expect([...root.querySelectorAll('.quiz__text')].map((el) => el.lang)).toEqual(['en', 'en', 'en', 'en']);
+    expect(root.querySelector('.quiz__title').closest('[lang]')).toBeNull();
+  });
 });

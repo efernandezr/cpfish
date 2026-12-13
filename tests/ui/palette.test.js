@@ -3,9 +3,10 @@
 // tints of black, and the palette's tints toward white in 20 percent steps), one of the three GDM
 // approximations, one of the eight team colors (stored in team rows since Plan 4), or one of the
 // two colors the page mirrors from the tank; an rgba() token is one of those with an alpha. And the
-// title's footer marks are the loading screen's, in the same files and sizes.
+// title's footer marks are the loading screen's, in the same files and sizes. Since Task 11d the one
+// font file is Rubik, the cards' type, and the cards' glass is built from those tokens.
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { config } from '../../shared/config.js';
 
 const css = readFileSync('src/styles.css', 'utf8');
@@ -96,9 +97,132 @@ describe('the brand marks on the title and the loading screen', () => {
     expect(tokens['mark-gap']).toBe('20px');
   });
 
-  it('loads no font file: the screens use Arial and the HUD a system monospace', () => {
-    expect(css).not.toMatch(/@font-face|@import/);
+  it('loads one font file, Rubik for the cards, from the game itself: the screens stay Arial and the HUD a system monospace (Task 11d)', () => {
+    expect(css).not.toMatch(/@import/);
+    const faces = [...css.matchAll(/@font-face\s*{([^}]*)}/g)].map(([, body]) => body);
+    expect(faces).toHaveLength(1);
+    expect(faces[0]).toMatch(/font-family:\s*'Rubik';/);
+    expect(faces[0]).toMatch(/font-weight:\s*300 900;/);
+    expect(faces[0]).toMatch(/font-display:\s*swap;/);
+    expect(faces[0]).toContain("url('/fonts/rubik-latin.woff2')");
+    expect(existsSync('public/fonts/rubik-latin.woff2')).toBe(true);
+    expect(readFileSync('public/fonts/Rubik-OFL.txt', 'utf8')).toContain('SIL Open Font License');
+    expect(tokens['font-card']).toBe("'Rubik', Arial, Helvetica, sans-serif");
     expect(tokens['font-screen']).toBe('Arial, Helvetica, sans-serif');
-    expect(html).not.toMatch(/fonts\.googleapis|\.woff2?/);
+    expect(tokens['font-hud']).toBe('ui-monospace, "SF Mono", Menlo, Consolas, monospace');
+    const preload = '<link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin>';
+    expect(html).not.toMatch(/fonts\.googleapis/);
+    expect(html).toContain(preload);
+    expect(readFileSync('team.html', 'utf8')).toContain(preload);
+    expect(readFileSync('admin.html', 'utf8')).not.toMatch(/\.woff2?/);
+  });
+});
+
+describe('the cards in Deep glass (Task 11d)', () => {
+  const rule = (selector, source = css) => source.match(new RegExp(`(?:^|\\n)${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*{([^}]*)}`))[1];
+
+  it('builds the glass from the tank ink and white with alphas, the fallback the solid ink at 94 percent', () => {
+    expect(tokens['glass-fill']).toBe(`rgba(4, 20, 31, 0.62)`);
+    expect(tokens['glass-solid']).toBe(`rgba(4, 20, 31, 0.94)`);
+    expect(tokens['glass-wash']).toBe(`rgba(4, 20, 31, 0.55)`);
+    expect(tokens['glass-blur']).toBe('blur(18px) saturate(140%)');
+    expect(tokens['glass-border']).toBe('rgba(255, 255, 255, 0.18)');
+    expect(tokens['glass-shadow']).toContain('inset 0 1px 0 rgba(255, 255, 255, 0.28)');
+    expect(tokens['radius-glass']).toBe('24px');
+    expect(config.teams.tileInk).toBe('#04141f');
+  });
+
+  it('puts every framed card on the glass, set in Rubik, over a lighter wash', () => {
+    for (const selector of ['.card', '.first-run__panel', '.video-modal__panel', '.howto__card']) {
+      const body = rule(selector);
+      expect(body, selector).toContain('background: var(--glass-fill);');
+      expect(body, selector).toContain('backdrop-filter: var(--glass-blur);');
+      expect(body, selector).toContain('-webkit-backdrop-filter: var(--glass-blur);');
+      expect(body, selector).toContain('border-radius: var(--radius-glass);');
+    }
+    expect(rule('.card')).toContain('font-family: var(--font-card);');
+    expect(rule('.card-backdrop')).toContain('background: var(--glass-wash);');
+    const pages = readFileSync('src/pages/pages.css', 'utf8');
+    expect(rule('.page--team .page-panel', pages)).toContain('background: var(--glass-fill);');
+    expect(rule('.page-panel', pages)).toContain('background: var(--color-frame);');
+  });
+
+  it('falls back to the solid ink without backdrop-filter and under reduced transparency, last in the file', () => {
+    const tail = css.slice(css.lastIndexOf('@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)))'));
+    expect(tail).toMatch(/^@supports not[^{]*{\s*\.card,\s*\.first-run__panel,\s*\.video-modal__panel,\s*\.howto__card\s*{\s*background: var\(--glass-solid\);/);
+    expect(tail).toMatch(/@media \(prefers-reduced-transparency: reduce\)\s*{\s*\.card,\s*\.first-run__panel,\s*\.video-modal__panel,\s*\.howto__card\s*{\s*background: var\(--glass-solid\);\s*-webkit-backdrop-filter: none;\s*backdrop-filter: none;/);
+    expect(tail.match(/\n\.[\w-]+\s*{/g)).toBeNull();
+  });
+
+  const glass = ':is(.card, .first-run__panel, .page--team .page-panel)';
+
+  it('keeps the Share buttons yellow: the glass outline skips them (fix round 1)', () => {
+    expect(rule(`${glass} .card__button--secondary:not(.page-share__button, [data-id='share'])`)).toContain('border-color: var(--glass-outline);');
+    expect(css).not.toMatch(/\.card__button--secondary\s*{\s*border-color: var\(--glass-outline\);/);
+    expect(rule('.page-share__button', readFileSync('src/pages/pages.css', 'utf8'))).toContain('border-color: var(--color-title-top);');
+  });
+
+  it('lets the Pick a team card scroll when the screen is short (final review)', () => {
+    expect(rule('.card.picker')).toContain('overflow-y: auto;');
+  });
+
+  it('dims a disabled Previous or Next, and gives the pager its own outline over the glass one (final review)', () => {
+    const body = rule('.picker__pager .card__button:disabled');
+    expect(body).toContain('opacity: 0.45;');
+    expect(body).toContain('cursor: not-allowed;');
+    const pager = ":is(.card, .first-run__panel) .team-list .picker__pager .card__button--secondary";
+    expect(rule(pager)).toContain('border-color: var(--glass-control-border);');
+    expect(css.indexOf(`\n${pager} {`)).toBeGreaterThan(css.indexOf(`${glass} .card__button--secondary:not(`));
+  });
+
+  it('keeps both team names on one line with an ellipsis (final review)', () => {
+    const body = rule('.picker__nickname,\n.picker__name');
+    expect(body).toContain('white-space: nowrap;');
+    expect(body).toContain('text-overflow: ellipsis;');
+    expect(body).toContain('overflow: hidden;');
+  });
+
+  it('dims a primary button on glass that cannot be pressed (fix round 1)', () => {
+    const body = rule(`${glass} .card__button:not(.card__button--secondary, .picker__join):disabled`);
+    expect(body).toContain('opacity: 0.45;');
+    expect(body).toContain('cursor: not-allowed;');
+  });
+
+  it('draws the text fields on glass as the mockup: translucent, 46 px, radius 14, white text (fix round 1)', () => {
+    for (const selector of [`${glass} .register__field`, `${glass} .email-field`]) {
+      const body = rule(selector);
+      expect(body, selector).toContain('min-height: 46px;');
+      expect(body, selector).toContain('background: var(--glass-field);');
+      expect(body, selector).toContain('border: 1px solid var(--glass-field-border);');
+      expect(body, selector).toContain('border-radius: var(--radius-row);');
+    }
+    expect(rule(`${glass} .register__field`)).toContain('color: var(--color-frame-text);');
+    expect(rule(`${glass} .email-field__input`)).toContain('color: var(--color-frame-text);');
+    expect(rule(`${glass} .email-field__suffix`)).toContain('color: var(--color-muted);');
+    expect(tokens['glass-placeholder']).toBe('rgba(255, 255, 255, 0.55)');
+    expect(tokens['radius-row']).toBe('14px');
+    // The admin page's fields keep the white box.
+    expect(rule('.register__field')).toContain('background: #ffffff;');
+  });
+
+  it('reserves the team list height from the row height, in the full and the compact layout (fix round 1)', () => {
+    const px = (body, property) => Number(body.match(new RegExp(`${property}:\\s*(\\d+)px`))[1]);
+    const gap = px(rule('.picker__list'), 'gap');
+    // The standalone .picker__row rule (the first match is the shared grid with .picker__head).
+    const rowRule = [...css.matchAll(/\n\.picker__row\s*{([^}]*)}/g)].map(([, body]) => body).find((body) => body.includes('padding'));
+    const fullRow = 2 * px(rowRule, 'padding') + Number(readFileSync('src/ui/team-list.js', 'utf8').match(/teamTile\(entry, (\d+)/)[1]);
+    expect(rule('.team-list .picker__list.is-paged')).toContain(`calc(var(--page-rows, 5) * ${fullRow + gap}px - ${gap}px)`);
+
+    const start = css.indexOf('@media (max-height: 880px) {\n  .first-run__panel:has(.first-run__team)');
+    expect(start).toBeGreaterThan(0);
+    const compact = css.slice(start);
+    const list = ':is(.first-run__team, .card.picker)';
+    const inner = (selector) => compact.match(new RegExp(`\\n  ${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*{([^}]*)}`))[1];
+    // Step 3 and the Pick a team card share the compact rows and their reserve (final review).
+    const compactRow = 2 * px(inner(`${list} .picker__row`), 'padding') + px(inner(`${list} .picker__row .team-tile`), 'height');
+    expect(compactRow).toBe(50);
+    expect(inner(`${list} .picker__list.is-paged`)).toContain(`calc(var(--page-rows, 5) * ${compactRow + gap}px - ${gap}px)`);
+    expect(px(inner(`${list} .picker__search input`), 'min-height')).toBe(44);
+    expect(css).not.toMatch(/max-height: 820px\) {\s*\.first-run__panel:has/);
   });
 });

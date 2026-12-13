@@ -139,6 +139,80 @@ describe('showHowToPlay', () => {
     window.removeEventListener('keydown', seenByWindow);
   });
 
+  it('first-run: Back and Start my first dive, focused, with 4 of 4', async () => {
+    const choice = show('first-run', { progress: { step: 4, total: 4 } });
+    expect(ids()).toEqual(['close', 'dive']);
+    expect(texts('.howto__actions button')).toEqual(['Back', 'Start my first dive']);
+    expect(button('dive').className).toContain('howto__button--primary');
+    expect(document.activeElement).toBe(button('dive'));
+    expect(root.querySelector('.howto__closed')).toBeNull();
+    // The player line names the team just joined.
+    expect(root.querySelector('.howto__diving-line').textContent).toBe('Diving as Ana Silva for Los Gauchos');
+    const progress = root.querySelector('.howto .first-run__progress');
+    expect(progress.querySelector('.first-run__count').textContent).toBe('4 of 4');
+    expect(progress.getAttribute('aria-label')).toBe('Step 4 of 4');
+    const dots = [...progress.querySelectorAll('.first-run__dot')];
+    expect(dots.map((dot) => dot.className)).toEqual([
+      'first-run__dot is-done',
+      'first-run__dot is-done',
+      'first-run__dot is-done',
+      'first-run__dot is-current',
+    ]);
+    button('dive').click();
+    await expect(choice).resolves.toBe('dive');
+    expect(root.querySelector('.howto')).toBeNull();
+    const back = show('first-run', { progress: { step: 4, total: 4 } });
+    button('close').click();
+    await expect(back).resolves.toBe('close');
+  });
+
+  it('the other states draw no progress line', () => {
+    for (const state of ['first-dive', 'menu-in']) {
+      show(state);
+      expect(root.querySelector('.first-run__progress')).toBeNull();
+      root.innerHTML = '';
+    }
+  });
+
+  it('first-run with the window closed: the line, then Back and Go to the menu, focused, resolving menu', async () => {
+    const line = 'Deep Harvest opens on Monday 7 December.';
+    const choice = show('first-run', { progress: { step: 4, total: 4 }, closedLine: line });
+    const closed = root.querySelector('.howto__closed');
+    expect(closed.textContent).toBe(line);
+    expect(ids()).toEqual(['close', 'menu']);
+    expect(texts('.howto__actions button')).toEqual(['Back', 'Go to the menu']);
+    // The line sits above the actions, before them in the reading order.
+    expect(closed.compareDocumentPosition(button('close')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(button('menu').className).toContain('howto__button--primary');
+    expect(document.activeElement).toBe(button('menu'));
+    expect(root.querySelector('[data-id="dive"]')).toBeNull();
+    button('menu').click();
+    await expect(choice).resolves.toBe('menu');
+  });
+
+  it('first-run Escape resolves close and does not reach window', async () => {
+    const seenByWindow = vi.fn();
+    window.addEventListener('keydown', seenByWindow);
+    const choice = show('first-run', { progress: { step: 4, total: 4 } });
+    press('Escape');
+    await expect(choice).resolves.toBe('close');
+    expect(root.querySelector('.howto')).toBeNull();
+    expect(seenByWindow).not.toHaveBeenCalled();
+    window.removeEventListener('keydown', seenByWindow);
+  });
+
+  it('Escape yields to a card open over the screen, then closes it once the card is gone', async () => {
+    const choice = show('first-run', { progress: { step: 4, total: 4 } });
+    const card = document.createElement('div');
+    card.className = 'card-backdrop';
+    root.append(card);
+    press('Escape');
+    expect(root.querySelector('.howto')).not.toBeNull();
+    card.remove();
+    press('Escape');
+    await expect(choice).resolves.toBe('close');
+  });
+
   it('leaves the arrow keys alone (no steps to move between)', () => {
     show('first-dive');
     const event = new KeyboardEvent('keydown', { code: 'ArrowRight', bubbles: true, cancelable: true });

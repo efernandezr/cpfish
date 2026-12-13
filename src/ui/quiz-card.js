@@ -18,6 +18,8 @@
 // ask() focuses the dialog itself, not the first option, so a repeated or held Enter or Space from
 // the previous phase (showNext, or the fire key while the tank is frozen) lands on nothing; a held
 // Enter, NumpadEnter or Space is also stopped outright while asking (F2, Plan 4d final review).
+// The question and the answers are English content (spec decision 8): they carry lang="en" so a
+// screen reader on a Spanish or Portuguese page reads them with English pronunciation.
 import { QUIZ_COPY, quizBalloonTitle, quizQuestionOf, quizRightLine, quizWrongLine } from './copy.js';
 
 const KEYS = { Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3, Numpad1: 0, Numpad2: 1, Numpad3: 2, Numpad4: 3 };
@@ -34,7 +36,7 @@ export function showQuizCard(root, { balloon }, { doc = document } = {}) {
         <h2 class="card__title quiz__title" id="${titleId}"></h2>
         <span class="quiz__count"></span>
       </div>
-      <p class="quiz__question"></p>
+      <p class="quiz__question" lang="en"></p>
       <div class="quiz__options" role="group"></div>
       <p class="quiz__result" role="status"></p>
       <p class="quiz__note" hidden></p>
@@ -43,6 +45,14 @@ export function showQuizCard(root, { balloon }, { doc = document } = {}) {
   backdrop.querySelector('.quiz__title').textContent = quizBalloonTitle(balloon);
   const count = backdrop.querySelector('.quiz__count');
   const question = backdrop.querySelector('.quiz__question');
+  // Questions stay in English (spec decision 8); in another language one line under the question
+  // says so. English has no line.
+  if (QUIZ_COPY.inEnglish) {
+    const english = doc.createElement('p');
+    english.className = 'quiz__english';
+    english.textContent = QUIZ_COPY.inEnglish;
+    question.after(english);
+  }
   const optionsHolder = backdrop.querySelector('.quiz__options');
   optionsHolder.setAttribute('aria-label', QUIZ_COPY.optionsLabel);
   const result = backdrop.querySelector('.quiz__result');
@@ -125,6 +135,7 @@ export function showQuizCard(root, { balloon }, { doc = document } = {}) {
         key.textContent = String(index + 1);
         const label = doc.createElement('span');
         label.className = 'quiz__text';
+        label.lang = 'en';
         label.textContent = text;
         button.append(key, label);
         button.addEventListener('click', () => choose(index));

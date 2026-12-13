@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { browserStorage, browserSession, loadMe, saveMe, clearMe, lastNewsSeen, markNewsSeen, newsUnread, loadInvite, saveInvite, clearInvite } from '../../src/net/session.js';
+import { browserStorage, browserSession, loadMe, saveMe, clearMe, lastNewsSeen, markNewsSeen, newsUnread, loadInvite, saveInvite, clearInvite, loadFirstRunMark, saveFirstRunMark } from '../../src/net/session.js';
 import { fakeStorage, refusingStorage } from './fake-storage.js';
 
 describe('the cached me and the news last seen', () => {
@@ -62,5 +62,20 @@ describe('the pending invite code', () => {
     expect(() => saveInvite(refusingStorage, 'invite', 'K7QM2P')).not.toThrow();
     expect(() => clearInvite(null, 'invite')).not.toThrow();
     expect(() => browserSession()).not.toThrow();
+  });
+});
+
+describe('the first-run mark', () => {
+  it('the first-run mark is false until saved, then true', () => {
+    const storage = fakeStorage();
+    expect(loadFirstRunMark(storage, 'fr')).toBe(false);
+    saveFirstRunMark(storage, 'fr');
+    expect(loadFirstRunMark(storage, 'fr')).toBe(true);
+  });
+
+  it('a storage that throws reads as no mark', () => {
+    expect(loadFirstRunMark(refusingStorage, 'fr')).toBe(false);
+    expect(() => saveFirstRunMark(refusingStorage, 'fr')).not.toThrow();
+    expect(loadFirstRunMark(null, 'fr')).toBe(false);
   });
 });

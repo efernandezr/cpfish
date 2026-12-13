@@ -4,6 +4,7 @@ import { config } from '../../shared/config.js';
 import { createSoundButton } from '../../src/ui/sound-button.js';
 import { withSeason } from '../../src/game/season.js';
 import { SOUND_COPY, soundButtonLabel, soundButtonTitle } from '../../src/ui/copy.js';
+import { setLanguage, DICTIONARIES } from '../../src/ui/lang/index.js';
 
 const audio = config.audio;
 
@@ -227,5 +228,23 @@ describe('createSoundButton', () => {
     expect(chip().textContent).toBe('Jingle Bells');
     expect(name().textContent).toBe('Jingle Bells');
     expect(button().dataset.mode).toBe('jingle');
+  });
+});
+
+describe('createSoundButton, a language change', () => {
+  afterEach(() => setLanguage('en'));
+
+  it('redraws the name, the labels and the nudge, and keeps the mode', () => {
+    const sound = make(memoryStorage());
+    sound.cycle();
+    const mode = sound.mode();
+    setLanguage('es');
+    sound.relabel();
+    expect(sound.mode()).toBe(mode);
+    expect(root.querySelector('.sound-button__name').textContent).toBe(SOUND_COPY.names[mode]);
+    expect(SOUND_COPY.names.song).toBe(DICTIONARIES.es['sound.names.song']);
+    expect(button().getAttribute('aria-label')).toBe(soundButtonLabel(mode));
+    expect(root.querySelector('.sound__nudge').textContent).toBe(DICTIONARIES.es['sound.nudge']);
+    expect(chip().textContent).toBe(SOUND_COPY.names[mode]);
   });
 });

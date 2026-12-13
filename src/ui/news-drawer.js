@@ -9,7 +9,9 @@ import { lastNewsSeen, markNewsSeen, newsUnread } from '../net/session.js';
 // drawer from the right with the latest news (load: the news call of src/net/api.js); Escape, N or
 // the tab closes it, and while it is open no other screen hears the keys. Opening marks the newest
 // id seen. Reduced motion: the drawer appears without sliding. storage and seenKey: where the
-// last seen id lives (config.net.storageKeys.news).
+// last seen id lives (config.net.storageKeys.news). relabel() redraws every word in the language
+// in force, the list from what it already shows (no new request); the news texts stay English (a
+// language change, Task 11b).
 export function createNewsDrawer(root, { load, storage, seenKey, minWidthPx, reducedMotion = false, doc = document }) {
   const win = doc.defaultView;
   const tab = doc.createElement('button');
@@ -17,7 +19,6 @@ export function createNewsDrawer(root, { load, storage, seenKey, minWidthPx, red
   tab.className = 'news-tab';
   tab.hidden = true;
   tab.innerHTML = '<span class="news-tab__dot" hidden></span><span class="news-tab__word"></span>';
-  tab.querySelector('.news-tab__word').textContent = NEWS_COPY.tab;
   const dot = tab.querySelector('.news-tab__dot');
 
   const shade = doc.createElement('div');
@@ -27,18 +28,19 @@ export function createNewsDrawer(root, { load, storage, seenKey, minWidthPx, red
   drawer.className = reducedMotion ? 'news-drawer is-still' : 'news-drawer';
   drawer.setAttribute('role', 'dialog');
   drawer.setAttribute('aria-modal', 'true');
-  drawer.setAttribute('aria-label', NEWS_COPY.title);
   drawer.hidden = true;
-  drawer.innerHTML = '<div class="news-drawer__head"><h2></h2><span></span></div><div class="news-drawer__list"></div>';
-  drawer.querySelector('h2').textContent = NEWS_COPY.title;
-  drawer.querySelector('.news-drawer__head span').textContent = NEWS_COPY.close;
+  drawer.innerHTML = '<div class="news-drawer__head"><h2></h2><span></span></div><p class="news-drawer__english"></p><div class="news-drawer__list"></div>';
   const list = drawer.querySelector('.news-drawer__list');
+  // News stays in English (spec decision 8); in another language one line under the title says so.
+  const english = drawer.querySelector('.news-drawer__english');
   root.append(shade, drawer, tab);
 
   let placement = 'edge';
   let latestId = null;
   let open = false;
   let request = 0;
+  // What the list shows: { line } (a NEWS_COPY key) or { rows, seenBefore }, drawn again on relabel.
+  let listView = null;
 
   function place() {
     const besidePanel = placement === 'panel' && (win?.innerWidth ?? 0) >= minWidthPx;
@@ -52,23 +54,17 @@ export function createNewsDrawer(root, { load, storage, seenKey, minWidthPx, red
     tab.setAttribute('aria-label', unread ? NEWS_COPY.tabUnread : NEWS_COPY.tab);
   }
 
-  function line(text) {
+  function line(key) {
+    listView = { line: key };
     const note = doc.createElement('p');
     note.className = 'news-drawer__message';
     note.setAttribute('role', 'status');
-    note.textContent = text;
+    note.textContent = NEWS_COPY[key];
     list.replaceChildren(note);
   }
 
-  async function fill(seenBefore) {
-    request += 1;
-    const mine = request;
-    line(NEWS_COPY.loading);
-    const answer = await load();
-    if (mine !== request || !open) return;
-    if (answer?.status !== 200 || !Array.isArray(answer.body?.rows)) return line(NEWS_COPY.offline);
-    const rows = answer.body.rows;
-    if (rows.length === 0) return line(NEWS_COPY.empty);
+  function drawRows(rows, seenBefore) {
+    listView = { rows, seenBefore };
     list.replaceChildren(
       ...rows.map((row) => {
         const item = doc.createElement('article');
@@ -84,11 +80,37 @@ export function createNewsDrawer(root, { load, storage, seenKey, minWidthPx, red
         }
         const text = doc.createElement('p');
         text.className = 'news-drawer__text';
+        // News is written in English (spec decision 8), also on a Spanish or Portuguese page.
+        text.lang = 'en';
         text.textContent = row.body;
         item.append(meta, text);
         return item;
       }),
     );
+  }
+
+  function relabel() {
+    tab.querySelector('.news-tab__word').textContent = NEWS_COPY.tab;
+    drawer.setAttribute('aria-label', NEWS_COPY.title);
+    drawer.querySelector('h2').textContent = NEWS_COPY.title;
+    drawer.querySelector('.news-drawer__head span').textContent = NEWS_COPY.close;
+    english.textContent = NEWS_COPY.inEnglish;
+    english.hidden = !NEWS_COPY.inEnglish;
+    refreshDot();
+    if (listView?.line) line(listView.line);
+    else if (listView?.rows) drawRows(listView.rows, listView.seenBefore);
+  }
+
+  async function fill(seenBefore) {
+    request += 1;
+    const mine = request;
+    line('loading');
+    const answer = await load();
+    if (mine !== request || !open) return;
+    if (answer?.status !== 200 || !Array.isArray(answer.body?.rows)) return line('offline');
+    const rows = answer.body.rows;
+    if (rows.length === 0) return line('empty');
+    drawRows(rows, seenBefore);
     const newest = Math.max(...rows.map((row) => row.id));
     markNewsSeen(storage, seenKey, newest);
     refreshDot();
@@ -148,8 +170,10 @@ export function createNewsDrawer(root, { load, storage, seenKey, minWidthPx, red
     if (open || (event.code === 'KeyN' && !tab.hidden)) event.stopPropagation();
   }, true);
   win?.addEventListener('resize', place);
+  relabel();
 
   return {
+    relabel,
     show(where, newest = latestId) {
       placement = where;
       latestId = newest;

@@ -1,5 +1,5 @@
 import { noteFace } from './note-icons.js';
-import { DIVE_RADIO_COPY, radioSpeakerLine } from './copy.js';
+import { DIVE_RADIO_COPY, radioSpeakerLine, radioLiveLine } from './copy.js';
 
 // The crew radio (Plan 2b, direction C): one dive note at a time in the bottom right corner, a
 // crew member's portrait, the speaker line ('Lookout · alert') in the category color, the text
@@ -7,6 +7,8 @@ import { DIVE_RADIO_COPY, radioSpeakerLine } from './copy.js';
 // itself notes.showSec after the text has typed in, or at once on a click or hide() (game.js
 // routes Esc here first). Screen readers get the whole note at once from a polite live region;
 // the typed copy is hidden from them. Under reduced motion the text shows whole and nothing moves.
+// relabel() redraws the radio's own labels in the language in force; a note on air keeps its words
+// until the next one (a language change, Task 11b).
 export function createDiveRadio(
   root,
   { notes, brandMarks = {}, reducedMotion = false, onOpenChange = () => {}, doc = document, setTimer = setTimeout, clearTimer = clearTimeout },
@@ -14,7 +16,6 @@ export function createDiveRadio(
   const element = doc.createElement('div');
   element.className = 'radio';
   element.setAttribute('role', 'group');
-  element.setAttribute('aria-label', DIVE_RADIO_COPY.regionLabel);
   element.innerHTML = `
     <div class="radio__face"></div>
     <div class="radio__body">
@@ -30,7 +31,11 @@ export function createDiveRadio(
   const who = element.querySelector('.radio__who');
   const text = element.querySelector('.radio__text');
   const live = element.querySelector('.radio__live');
-  element.querySelector('.radio__close').textContent = DIVE_RADIO_COPY.close;
+  function relabel() {
+    element.setAttribute('aria-label', DIVE_RADIO_COPY.regionLabel);
+    element.querySelector('.radio__close').textContent = DIVE_RADIO_COPY.close;
+  }
+  relabel();
   root.append(element);
 
   let open = false;
@@ -80,7 +85,7 @@ export function createDiveRadio(
     element.dataset.note = note.id;
     drawFace(note);
     who.textContent = radioSpeakerLine(note);
-    live.textContent = `${radioSpeakerLine(note)}: ${note.text}`;
+    live.textContent = radioLiveLine(note);
     const wasOpen = open;
     open = true;
     element.classList.add('is-open');
@@ -110,6 +115,7 @@ export function createDiveRadio(
     element,
     showNote,
     hide,
+    relabel,
     isOpen: () => open,
     dispose() {
       clear();

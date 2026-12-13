@@ -32,6 +32,20 @@ export const config = {
   // The loading screen (Task 15): the bar runs at least minSec and until the first frame is
   // drawn, holding at holdAt while it waits; then the layer fades out over fadeSec.
   loading: { minSec: 5, fadeSec: 0.6, holdAt: 0.9 },
+  // The player's language (onboarding spec): the rule lives in src/game/language.js, the early
+  // lines in index.html keep the same order (tests/ui/index-language.test.js).
+  languages: {
+    supported: ['en', 'es', 'pt-BR'],
+    fallback: 'en',
+    aliases: { pt: 'pt-BR' },
+    englishOnlyPaths: ['/admin.html'],
+    storageKey: 'deep-harvest-lang',
+    // A language change redraws in place (Task 11b): the first-run card flips over this long
+    // (none under reduced motion).
+    flipMs: 250,
+    numberLocales: { en: 'en-US', es: 'es', 'pt-BR': 'pt-BR' },
+    dateLocales: { en: 'en-GB', es: 'es', 'pt-BR': 'pt-BR' },
+  },
   tank: {
     halfWidth: 60,
     halfDepth: 60,
@@ -1067,7 +1081,8 @@ export const config = {
   // characters and a nickname of nicknameMin to nicknameMax, one icon (shared/team-icons.js) and one
   // of `colors`, the icon drawn in tileInk on a tile of that color. At most maxMembers players (the
   // admin's settings can lower or raise it); ranked by the sum of its members' best dives; the
-  // Pick a team list gets a search box from listSearchFrom teams. titlePanel: the title's docked
+  // Pick a team list gets a search box from more than listSearchFrom teams (one page) and shows
+  // pageSize teams at a time. titlePanel: the title's docked
   // board shows `teams` teams and `players` players, and hides under minWidthPx of window width.
   teams: {
     nameMin: 2,
@@ -1075,7 +1090,8 @@ export const config = {
     nicknameMin: 2,
     nicknameMax: 24,
     maxMembers: 20,
-    listSearchFrom: 12,
+    listSearchFrom: 5,
+    pageSize: 5,
     colors: ['#00a0be', '#00cfcd', '#7fca3f', '#ffaa00', '#eb8200', '#fb4593', '#ab2e78', '#9aa7b4'],
     tileInk: '#04141f',
     titlePanel: { teams: 5, players: 5, minWidthPx: 1200 },
@@ -1085,14 +1101,12 @@ export const config = {
   // frameWidth by frameHeight JPEG from scripts/resize-highlights.sh, each photo fitted on a dark
   // background), secondsPerFrame each, looping; a flicker of flickerMs at each change; the reels
   // turn reelTurnsPerSec. The screen's canvas is frameWidth by frameHeight too, drawn with
-  // nearest-pixel filtering, so the low resolution shows as pixels on purpose. Nothing loads
-  // before the dive: the leaf and the images load once the sub comes within loadRadius of the
-  // screen. A listed file that has not arrived (or fails) shows a "Highlight N" card.
+  // nearest-pixel filtering, so the low resolution shows as pixels on purpose. The leaf and the
+  // images load as the title appears (game.js). A listed file that has not arrived (or fails) shows a "Highlight N" card.
   projector: {
     secondsPerFrame: 4,
     flickerMs: 250,
     reelTurnsPerSec: 0.3,
-    loadRadius: 35,
     frames: [
       '01.jpg', '02.jpg', '03.jpg', '04.jpg', '05.jpg', '06.jpg', '07.jpg', '08.jpg', '09.jpg', '10.jpg',
       '11.jpg', '12.jpg', '13.jpg', '14.jpg', '15.jpg', '16.jpg', '17.jpg', '18.jpg', '19.jpg', '20.jpg',
@@ -1123,7 +1137,7 @@ export const config = {
     maxQueue: 60,
     // me: the last `me` answer (Plan 4); news: the newest news id seen; queue: the events waiting
     // to be sent; invite: a ?join= code not answered yet (team invites, kept in sessionStorage).
-    storageKeys: { me: 'deep-harvest-me', news: 'deep-harvest-news', queue: 'deep-harvest-queue', checkpoint: 'deep-harvest-checkpoint', invite: 'deep-harvest-invite' },
+    storageKeys: { me: 'deep-harvest-me', news: 'deep-harvest-news', queue: 'deep-harvest-queue', checkpoint: 'deep-harvest-checkpoint', invite: 'deep-harvest-invite', firstRun: 'deep-harvest-first-run' },
     // Partial dives (2026-12-11, src/net/checkpoint.js): the open dive's counts are kept under
     // storageKeys.checkpoint and refreshed every pingSec; one not refreshed for checkpointStaleSec
     // belongs to a dive that ended with no exit, and goes to the server as its finish.
