@@ -702,3 +702,47 @@ On `http://localhost:3005`: a private window from a plain link through the four 
 - [ ] **Step 6: Merge on his word only**
 
 Merge `onboarding` into `plan-2` when Enrique says so. Pushing and deploying are separate decisions of his, outside this plan.
+
+## Stop O1 changes (Enrique, 2026-12-13)
+
+Enrique played the branch and asked for five changes. The billboard photos were fixed by the controller at once (2bb3c76: they load as the title appears). Questions and news stay English with their in-English lines this year. The other three are the tasks below, built in order, one writer at a time. Each keeps every house rule: no em or en dashes, numbers in `shared/config.js`, every string in all three dictionaries, pure rules in `src/game` with tests, the system map in the same commit as a block change.
+
+### Task 11b: The language changes live, without a reload
+
+Today `src/ui/copy.js` builds its 110 exports from `t()` once, when the page loads, so `src/ui/language-switch.js` stores the choice and reloads the page, and the player sees the loading screen again. Enrique: "Ideally just the card flips and is in the new language. The user should see the loading screen at the beginning just once."
+
+**Goal:** picking a language on step 1, on the title's language pill or on the team page redraws the screen in front of the player in the new language within one frame, with no reload and no loading screen. Every screen opened afterwards is in the new language too, including the ones built at boot (the HUD, the sound pill, the News tab, the canvas label, the document title).
+
+**Files:** `src/ui/lang/index.js`, `src/ui/copy.js`, `src/ui/language-switch.js`, `src/ui/language-pill.js`, `src/ui/first-run.js` and its step files, `src/ui/title-screen.js`, `src/game/game.js`, `src/pages/team-page.js`, `src/main.js`, plus any module the inventory below finds; tests beside them; `docs/system-map.md` (the Language row).
+
+- [ ] **Step 1: Inventory.** List every module that reads copy at import time or at creation and stays mounted (for example `main.js` sets `document.title` once; the HUD, sound pill and News tab are built at boot). Write the list into the task report.
+- [ ] **Step 2: A live language.** `src/ui/lang/index.js` gets `setLanguage(code)`, which swaps the translator behind `t()`, the formatters and `language`, and `onLanguageChange(listener)`, which returns an unsubscribe. `copy.js` turns its exports into live bindings (`export let`) rebuilt by one `buildCopy()` that runs at load and on every change, so importers read the new words. No importer may copy a copy value into its own top-level constant.
+- [ ] **Step 3: Redraw on change.** The switch stores the choice as today (storage key and the `?lang` fallback when storage refuses: then it replaces the address's `lang` without reloading), sets `<html lang>`, calls `setLanguage`, and each mounted screen from the inventory redraws its words in place, keeping its state: typed values on step 2, the open step, the team list's search and page, focus on the pill. The first-run card does a short flip (about 250 ms, `config.languages.flipMs`; none under reduced motion). The reload path and `config.languages.reloadKey` go.
+- [ ] **Step 4: Tests.** Unit tests for `setLanguage` and `onLanguageChange`, a copy test that a value read after `setLanguage('es')` is Spanish, and one test per redrawing screen that a change redraws its words and keeps its state.
+- [ ] **Step 5: Run and commit.** `pnpm test && pnpm build`; commit "Language: switch live, no reload". The controller checks in the browser: step 1, step 2 with typed values, the title pill, the team page, then a dive and its Pause card in the new language, and no request for the page itself after a switch.
+
+### Task 11c: Team search and pages of five
+
+The team list (`src/ui/team-list.js`, shared by step 3 and the Pick a team card) already has a search box over both names, shown only past `config.teams.listSearchFrom` (12) teams, and it scrolls. Enrique: "we might have many teams, ideally we should have a simple search bar at the top to find teams... Multipagination might be needed."
+
+**Goal:** the search box shows once there are more teams than one page; the list shows pages of `config.teams.pageSize` (5) with Previous, a line "Page 1 of 3", and Next; typing resets to page 1; a join on page 2 works as on page 1; the card keeps one height whatever the page (no scroll inside the list).
+
+**Files:** `shared/config.js` (`teams.pageSize: 5`, `listSearchFrom` becomes 5), a pure rule `src/game/team-pages.js` (`pageOf(rows, page, size)` returning `{ rows, page, pages }`, clamped), `src/ui/team-list.js`, `src/ui/copy.js` and the three dictionaries (`pick.previous`, `pick.next`, `pick.pageLine` with `{page}` and `{pages}`), `src/styles.css`, tests.
+
+- [ ] **Step 1: The rule and its tests** (`tests/game/team-pages.test.js`: empty list, exact pages, a last short page, a page past the end clamps).
+- [ ] **Step 2: The list.** Search filters, then pages; Previous and Next are real buttons, disabled at the ends, hidden when there is one page; the page line is a polite status. The full team stays out of the first-run list as today.
+- [ ] **Step 3: Run and commit.** `pnpm test && pnpm build`; commit "Team list: search from six teams, pages of five". The controller checks with the 14 local teams.
+
+### Task 11d: The cards in Deep glass
+
+Enrique picked style A of the canvas https://claude.ai/artifact/5CqRZBTWcnHbfCcQSpm9j7 ("A, Deep glass"): frosted dark glass over the tank instead of the flat gray `--color-frame` card.
+
+**Goal:** every framed card takes the glass: the first-run panel and How to play's first-run state, the Account card, the invite card, Pick a team and Create a team, the Pause and Stop cards, the quiz card, the leaderboard, the video player's frame, the team page's panels. The HUD, the Bridge console, the End card (no frame) and the admin page stay as they are.
+
+**The look (from the canvas):** background `rgba(4, 20, 31, 0.62)` (the tank ink) with `backdrop-filter: blur(18px) saturate(140%)`; a 1 px border of white at 18 percent; an inner top highlight `inset 0 1px 0` white at 28 percent over the card shadow; radius 24 px on cards, pills (full radius) on buttons and the search field; the primary button stays `--color-accent` with a soft glow; secondary buttons a white 40 percent outline; list rows a white 6 percent fill with radius 14 px. Under `@media (prefers-reduced-transparency: reduce)` and where `backdrop-filter` is unsupported, the card falls back to the solid ink at 94 percent. Text contrast stays at 4.5 to 1 or better over the brightest part of the tank behind a card.
+
+**Files:** `src/styles.css` (new tokens in `:root` that pass `tests/ui/palette.test.js`: ink and white with alphas), the card rules listed above, `docs/system-map.md` only if a block changes. The font stays the game's own for now; Rubik waits for Enrique's word on downloading it.
+
+- [ ] **Step 1: Tokens and the shared card rule.**
+- [ ] **Step 2: Each card above, buttons, fields and rows.**
+- [ ] **Step 3: Run and commit.** `pnpm test && pnpm build`; commit "Cards: Deep glass". The controller screenshots each card at 1440 by 900 and 1366 by 768 in English and one in Portuguese.
