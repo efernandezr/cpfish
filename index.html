@@ -137,6 +137,49 @@
         </div>
       </div>
     </div>
+    <!-- Early language lines: src/game/language.js is the source; tests/ui/index-language.test.js keeps them equal. -->
+    <script data-lang-rule>
+      try {
+        (function () {
+          var supported = ['en', 'es', 'pt-BR'];
+          var aliases = { pt: 'pt-BR' };
+          var words = { en: 'Loading', es: 'Cargando', 'pt-BR': 'Carregando' };
+          var match = function (tag) {
+            if (typeof tag !== 'string' || !tag) return null;
+            var lower = tag.toLowerCase();
+            var i;
+            for (i = 0; i < supported.length; i++) if (supported[i].toLowerCase() === lower) return supported[i];
+            var base = lower.split('-')[0];
+            for (i = 0; i < supported.length; i++) if (supported[i].toLowerCase() === base) return supported[i];
+            return aliases[base] || null;
+          };
+          var fromAddress = null;
+          var parts = location.search.replace(/^\?/, '').split('&');
+          for (var k = 0; k < parts.length; k++) {
+            var bits = parts[k].split('=');
+            var key = bits[0];
+            try {
+              key = decodeURIComponent(key);
+            } catch (e) {}
+            if (key === 'lang') {
+              var value = bits.slice(1).join('=').replace(/\+/g, ' ');
+              try {
+                value = decodeURIComponent(value);
+              } catch (e) {}
+              fromAddress = match(value);
+              break;
+            }
+          }
+          var lang = fromAddress || match(localStorage.getItem('deep-harvest-lang'));
+          var tags = navigator.languages || [];
+          for (var n = 0; !lang && n < tags.length; n++) lang = match(tags[n]);
+          lang = lang || 'en';
+          document.documentElement.lang = lang;
+          var label = document.getElementById('loading-label');
+          if (label) label.textContent = words[lang];
+        })();
+      } catch (e) {}
+    </script>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

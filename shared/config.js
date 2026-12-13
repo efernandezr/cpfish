@@ -32,6 +32,18 @@ export const config = {
   // The loading screen (Task 15): the bar runs at least minSec and until the first frame is
   // drawn, holding at holdAt while it waits; then the layer fades out over fadeSec.
   loading: { minSec: 5, fadeSec: 0.6, holdAt: 0.9 },
+  // The player's language (onboarding spec): the rule lives in src/game/language.js, the early
+  // lines in index.html keep the same order (tests/ui/index-language.test.js).
+  languages: {
+    supported: ['en', 'es', 'pt-BR'],
+    fallback: 'en',
+    aliases: { pt: 'pt-BR' },
+    englishOnlyPaths: ['/admin.html'],
+    storageKey: 'deep-harvest-lang',
+    reloadKey: 'deep-harvest-lang-reload',
+    numberLocales: { en: 'en-US', es: 'es', 'pt-BR': 'pt-BR' },
+    dateLocales: { en: 'en-GB', es: 'es', 'pt-BR': 'pt-BR' },
+  },
   tank: {
     halfWidth: 60,
     halfDepth: 60,

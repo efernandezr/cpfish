@@ -912,3 +912,13 @@ describe('config: the Bridge console (Plan 4f)', () => {
     expect(config.comms.pollSec).toBe(config.net.pingSec);
   });
 });
+
+describe('config languages', () => {
+  it('lists the three languages with English as the fallback', () => {
+    const { languages } = config;
+    expect(languages.supported).toEqual(['en', 'es', 'pt-BR']);
+    expect(languages.fallback).toBe('en');
+    expect(Object.keys(languages.numberLocales).sort()).toEqual([...languages.supported].sort());
+    expect(Object.keys(languages.dateLocales).sort()).toEqual([...languages.supported].sort());
+  });
+});
