@@ -121,6 +121,13 @@ body {
   font-size: 20px;
 }
 
+/* The team videos stay English: one line under the title says so in Spanish and Portuguese. */
+.video-modal__english {
+  margin: -8px 0 12px;
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
 .video-modal__video {
   display: block;
   width: 100%;
@@ -2083,6 +2090,13 @@ body {
   font-size: 24px;
 }
 
+/* The news stays English: one line under the title says so in Spanish and Portuguese. */
+.news-drawer__english {
+  margin: -4px 0 10px;
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
 .news-drawer__head span,
 .news-drawer__meta,
 .news-drawer__message {
@@ -2617,6 +2631,13 @@ body {
   margin: 0 0 14px;
   font-size: 19px;
   line-height: 1.35;
+}
+
+/* The questions stay English: one line under the question says so in Spanish and Portuguese. */
+.quiz__english {
+  margin: -8px 0 14px;
+  font-size: 13px;
+  color: var(--color-muted);
 }
 
 .quiz__options {

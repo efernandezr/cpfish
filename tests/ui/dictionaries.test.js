@@ -3,8 +3,34 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { DICTIONARIES } from '../../src/ui/lang/index.js';
 
 // Keys whose value may be empty in a language because the line is written in English there.
-// Task 4 adds its three keys.
-const EMPTY_ALLOWED = [];
+const EMPTY_ALLOWED = ['quiz.inEnglish', 'news.inEnglish', 'video.inEnglish'];
+
+// The tight spots (P23, PF13): each line in Spanish and Portuguese stays within its English
+// length times BUDGET_RATIO, rounded up. BUDGET_OVERRIDES holds a pixel-checked maximum in
+// characters per key where the layout pass (Task 10) shows the ratio is wrong.
+const BUDGET_RATIO = 1.3;
+const BUDGET_OVERRIDES = {};
+const BUDGETED_LANGUAGES = ['es', 'pt-BR'];
+const BUDGETED_KEYS = [
+  'controlsLine',
+  'title.start',
+  'title.howTo',
+  'title.leaderboard',
+  'title.share',
+  'bridge.guest.text',
+  'bridge.unranked',
+  'bridge.offline',
+  'bridge.noTeam.0',
+  'bridge.noTeam.1',
+  'bridge.comms.noTeam',
+  'bridge.comms.guest',
+  'bridge.comms.practice',
+  ...Object.keys(DICTIONARIES.en).filter((key) => key.startsWith('notes.')),
+  ...Object.keys(DICTIONARIES.en).filter((key) => key.startsWith('sound.names.')),
+  'sound.nudge',
+  'net.practice',
+  'net.pending',
+];
 
 const slotsOf = (text) => new Set([...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]));
 const formsOf = (entry) => (typeof entry === 'string' ? [entry] : Object.values(entry));
@@ -55,6 +81,32 @@ describe('dictionaries', () => {
     expect(files).toContain('en.js');
     for (const name of files) {
       expect({ name, dashes: /[\u2013\u2014]/.test(readFileSync(new URL(name, dir), 'utf8')) }).toEqual({ name, dashes: false });
+    }
+  });
+
+  it('keeps the tight spots inside English length times 1.3', () => {
+    expect(BUDGETED_KEYS.filter((key) => key.startsWith('notes.')).length).toBeGreaterThan(0);
+    for (const code of BUDGETED_LANGUAGES) {
+      const dictionary = DICTIONARIES[code];
+      expect(dictionary, code).toBeDefined();
+      for (const key of BUDGETED_KEYS) {
+        const budget = BUDGET_OVERRIDES[key] ?? Math.ceil(english[key].length * BUDGET_RATIO);
+        const text = dictionary[key];
+        expect({ code, key, fits: typeof text === 'string' && text.length <= budget, length: text?.length, budget }).toEqual({
+          code,
+          key,
+          fits: true,
+          length: text?.length,
+          budget,
+        });
+      }
+    }
+  });
+
+  it('the in-English lines are empty in English and filled in the other languages', () => {
+    for (const key of EMPTY_ALLOWED) {
+      expect({ key, value: english[key] }).toEqual({ key, value: '' });
+      for (const [code, dictionary] of others) expect({ code, key, filled: dictionary[key].trim() !== '' }).toEqual({ code, key, filled: true });
     }
   });
 

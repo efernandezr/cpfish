@@ -277,6 +277,7 @@ describe('copy', () => {
       practice: 'Practice dive: the board checks answers, so this one does not count.',
       offline: 'The board is offline: this answer does not count.',
       optionsLabel: 'Answers',
+      inEnglish: '',
     });
     const tip = DIVE_NOTES.find((note) => note.id === 'quiz');
     expect(tip).toEqual({ id: 'quiz', category: 'tip', speaker: 'skipper', icon: 'balloon', text: 'Look up. The challenge balloons in the corners pay 100 points an answer.' });

@@ -43,6 +43,14 @@ export function showQuizCard(root, { balloon }, { doc = document } = {}) {
   backdrop.querySelector('.quiz__title').textContent = quizBalloonTitle(balloon);
   const count = backdrop.querySelector('.quiz__count');
   const question = backdrop.querySelector('.quiz__question');
+  // Questions stay in English (spec decision 8); in another language one line under the question
+  // says so. English has no line.
+  if (QUIZ_COPY.inEnglish) {
+    const english = doc.createElement('p');
+    english.className = 'quiz__english';
+    english.textContent = QUIZ_COPY.inEnglish;
+    question.after(english);
+  }
   const optionsHolder = backdrop.querySelector('.quiz__options');
   optionsHolder.setAttribute('aria-label', QUIZ_COPY.optionsLabel);
   const result = backdrop.querySelector('.quiz__result');

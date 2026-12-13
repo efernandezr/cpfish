@@ -4,8 +4,10 @@
 import { config } from '../../../shared/config.js';
 import { pickLanguage } from '../../game/language.js';
 import en from './en.js';
+import es from './es.js';
+import ptBR from './pt-BR.js';
 
-export const DICTIONARIES = { en };
+export const DICTIONARIES = { en, es, 'pt-BR': ptBR };
 
 function fill(text, params) {
   return text.replace(/\{(\w+)\}/g, (whole, name) => (Object.hasOwn(params, name) ? String(params[name]) : whole));

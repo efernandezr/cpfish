@@ -33,6 +33,13 @@ export function createNewsDrawer(root, { load, storage, seenKey, minWidthPx, red
   drawer.querySelector('h2').textContent = NEWS_COPY.title;
   drawer.querySelector('.news-drawer__head span').textContent = NEWS_COPY.close;
   const list = drawer.querySelector('.news-drawer__list');
+  // News stays in English (spec decision 8); in another language one line under the title says so.
+  if (NEWS_COPY.inEnglish) {
+    const english = doc.createElement('p');
+    english.className = 'news-drawer__english';
+    english.textContent = NEWS_COPY.inEnglish;
+    drawer.querySelector('.news-drawer__head').after(english);
+  }
   root.append(shade, drawer, tab);
 
   let placement = 'edge';

@@ -6,6 +6,7 @@ import { LOADING_COPY } from '../../src/ui/copy.js';
 import { config } from '../../shared/config.js';
 import { pickLanguage } from '../../src/game/language.js';
 import { CASES } from '../game/language-cases.js';
+import { DICTIONARIES } from '../../src/ui/lang/index.js';
 
 const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
 // Only the early lines run: the module script has no src to load in a bare JSDOM.
@@ -65,5 +66,14 @@ describe('index.html early language lines', () => {
     expect(Object.keys(grab('words'))).toEqual(config.languages.supported);
     expect(grab('words').en).toBe(LOADING_COPY.label);
     expect(text).toContain(`|| 'en'`.replace('en', config.languages.fallback));
+  });
+
+  it('the loading words match the dictionaries', () => {
+    const text = new JSDOM(html).window.document.querySelector('script[data-lang-rule]').textContent;
+    const words = new Function(`return (${text.match(/var words = (.*?);\n/s)[1]});`)();
+    for (const code of config.languages.supported) {
+      expect(DICTIONARIES[code], code).toBeDefined();
+      expect({ code, word: words[code] }).toEqual({ code, word: DICTIONARIES[code]['loading.label'] });
+    }
   });
 });

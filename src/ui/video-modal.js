@@ -74,6 +74,14 @@ export function openVideoModal({
         <div class="video-modal__confetti" aria-hidden="true"></div>
       </div>`;
     modal.querySelector('.video-modal__title').textContent = title;
+    // The team videos stay in English (spec decision 8); in another language one line under the
+    // title says so.
+    if (VIDEO_COPY.inEnglish) {
+      const english = doc.createElement('p');
+      english.className = 'video-modal__english';
+      english.textContent = VIDEO_COPY.inEnglish;
+      modal.querySelector('.video-modal__title').after(english);
+    }
     modal.style.setProperty('--team-color', color);
 
     if (transition) {

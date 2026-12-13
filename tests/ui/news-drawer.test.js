@@ -141,4 +141,22 @@ describe('createNewsDrawer', () => {
     drawer({ reducedMotion: true });
     expect(root.querySelector('.news-drawer').classList.contains('is-still')).toBe(true);
   });
+
+  it('shows the in-English line only when the copy has one', () => {
+    expect(NEWS_COPY.inEnglish).toBe('');
+    drawer();
+    expect(root.querySelector('.news-drawer__english')).toBeNull();
+    root.replaceChildren();
+    const before = NEWS_COPY.inEnglish;
+    NEWS_COPY.inEnglish = 'Las noticias están en inglés.';
+    try {
+      drawer();
+      const lines = root.querySelectorAll('.news-drawer__english');
+      expect(lines.length).toBe(1);
+      expect(lines[0].textContent).toBe('Las noticias están en inglés.');
+      expect(root.querySelector('.news-drawer__head').nextElementSibling).toBe(lines[0]);
+    } finally {
+      NEWS_COPY.inEnglish = before;
+    }
+  });
 });

@@ -173,6 +173,7 @@ export const VIDEO_COPY = {
   watched: t('video.watched'),
   reward: (points) => t('video.reward', { points: formatScore(points) }),
   found: (points) => t('video.found', { points: formatScore(points) }),
+  inEnglish: t('video.inEnglish'),
 };
 
 // Toast text for points, with a plain hyphen-minus for losses: '+50', '-25', '+1,000 Team 3'.
@@ -341,6 +342,7 @@ export const QUIZ_COPY = {
   practice: t('quiz.practice'),
   offline: t('quiz.offline'),
   optionsLabel: t('quiz.optionsLabel'),
+  inEnglish: t('quiz.inEnglish'),
 };
 export const QUIZ_TOAST = t('quizToast');
 export const quizBalloonTitle = (id) => t('quizBalloonTitle', { id });
@@ -655,6 +657,7 @@ export const NEWS_COPY = {
   empty: t('news.empty'),
   loading: t('news.loading'),
   offline: t('news.offline'),
+  inEnglish: t('news.inEnglish'),
 };
 export const newsDate = (iso) => formatDate(iso, { day: 'numeric', month: 'short' });
 

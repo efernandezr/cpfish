@@ -115,6 +115,9 @@ export default {
   'video.watched': 'Watched',
   'video.reward': '+{points} at the end',
   'video.found': '+{points} piece found',
+  // The quiz, the news and the team videos stay in English (spec decision 8). In another language
+  // one line under the title says so; English leaves it empty and the screens show nothing.
+  'video.inEnglish': '',
 
   // The End card (Plan 4c).
   'end.badge': 'Dive complete',
@@ -193,6 +196,7 @@ export default {
   'quiz.practice': 'Practice dive: the board checks answers, so this one does not count.',
   'quiz.offline': 'The board is offline: this answer does not count.',
   'quiz.optionsLabel': 'Answers',
+  'quiz.inEnglish': '',
   quizToast: 'quiz',
   quizBalloonTitle: 'Challenge {id}',
   quizQuestionOf: 'Question {number} of {total}',
@@ -426,6 +430,7 @@ export default {
   'news.empty': 'No news yet.',
   'news.loading': 'Loading the news...',
   'news.offline': 'The news could not load.',
+  'news.inEnglish': '',
 
   // The team page (Plan 4 spec 4.3).
   'teamPage.pageTitle': 'Deep Harvest team',

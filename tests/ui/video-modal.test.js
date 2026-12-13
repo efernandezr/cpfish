@@ -372,4 +372,22 @@ describe('openVideoModal progress and celebration', () => {
     expect(VIDEO_COPY.found(1000)).toBe('+1,000 piece found');
     expect(VIDEO_COPY.watched).toBe('Watched');
   });
+
+  it('shows the in-English line only when the copy has one', () => {
+    expect(VIDEO_COPY.inEnglish).toBe('');
+    open();
+    expect(root.querySelector('.video-modal__english')).toBeNull();
+    root.replaceChildren();
+    const before = VIDEO_COPY.inEnglish;
+    VIDEO_COPY.inEnglish = 'Vídeo em inglês.';
+    try {
+      open();
+      const lines = root.querySelectorAll('.video-modal__english');
+      expect(lines.length).toBe(1);
+      expect(lines[0].textContent).toBe('Vídeo em inglês.');
+      expect(root.querySelector('.video-modal__title').nextElementSibling).toBe(lines[0]);
+    } finally {
+      VIDEO_COPY.inEnglish = before;
+    }
+  });
 });
