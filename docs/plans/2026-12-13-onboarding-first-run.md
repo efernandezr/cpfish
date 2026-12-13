@@ -715,11 +715,11 @@ Today `src/ui/copy.js` builds its 110 exports from `t()` once, when the page loa
 
 **Files:** `src/ui/lang/index.js`, `src/ui/copy.js`, `src/ui/language-switch.js`, `src/ui/language-pill.js`, `src/ui/first-run.js` and its step files, `src/ui/title-screen.js`, `src/game/game.js`, `src/pages/team-page.js`, `src/main.js`, plus any module the inventory below finds; tests beside them; `docs/system-map.md` (the Language row).
 
-- [ ] **Step 1: Inventory.** List every module that reads copy at import time or at creation and stays mounted (for example `main.js` sets `document.title` once; the HUD, sound pill and News tab are built at boot). Write the list into the task report.
-- [ ] **Step 2: A live language.** `src/ui/lang/index.js` gets `setLanguage(code)`, which swaps the translator behind `t()`, the formatters and `language`, and `onLanguageChange(listener)`, which returns an unsubscribe. `copy.js` turns its exports into live bindings (`export let`) rebuilt by one `buildCopy()` that runs at load and on every change, so importers read the new words. No importer may copy a copy value into its own top-level constant.
-- [ ] **Step 3: Redraw on change.** The switch stores the choice as today (storage key and the `?lang` fallback when storage refuses: then it replaces the address's `lang` without reloading), sets `<html lang>`, calls `setLanguage`, and each mounted screen from the inventory redraws its words in place, keeping its state: typed values on step 2, the open step, the team list's search and page, focus on the pill. The first-run card does a short flip (about 250 ms, `config.languages.flipMs`; none under reduced motion). The reload path and `config.languages.reloadKey` go.
-- [ ] **Step 4: Tests.** Unit tests for `setLanguage` and `onLanguageChange`, a copy test that a value read after `setLanguage('es')` is Spanish, and one test per redrawing screen that a change redraws its words and keeps its state.
-- [ ] **Step 5: Run and commit.** `pnpm test && pnpm build`; commit "Language: switch live, no reload". The controller checks in the browser: step 1, step 2 with typed values, the title pill, the team page, then a dive and its Pause card in the new language, and no request for the page itself after a switch.
+- [x] **Step 1: Inventory.** List every module that reads copy at import time or at creation and stays mounted (for example `main.js` sets `document.title` once; the HUD, sound pill and News tab are built at boot). Write the list into the task report.
+- [x] **Step 2: A live language.** `src/ui/lang/index.js` gets `setLanguage(code)`, which swaps the translator behind `t()`, the formatters and `language`, and `onLanguageChange(listener)`, which returns an unsubscribe. `copy.js` turns its exports into live bindings (`export let`) rebuilt by one `buildCopy()` that runs at load and on every change, so importers read the new words. No importer may copy a copy value into its own top-level constant.
+- [x] **Step 3: Redraw on change.** The switch stores the choice as today (storage key and the `?lang` fallback when storage refuses: then it replaces the address's `lang` without reloading), sets `<html lang>`, calls `setLanguage`, and each mounted screen from the inventory redraws its words in place, keeping its state: typed values on step 2, the open step, the team list's search and page, focus on the pill. The first-run card does a short flip (about 250 ms, `config.languages.flipMs`; none under reduced motion). The reload path and `config.languages.reloadKey` go.
+- [x] **Step 4: Tests.** Unit tests for `setLanguage` and `onLanguageChange`, a copy test that a value read after `setLanguage('es')` is Spanish, and one test per redrawing screen that a change redraws its words and keeps its state.
+- [x] **Step 5: Run and commit.** `pnpm test && pnpm build`; commit "Language: switch live, no reload". The controller checks in the browser: step 1, step 2 with typed values, the title pill, the team page, then a dive and its Pause card in the new language, and no request for the page itself after a switch.
 
 ### Task 11c: Team search and pages of five
 
@@ -729,9 +729,9 @@ The team list (`src/ui/team-list.js`, shared by step 3 and the Pick a team card)
 
 **Files:** `shared/config.js` (`teams.pageSize: 5`, `listSearchFrom` becomes 5), a pure rule `src/game/team-pages.js` (`pageOf(rows, page, size)` returning `{ rows, page, pages }`, clamped), `src/ui/team-list.js`, `src/ui/copy.js` and the three dictionaries (`pick.previous`, `pick.next`, `pick.pageLine` with `{page}` and `{pages}`), `src/styles.css`, tests.
 
-- [ ] **Step 1: The rule and its tests** (`tests/game/team-pages.test.js`: empty list, exact pages, a last short page, a page past the end clamps).
-- [ ] **Step 2: The list.** Search filters, then pages; Previous and Next are real buttons, disabled at the ends, hidden when there is one page; the page line is a polite status. The full team stays out of the first-run list as today.
-- [ ] **Step 3: Run and commit.** `pnpm test && pnpm build`; commit "Team list: search from six teams, pages of five". The controller checks with the 14 local teams.
+- [x] **Step 1: The rule and its tests** (`tests/game/team-pages.test.js`: empty list, exact pages, a last short page, a page past the end clamps).
+- [x] **Step 2: The list.** Search filters, then pages; Previous and Next are real buttons, disabled at the ends, hidden when there is one page; the page line is a polite status. The full team stays out of the first-run list as today.
+- [x] **Step 3: Run and commit.** `pnpm test && pnpm build`; commit "Team list: search from six teams, pages of five". The controller checks with the 14 local teams.
 
 ### Task 11d: The cards in Deep glass
 
@@ -743,6 +743,6 @@ Enrique picked style A of the canvas https://claude.ai/artifact/5CqRZBTWcnHbfCcQ
 
 **Files:** `src/styles.css` (new tokens in `:root` that pass `tests/ui/palette.test.js`: ink and white with alphas), the card rules listed above, `docs/system-map.md` only if a block changes. The font stays the game's own for now; Rubik waits for Enrique's word on downloading it.
 
-- [ ] **Step 1: Tokens and the shared card rule.**
-- [ ] **Step 2: Each card above, buttons, fields and rows.**
-- [ ] **Step 3: Run and commit.** `pnpm test && pnpm build`; commit "Cards: Deep glass". The controller screenshots each card at 1440 by 900 and 1366 by 768 in English and one in Portuguese.
+- [x] **Step 1: Tokens and the shared card rule.**
+- [x] **Step 2: Each card above, buttons, fields and rows.**
+- [x] **Step 3: Run and commit.** `pnpm test && pnpm build`; commit "Cards: Deep glass". The controller screenshots each card at 1440 by 900 and 1366 by 768 in English and one in Portuguese.
