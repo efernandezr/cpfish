@@ -149,7 +149,14 @@ export function createTeamList({
     pageLine.textContent = pickPageLine(cut.page, cut.pages);
     count.textContent = pickCount(rows.length);
     if (rows.length === 0) message(() => PICK_COPY.empty);
-    else if (shown.length === 0) message(() => PICK_COPY.noMatch);
+    else if (shown.length === 0 && paged) {
+      // The list holds its page height: the line sits inside it, centred, not as a row under it.
+      const none = doc.createElement('p');
+      none.className = 'picker__empty';
+      none.textContent = PICK_COPY.noMatch;
+      list.replaceChildren(none);
+      clearStatus();
+    } else if (shown.length === 0) message(() => PICK_COPY.noMatch);
   }
 
   function clearStatus() {

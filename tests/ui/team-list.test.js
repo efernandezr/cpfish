@@ -185,3 +185,31 @@ describe('createTeamList, a steady card', () => {
     expect(pager.classList.contains('is-idle')).toBe(false);
   });
 });
+
+describe('createTeamList, no match while paged', () => {
+  const twelve = Array.from({ length: 12 }, (_, n) => team(`p${n}`, `Squad ${n}`, `Squad ${n}`));
+  const type = (value) => {
+    const search = host.querySelector('.picker__search input');
+    search.value = value;
+    search.dispatchEvent(new Event('input'));
+  };
+
+  it('a paged list says no match inside the list and leaves the status line empty', async () => {
+    const { list } = make({}, { teams: vi.fn(async () => ({ status: 200, body: { rows: twelve } })) });
+    await list.load();
+    type('zzzz');
+    expect(host.querySelector('.picker__list .picker__empty').textContent).toBe(PICK_COPY.noMatch);
+    expect(host.querySelector('.picker__status').textContent).toBe('');
+    list.relabel();
+    expect(host.querySelector('.picker__status').textContent).toBe('');
+    type('');
+    expect(host.querySelector('.picker__empty')).toBeNull();
+  });
+
+  it('a one-page list keeps the line in the status', async () => {
+    const { list } = make();
+    await list.load();
+    type('zzzz');
+    expect(host.querySelector('.picker__status').textContent).toBe(PICK_COPY.noMatch);
+  });
+});
