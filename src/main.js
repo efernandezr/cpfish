@@ -8,15 +8,19 @@ import { CANVAS_LABEL, TITLE_COPY } from './ui/copy.js';
 import { createGame } from './game/game.js';
 import { seasonFromUrl, withSeason } from './game/season.js';
 import { driveLoadingScreen } from './ui/loading-screen.js';
+import { loadingAfter } from './game/loading.js';
+import { browserSession, takeReloadFlag } from './net/session.js';
+import { language } from './ui/lang/index.js';
 
 function boot() {
+  document.documentElement.lang = language;
   const canvas = document.getElementById('tank');
   const uiRoot = document.getElementById('ui');
   document.title = TITLE_COPY.name;
   canvas.setAttribute('aria-label', CANVAS_LABEL);
   const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false;
   // The loading screen is already painted from index.html; from here its bar moves.
-  const loading = driveLoadingScreen(document.getElementById('loading'), config.loading, { reducedMotion });
+  const loading = driveLoadingScreen(document.getElementById('loading'), loadingAfter(config.loading, takeReloadFlag(browserSession(), config.languages.reloadKey)), { reducedMotion });
 
   const gpu = detectGpu(document);
   if (!gpu.webgl2) {

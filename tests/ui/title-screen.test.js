@@ -335,4 +335,19 @@ describe('showTitleScreen', () => {
     open();
     expect(root.querySelector('.title-screen__greeting')).toBeNull();
   });
+
+  it('shows the language pill when given one and passes the pick on', () => {
+    const onPick = vi.fn();
+    open({ language: { current: 'en', onPick } });
+    const pill = root.querySelector('.title-screen > .language');
+    expect(pill.querySelector('.language__button').textContent).toBe('English');
+    pill.querySelector('.language__button').click();
+    pill.querySelector('[data-code="pt-BR"]').click();
+    expect(onPick).toHaveBeenCalledWith('pt-BR');
+  });
+
+  it('shows no pill without the option', () => {
+    open();
+    expect(root.querySelector('.language')).toBeNull();
+  });
 });

@@ -40,8 +40,11 @@ html.page body {
   text-underline-offset: 4px;
 }
 
-.page-header__who {
+.page-header__language {
   margin-left: auto;
+}
+
+.page-header__who {
   font-size: 14px;
   color: var(--color-muted);
 }

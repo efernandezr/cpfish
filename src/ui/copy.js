@@ -856,3 +856,11 @@ export const playersCount = (count) => `${count} player${count === 1 ? '' : 's'}
 export const whoLine = (name, role) => (role === 'admin' ? `${name} · ${ADMIN_COPY.adminTag}` : name);
 export const reportError = (status) => `The report could not be made (error ${status}).`;
 
+
+// The language pill. The names are literal and the same in every language (no flags, no
+// translation); the label and the button's accessible name follow the page's language.
+export const LANGUAGE_COPY = {
+  names: { en: 'English', es: 'Español', 'pt-BR': 'Português' },
+  label: t('language.label'),
+  pill: (name) => t('language.pill', { name }),
+};

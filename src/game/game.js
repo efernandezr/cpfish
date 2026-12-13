@@ -50,6 +50,8 @@ import { showCard } from '../ui/cards.js';
 import { showEndCard } from '../ui/end-card.js';
 import { showQuizCard } from '../ui/quiz-card.js';
 import { showTitleScreen } from '../ui/title-screen.js';
+import { switchLanguage } from '../ui/language-switch.js';
+import { language } from '../ui/lang/index.js';
 import { createKeysFigure } from '../ui/keys-figure.js';
 import { createDiveRadio } from '../ui/dive-radio.js';
 import { createSoundButton } from '../ui/sound-button.js';
@@ -659,6 +661,10 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
         noticeReady,
         greeting: SEASON_COPY[config.seasonal?.name]?.greeting ?? null,
         board: { load: (view) => api.leaderboard(view) },
+        language: {
+          current: language,
+          onPick: (code) => switchLanguage(code, { storage: browserStorage(), session: browserSession(), location: window.location, languages: config.languages }),
+        },
         config,
       });
       titleNotice = null;

@@ -59,6 +59,16 @@ describe('team.html', () => {
 });
 
 describe('mountTeamPage', () => {
+  it('the header holds the language pill', async () => {
+    const onPickLanguage = vi.fn();
+    await mountTeamPage(root, { api: fakeApi('ana'), config, language: 'es', onPickLanguage });
+    const pill = root.querySelector('.page-header .language');
+    expect(pill.querySelector('.language__button').textContent).toBe('Español');
+    pill.querySelector('.language__button').click();
+    pill.querySelector('[data-code="en"]').click();
+    expect(onPickLanguage).toHaveBeenCalledWith('en');
+  });
+
   it('shows a member the roster with the Captain and You tags, and the team side without captain tools', async () => {
     await mountTeamPage(root, { api: fakeApi('ana'), config });
     expect(rows()).toEqual([

@@ -5,6 +5,7 @@ import { TITLE_COPY, opensOnLine, closedOnLine, windowTag, windowBarTag } from '
 import { createTitleBoard } from './title-board.js';
 import { createBridgeConsole } from './bridge-console.js';
 import { copyText, showCopied, LINK_ICON } from './share.js';
+import { createLanguagePill } from './language-pill.js';
 
 const LABELS = { start: TITLE_COPY.start, howto: TITLE_COPY.howTo, leaderboard: TITLE_COPY.leaderboard, share: TITLE_COPY.share };
 
@@ -33,9 +34,11 @@ const LABELS = { start: TITLE_COPY.start, howto: TITLE_COPY.howTo, leaderboard: 
 // noticeReady (partial dives, 2026-12-11): a promise of a notice that arrives after the title opened
 // (the answer to the finish of a dive just left), shown when it resolves to a line; null keeps the
 // line as it is.
+// language: { current, onPick } for the language pill at the top right beside the sound pill, or
+// null for none (no pill in the first run); the pill goes with the title.
 export function showTitleScreen(
   root,
-  { artUrl, logoUrl, endorseUrl, reducedMotion = false, notice = null, account = { mode: 'offline', me: null }, greeting = null, accountReady = null, noticeReady = null, board = null, config, now = () => new Date(), copy = copyText, doc = document, origin = doc.defaultView?.location?.origin ?? window.location.origin } = {},
+  { artUrl, logoUrl, endorseUrl, reducedMotion = false, notice = null, account = { mode: 'offline', me: null }, greeting = null, accountReady = null, noticeReady = null, board = null, language = null, config, now = () => new Date(), copy = copyText, doc = document, origin = doc.defaultView?.location?.origin ?? window.location.origin } = {},
 ) {
   return new Promise((resolve) => {
     let current = account;
@@ -90,6 +93,8 @@ export function showTitleScreen(
 
     const list = screen.querySelector('.title-screen__menu');
     list.setAttribute('aria-label', TITLE_COPY.menuLabel);
+
+    if (language) createLanguagePill(screen, { current: language.current, languages: config.languages.supported, onPick: language.onPick, doc });
 
     const panel = board
       ? createTitleBoard({

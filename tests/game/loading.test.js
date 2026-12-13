@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { config } from '../../shared/config.js';
-import { loadingProgress, loadingDone } from '../../src/game/loading.js';
+import { loadingProgress, loadingDone, loadingAfter } from '../../src/game/loading.js';
 
 const { loading } = config;
 
@@ -39,5 +39,13 @@ describe('loadingDone', () => {
     expect(loadingDone(loading.minSec, false, loading)).toBe(false);
     expect(loadingDone(loading.minSec - 0.1, true, loading)).toBe(false);
     expect(loadingDone(loading.minSec, true, loading)).toBe(true);
+  });
+});
+
+describe('loadingAfter', () => {
+  it('loadingAfter skips the minimum only after a language change', () => {
+    expect(loadingAfter(loading, true)).toEqual({ ...loading, minSec: 0 });
+    expect(loadingAfter(loading, false)).toBe(loading);
+    expect(loadingDone(0, true, loadingAfter(loading, true))).toBe(true);
   });
 });

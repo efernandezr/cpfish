@@ -16,6 +16,10 @@ import {
 import { teamTile } from '../ui/team-icons.js';
 import { copyText, showCopied, LINK_ICON } from '../ui/share.js';
 import { showAccountScreen } from '../ui/account-screen.js';
+import { createLanguagePill } from '../ui/language-pill.js';
+import { switchLanguage } from '../ui/language-switch.js';
+import { language as pageLanguage } from '../ui/lang/index.js';
+import { browserStorage, browserSession } from '../net/session.js';
 import { inviteLink } from '../../shared/invite-code.js';
 import { teamDisplayName, teamSubName, cleanTeamName, validNickname } from '../../shared/team-rules.js';
 
@@ -27,7 +31,7 @@ import { teamDisplayName, teamSubName, cleanTeamName, validNickname } from '../.
 // shared config; copy: the clipboard helper (a fake in tests). Resolves once the first view shows.
 export async function mountTeamPage(
   root,
-  { api, config, copy = copyText, doc = document, origin = doc.defaultView?.location?.origin ?? window.location.origin, navigate = (url) => { doc.defaultView.location.href = url; } },
+  { api, config, copy = copyText, doc = document, origin = doc.defaultView?.location?.origin ?? window.location.origin, navigate = (url) => { doc.defaultView.location.href = url; }, language = pageLanguage, onPickLanguage = (code) => switchLanguage(code, { storage: browserStorage(), session: browserSession(), location: doc.defaultView.location, languages: config.languages }) },
 ) {
   doc.title = TEAM_PAGE_COPY.pageTitle;
   root.className = 'page-shell';
@@ -44,6 +48,10 @@ export async function mountTeamPage(
     back.href = '/';
     back.textContent = TEAM_PAGE_COPY.back;
     bar.append(logo, back);
+    const pillSlot = doc.createElement('span');
+    pillSlot.className = 'page-header__language';
+    createLanguagePill(pillSlot, { current: language, languages: config.languages.supported, onPick: onPickLanguage, doc });
+    bar.append(pillSlot);
     if (player) {
       const who = doc.createElement('span');
       who.className = 'page-header__who';

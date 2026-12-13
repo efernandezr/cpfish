@@ -3667,3 +3667,77 @@ body {
     animation: none;
   }
 }
+
+/* The language pill (src/ui/language-pill.js): a small pill with a list under it. On the title it
+   sits at the top right to the left of the sound pill (z-index 5, so above the title layer);
+   on the team page it sits in the header. */
+.language {
+  position: relative;
+  display: inline-block;
+}
+
+.language__button {
+  height: 40px;
+  padding: 0 16px;
+  border: 2px solid var(--color-border);
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--color-frame) 85%, transparent);
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.language__button:hover,
+.language__button[aria-expanded='true'] {
+  border-color: var(--color-accent);
+}
+
+.language__list {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  border: 2px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-frame);
+  z-index: 1;
+}
+
+.language__list[hidden] {
+  display: none;
+}
+
+.language__option {
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.language__option:hover,
+.language__option:focus-visible,
+.language__option[aria-current] {
+  background: color-mix(in srgb, var(--color-accent) 25%, transparent);
+}
+
+.title-screen > .language {
+  position: fixed;
+  top: 20px;
+  right: 250px;
+  z-index: 5;
+}
+
+@media (max-width: 720px) {
+  .title-screen > .language {
+    right: 80px;
+  }
+}

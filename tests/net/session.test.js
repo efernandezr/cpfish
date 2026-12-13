@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { browserStorage, browserSession, loadMe, saveMe, clearMe, lastNewsSeen, markNewsSeen, newsUnread, loadInvite, saveInvite, clearInvite } from '../../src/net/session.js';
+import { browserStorage, browserSession, loadMe, saveMe, clearMe, lastNewsSeen, markNewsSeen, newsUnread, loadInvite, saveInvite, clearInvite, takeReloadFlag } from '../../src/net/session.js';
 import { fakeStorage, refusingStorage } from './fake-storage.js';
 
 describe('the cached me and the news last seen', () => {
@@ -62,5 +62,15 @@ describe('the pending invite code', () => {
     expect(() => saveInvite(refusingStorage, 'invite', 'K7QM2P')).not.toThrow();
     expect(() => clearInvite(null, 'invite')).not.toThrow();
     expect(() => browserSession()).not.toThrow();
+  });
+});
+
+describe('takeReloadFlag', () => {
+  it('takeReloadFlag answers true once', () => {
+    const session = fakeStorage({ flag: '1', other: 'x' });
+    expect(takeReloadFlag(session, 'flag')).toBe(true);
+    expect(takeReloadFlag(session, 'flag')).toBe(false);
+    expect(session.getItem('other')).toBe('x');
+    expect(takeReloadFlag(refusingStorage, 'flag')).toBe(false);
   });
 });

@@ -99,3 +99,14 @@ export function clearInvite(storage, key) {
     // Storage refused: nothing was kept.
   }
 }
+
+// The one-load flag a language change leaves in sessionStorage: true once, then gone.
+export function takeReloadFlag(session, key) {
+  try {
+    const set = session?.getItem(key) != null;
+    if (set) session.removeItem(key);
+    return set;
+  } catch {
+    return false;
+  }
+}

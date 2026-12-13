@@ -483,4 +483,8 @@ export default {
   'intro.play': 'Play intro',
   'intro.loading': 'Loading the intro',
   'intro.label': 'Intro video',
+
+  // The language pill.
+  'language.label': 'Language',
+  'language.pill': 'Language: {name}. Choose another',
 };
