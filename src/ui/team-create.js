@@ -79,7 +79,7 @@ export function showTeamCreate(root, { api, teams, random = Math.random, doc = d
       swatch.className = 'team-create__color';
       swatch.dataset.color = value;
       swatch.style.background = value;
-      swatch.setAttribute('aria-label', `${CREATE_TEAM_COPY.color} ${index + 1}`);
+      swatch.setAttribute('aria-label', CREATE_TEAM_COPY.colorLabel(index + 1));
       swatch.addEventListener('click', () => {
         color = value;
         paint();

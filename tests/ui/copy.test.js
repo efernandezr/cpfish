@@ -288,10 +288,10 @@ describe('copy', () => {
 
   it('words the Account card, Pick a team and the player line of the spec (Plan 4)', () => {
     expect(ACCOUNT_COPY.title).toBe('Who is diving?');
-    expect(ACCOUNT_COPY.emailTaken).toBe('That email already has an account. Log in instead.');
+    expect(ACCOUNT_COPY.emailTaken).toBe('That email already has a player. Type its password to log in.');
     expect(ACCOUNT_COPY.forgotLink).toBe('Email the organizer');
-    expect(accountPasswordHint(8, 72)).toBe('Pick a password you use nowhere else. 8 to 72 characters.');
-    expect(accountNameHint(40)).toBe('How the boards show you. 1 to 40 characters.');
+    expect(accountPasswordHint(8, 72)).toBe('Make up a new one just for this game. 8 characters or more.');
+    expect(accountNameHint(40)).toBe('This is how the scoreboard shows you.');
     expect(registerNameError(40)).toBe('Type your name, 1 to 40 characters.');
     expect(PICK_COPY.intro).toBe('Join a team from the list or create your own. You can leave your team at any time from the team page.');
     expect(PICK_COPY.empty).toBe('No teams yet. Create the first one.');

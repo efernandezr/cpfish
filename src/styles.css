@@ -3888,6 +3888,71 @@ body {
   border-color: var(--color-accent);
 }
 
+/* Steps 2 and 3 (src/ui/first-run-you.js, first-run-team.js): the Account form and the team list
+   sit in the step's panel, left aligned, with the same field and row styles as the cards. */
+.first-run__you,
+.first-run__team {
+  align-items: stretch;
+  text-align: left;
+}
+
+.first-run__title {
+  margin: 0;
+}
+
+.first-run__you .account__form {
+  display: block;
+}
+
+.first-run__you .card__actions {
+  margin-top: 20px;
+  justify-content: space-between;
+}
+
+.first-run__you .first-run__already {
+  text-align: center;
+}
+
+.first-run__lede {
+  font-size: 16px;
+  color: var(--color-muted);
+}
+
+.first-run__note {
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-field);
+  line-height: 1.4;
+}
+
+.team-list {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.team-list .picker__foot {
+  flex-wrap: wrap;
+}
+
+.picker__prompt {
+  color: var(--color-muted);
+}
+
+.team-list--no-finished .picker__head,
+.team-list--no-finished .picker__row {
+  grid-template-columns: 52px minmax(0, 1fr) 140px 96px;
+}
+
+.first-run__team .picker__list {
+  max-height: 300px;
+}
+
+.first-run__back {
+  align-self: flex-start;
+}
+
 /* A card opened while the first run is up (the invite card, Create a team) paints above it. */
 .first-run ~ .card-backdrop {
   z-index: 7;

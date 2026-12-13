@@ -79,7 +79,11 @@ describe('showAccountScreen', () => {
     tab('register').click();
     expect(root.querySelector('[data-only="register"]').hidden).toBe(false);
     expect(root.querySelector('[data-hint="password"]').textContent).toBe(accountPasswordHint(8, 72));
-    expect(root.querySelector('[type="submit"]').textContent).toBe(ACCOUNT_COPY.continue);
+    expect(root.querySelector('[type="submit"]').textContent).toBe('Create my player');
+    expect(root.querySelector('[data-hint="password"]').textContent).toBe('Make up a new one just for this game. 8 characters or more.');
+    expect(root.querySelector('[data-hint="name"]').textContent).toBe('This is how the scoreboard shows you.');
+    const labels = [...root.querySelectorAll('.register__label')].filter((label) => !label.closest('[hidden]')).map((label) => label.textContent);
+    expect(labels).toEqual(['Your name', ACCOUNT_COPY.emailLabel, ACCOUNT_COPY.passwordLabel]);
     fill({ local: 'ana.silva', password: 'sea-turtle-42', name: '  Ana   Silva ' });
     submit();
     await expect(shown).resolves.toEqual({ player: PLAYER });
@@ -102,12 +106,16 @@ describe('showAccountScreen', () => {
     expect(api.register).not.toHaveBeenCalled();
   });
 
-  it('says a taken email under the email field', async () => {
+  it('moves a taken email to Log in with the email kept and says so under the email field', async () => {
     open(fakeApi({ status: 409, body: { error: 'email-taken' } }), { tab: 'register' });
     fill({ local: 'ana.silva', password: 'sea-turtle-42', name: 'Ana Silva' });
     submit();
     await flush();
     expect(error('email')).toBe(ACCOUNT_COPY.emailTaken);
+    expect(tab('login').getAttribute('aria-selected')).toBe('true');
+    expect(root.querySelector('.email-field__input').value).toBe('ana.silva');
+    expect(root.querySelector('input[name="password"]').value).toBe('');
+    expect(root.querySelector('[data-only="register"]').hidden).toBe(true);
   });
 
   it('closes on Back or Escape, and hides Register for the admin page', async () => {

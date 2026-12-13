@@ -399,6 +399,8 @@ export const pickMembers = (members, max) => t('pickMembers', { members, max });
 export const pickFinished = (count) => t('pickFinished', { count });
 export const pickCount = (count) => t('pickCount', { count });
 export const joinLabel = (teamName) => t('joinLabel', { teamName });
+// The accessible name of a full team's disabled button: "Drupal: Full".
+export const fullLabel = (teamName) => t('fullLabel', { teamName });
 
 // The invite card (team invites spec, Game (title flow)): a ?join= link's team before the title.
 // alreadyIn names the player's own team.
@@ -425,6 +427,8 @@ export const CREATE_TEAM_COPY = {
   nameTaken: t('createTeam.nameTaken'),
   icon: t('createTeam.icon'),
   color: t('createTeam.color'),
+  // The accessible name of one colour swatch: "Color 3".
+  colorLabel: (n) => t('createTeam.colorLabel', { n }),
   create: t('createTeam.create'),
   back: t('createTeam.back'),
   failed: t('createTeam.failed'),
@@ -876,5 +880,20 @@ export const FIRST_RUN_COPY = {
     start: t('firstRun.welcome.start'),
     already: t('firstRun.welcome.already'),
     logIn: t('firstRun.welcome.logIn'),
+  },
+  // Step 2 (the Account form's own lines are ACCOUNT_COPY) and step 3 (the list's own lines are
+  // PICK_COPY and INVITE_COPY).
+  you: {
+    already: t('firstRun.you.already'),
+    logIn: t('firstRun.you.logIn'),
+  },
+  team: {
+    title: t('firstRun.team.title'),
+    lede: t('firstRun.team.lede'),
+    search: t('firstRun.team.search'),
+    notHere: t('firstRun.team.notHere'),
+    create: t('firstRun.team.create'),
+    later: t('firstRun.team.later'),
+    back: t('firstRun.team.back'),
   },
 };
