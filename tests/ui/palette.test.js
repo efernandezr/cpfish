@@ -153,4 +153,51 @@ describe('the cards in Deep glass (Task 11d)', () => {
     expect(tail).toMatch(/@media \(prefers-reduced-transparency: reduce\)\s*{\s*\.card,\s*\.first-run__panel,\s*\.video-modal__panel,\s*\.howto__card\s*{\s*background: var\(--glass-solid\);\s*-webkit-backdrop-filter: none;\s*backdrop-filter: none;/);
     expect(tail.match(/\n\.[\w-]+\s*{/g)).toBeNull();
   });
+
+  const glass = ':is(.card, .first-run__panel, .page--team .page-panel)';
+
+  it('keeps the Share buttons yellow: the glass outline skips them (fix round 1)', () => {
+    expect(rule(`${glass} .card__button--secondary:not(.page-share__button, [data-id='share'])`)).toContain('border-color: var(--glass-outline);');
+    expect(css).not.toMatch(/\.card__button--secondary\s*{\s*border-color: var\(--glass-outline\);/);
+    expect(rule('.page-share__button', readFileSync('src/pages/pages.css', 'utf8'))).toContain('border-color: var(--color-title-top);');
+  });
+
+  it('dims a primary button on glass that cannot be pressed (fix round 1)', () => {
+    const body = rule(`${glass} .card__button:not(.card__button--secondary, .picker__join):disabled`);
+    expect(body).toContain('opacity: 0.45;');
+    expect(body).toContain('cursor: not-allowed;');
+  });
+
+  it('draws the text fields on glass as the mockup: translucent, 46 px, radius 14, white text (fix round 1)', () => {
+    for (const selector of [`${glass} .register__field`, `${glass} .email-field`]) {
+      const body = rule(selector);
+      expect(body, selector).toContain('min-height: 46px;');
+      expect(body, selector).toContain('background: var(--glass-field);');
+      expect(body, selector).toContain('border: 1px solid var(--glass-field-border);');
+      expect(body, selector).toContain('border-radius: var(--radius-row);');
+    }
+    expect(rule(`${glass} .register__field`)).toContain('color: var(--color-frame-text);');
+    expect(rule(`${glass} .email-field__input`)).toContain('color: var(--color-frame-text);');
+    expect(rule(`${glass} .email-field__suffix`)).toContain('color: var(--color-muted);');
+    expect(tokens['glass-placeholder']).toBe('rgba(255, 255, 255, 0.55)');
+    expect(tokens['radius-row']).toBe('14px');
+    // The admin page's fields keep the white box.
+    expect(rule('.register__field')).toContain('background: #ffffff;');
+  });
+
+  it('reserves the team list height from the row height, in the full and the compact layout (fix round 1)', () => {
+    const px = (body, property) => Number(body.match(new RegExp(`${property}:\\s*(\\d+)px`))[1]);
+    const gap = px(rule('.picker__list'), 'gap');
+    // The standalone .picker__row rule (the first match is the shared grid with .picker__head).
+    const rowRule = [...css.matchAll(/\n\.picker__row\s*{([^}]*)}/g)].map(([, body]) => body).find((body) => body.includes('padding'));
+    const fullRow = 2 * px(rowRule, 'padding') + Number(readFileSync('src/ui/team-list.js', 'utf8').match(/teamTile\(entry, (\d+)/)[1]);
+    expect(rule('.team-list .picker__list.is-paged')).toContain(`calc(var(--page-rows, 5) * ${fullRow + gap}px - ${gap}px)`);
+
+    const compact = css.slice(css.indexOf('@media (max-height: 820px) {\n  .first-run__panel:has(.first-run__team)'));
+    const inner = (selector) => compact.match(new RegExp(`\\n  ${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*{([^}]*)}`))[1];
+    const compactRow = 2 * px(inner('.first-run__team .picker__row'), 'padding') + px(inner('.first-run__team .picker__row .team-tile'), 'height');
+    expect(compactRow).toBe(50);
+    expect(inner('.first-run__team .picker__list.is-paged')).toContain(`calc(var(--page-rows, 5) * ${compactRow + gap}px - ${gap}px)`);
+    expect(px(inner('.first-run__team .picker__search input'), 'min-height')).toBe(44);
+  });
 });

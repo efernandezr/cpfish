@@ -100,6 +100,7 @@
   --glass-control-border: rgba(255, 255, 255, 0.22);
   --glass-field: rgba(255, 255, 255, 0.1);
   --glass-field-border: rgba(255, 255, 255, 0.24);
+  --glass-placeholder: rgba(255, 255, 255, 0.55);
   --glass-accent: rgba(255, 170, 0, 0.22);
   --radius-glass: 24px;
   --radius-row: 14px;
@@ -772,18 +773,24 @@ body {
 }
 
 /* On glass: the primary button glows softly in the accent, a secondary one is a white 40 percent
-   outline. The Join buttons in a row keep no glow. The title's docked board and the admin page
+   outline (the Share buttons keep their yellow outline). The Join buttons in a row keep no glow.
+   A primary button that cannot be pressed is dimmed. The title's docked board and the admin page
    keep the plain buttons. */
 :is(.card, .first-run__panel, .page--team .page-panel) .card__button:not(.card__button--secondary, .picker__join) {
   box-shadow: var(--glass-glow);
 }
 
-:is(.card, .first-run__panel, .page--team .page-panel) .card__button--secondary {
+:is(.card, .first-run__panel, .page--team .page-panel) .card__button--secondary:not(.page-share__button, [data-id='share']) {
   border-color: var(--glass-outline);
 }
 
 :is(.card, .first-run__panel, .page--team .page-panel) .card__button:disabled {
   box-shadow: none;
+}
+
+:is(.card, .first-run__panel, .page--team .page-panel) .card__button:not(.card__button--secondary, .picker__join):disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 /* End card footer: Syngenta mark on the left, GDM logo to its right, both white, directly
@@ -1442,6 +1449,27 @@ body {
   color: var(--color-error);
 }
 
+/* The text fields on glass (Task 11d fix round 1): a white 10 percent fill in a 24 percent
+   outline, white text, 46 px tall, radius 14; the accent focus ring stays. The same look holds
+   over the solid fallback. The admin page's own fields stay white. */
+:is(.card, .first-run__panel, .page--team .page-panel) .register__field {
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--glass-field-border);
+  border-radius: var(--radius-row);
+  background: var(--glass-field);
+  color: var(--color-frame-text);
+}
+
+:is(.card, .first-run__panel, .page--team .page-panel) .register__field::placeholder,
+:is(.card, .first-run__panel, .page--team .page-panel) .email-field__input::placeholder {
+  color: var(--glass-placeholder);
+}
+
+:is(.card, .first-run__panel, .page--team .page-panel) .register__field[aria-invalid='true'] {
+  border: 2px solid var(--color-error);
+}
+
 /* The scoreboard tag under the score (Plan 3): practice run or pending. */
 .hud__net {
   margin-top: 6px;
@@ -1587,6 +1615,28 @@ body {
   color: var(--color-frame);
   font-size: 16px;
   font-weight: 700;
+}
+
+/* The email field on glass (Task 11d fix round 1): the glass field's look, the address in white
+   and the fixed domain in the muted white. */
+:is(.card, .first-run__panel, .page--team .page-panel) .email-field {
+  min-height: 46px;
+  border: 1px solid var(--glass-field-border);
+  border-radius: var(--radius-row);
+  background: var(--glass-field);
+}
+
+:is(.card, .first-run__panel, .page--team .page-panel) .email-field.is-invalid {
+  border: 2px solid var(--color-error);
+}
+
+:is(.card, .first-run__panel, .page--team .page-panel) .email-field__input {
+  color: var(--color-frame-text);
+}
+
+:is(.card, .first-run__panel, .page--team .page-panel) .email-field__suffix {
+  padding-right: 14px;
+  color: var(--color-muted);
 }
 
 .copied-toast {
@@ -4117,6 +4167,75 @@ body {
 
 .first-run__back {
   align-self: flex-start;
+}
+
+/* Step 3 on a short screen (Task 11d fix round 1): at 1366 by 768 the team step fits without a
+   scroll and keeps five teams a page. Rows of 50 px (a 36 px tile; team-icons.js sizes the tile
+   inline at 44, hence the !important) with the 6 px gap, so the list reserves 56 px a row; a 44 px
+   search, a pager of about 40, tighter gaps and padding. 1440 by 900 keeps the full layout. */
+@media (max-height: 820px) {
+  .first-run__panel:has(.first-run__team) {
+    gap: 12px;
+    padding: 20px 28px 14px;
+  }
+
+  .first-run__team {
+    gap: 12px;
+  }
+
+  .first-run__team .first-run__title {
+    font-size: 26px;
+  }
+
+  .first-run__team .picker__search input {
+    min-height: 44px;
+    margin-top: 4px;
+  }
+
+  .first-run__team .picker__head {
+    padding: 6px 10px 4px;
+  }
+
+  .first-run__team .picker__row {
+    padding: 7px 10px;
+  }
+
+  .first-run__team .picker__row .team-tile {
+    width: 36px !important;
+    height: 36px !important;
+    border-radius: 9px !important;
+  }
+
+  .first-run__team .picker__nickname {
+    font-size: 16px;
+  }
+
+  .first-run__team .picker__row .team-tile svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  .first-run__team .picker__join {
+    padding: 6px 16px;
+  }
+
+  .first-run__team .picker__list.is-paged {
+    min-height: calc(var(--page-rows, 5) * 56px - 6px);
+  }
+
+  .first-run__team .picker__pager {
+    padding: 4px 0 0;
+  }
+
+  .first-run__team .picker__pager .card__button,
+  .first-run__team .picker__foot .card__button,
+  .first-run__team .first-run__back {
+    padding: 7px 20px;
+  }
+
+  .first-run__team .picker__foot {
+    margin-top: 8px;
+  }
 }
 
 /* A card opened while the first run is up (the invite card, Create a team) paints above it. */
