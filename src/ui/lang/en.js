@@ -33,7 +33,7 @@ export default {
   'controlsKeys.turn.howToLabel': 'Turn (or A and D)',
   'controlsKeys.climb.label': 'Rise and dive',
   'controlsKeys.climb.howToLabel': 'Rise and dive',
-  'controlsKeys.look.howToKey': 'Drag',
+  'controlsKeys.look.howToKeys.0': 'Drag',
   'controlsKeys.look.label': 'Drag to look',
   'controlsKeys.look.howToLabel': 'Look around with the mouse',
   'controlsKeys.fire.label': 'Fire (hold)',
@@ -77,8 +77,8 @@ export default {
 
   // Low-detail mode (Plan 4b spec 7).
   lowDetailToast: 'Low detail on for a smoother dive',
-  'detail.low': 'Detail: Low',
-  'detail.high': 'Detail: High',
+  'detailButton.low': 'Detail: Low',
+  'detailButton.high': 'Detail: High',
 
   // The Pause card of a bonus dive (Plan 4c spec 5.4).
   'bonusPause.title': 'Paused',
@@ -88,12 +88,12 @@ export default {
   'bonusPause.buttons.menu.label': 'Main menu',
 
   // The Stop confirmation.
-  'confirmStop.title': 'Stop this dive?',
-  'confirmStop.nothing': 'Nothing scored yet.',
-  'confirmStop.saved': 'Your {points} points are saved to the board.',
-  'confirmStop.practice': 'This is a practice dive: its points are not saved.',
-  'confirmStop.buttons.back': 'Keep playing',
-  'confirmStop.buttons.stop': 'Yes, stop the dive',
+  'confirmStopCard.title': 'Stop this dive?',
+  'confirmStopCard.nothing': 'Nothing scored yet.',
+  'confirmStopCard.saved': 'Your {points} points are saved to the board.',
+  'confirmStopCard.practice': 'This is a practice dive: its points are not saved.',
+  'confirmStopCard.buttons.back.label': 'Keep playing',
+  'confirmStopCard.buttons.stop.label': 'Yes, stop the dive',
 
   teamVideoLabel: 'Team video: {title}',
   piecesFoundLabel: 'Pieces found: {count} of {total}',
@@ -128,13 +128,13 @@ export default {
   'end.buttons.share': 'Share score',
   'end.buttons.leaderboard': 'Leaderboard',
   'end.buttons.menu': 'Main menu',
-  'end.cells.videos': { one: '{count} video watched', other: '{count} videos watched' },
-  'end.cells.eggs': { one: '{count} Golden Egg', other: '{count} Golden Eggs' },
-  'end.cells.rings': { one: '{count} ring', other: '{count} rings' },
-  'end.cells.ringsChained': '{rings}, {chained} chained',
-  'end.cells.quiz': { one: '{count} right answer', other: '{count} right answers' },
-  'end.cells.pestHits': { one: '{count} pest hit', other: '{count} pests hit' },
-  'end.cells.pestTouches': { one: '{count} pest touch', other: '{count} pest touches' },
+  'endCard.cells.videos': { one: '{count} video watched', other: '{count} videos watched' },
+  'endCard.cells.eggs': { one: '{count} Golden Egg', other: '{count} Golden Eggs' },
+  'endCard.cells.rings': { one: '{count} ring', other: '{count} rings' },
+  'endCard.cells.ringsChained': { one: '{rings}, {count} chained', other: '{rings}, {count} chained' },
+  'endCard.cells.quiz': { one: '{count} right answer', other: '{count} right answers' },
+  'endCard.cells.pestHits': { one: '{count} pest hit', other: '{count} pests hit' },
+  'endCard.cells.pestTouches': { one: '{count} pest touch', other: '{count} pest touches' },
 
   'gpu.title': 'Graphics acceleration is off',
   'gpu.intro': 'This game needs your browser to use the graphics chip. Turn it on, then reload this page.',

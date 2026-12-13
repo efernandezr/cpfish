@@ -26,8 +26,9 @@ describe('the language block', () => {
     expect(english.t('a.v', { count: 2 })).toBe('2 videos');
     expect(english.t('a.v', { count: 1000 })).toBe('1,000 videos');
     const spanish = createTranslator('es', { dictionaries: { en, es } });
-    const form = new Intl.PluralRules('es').select(1000);
-    expect(spanish.t('a.v', { count: 1000 })).toBe(es['a.v'][form].replace('{count}', '1.000'));
+    expect(new Intl.PluralRules('es').select(1000000)).toBe('many');
+    expect(spanish.t('a.v', { count: 1000000 })).toBe('1.000.000 de videos');
+    expect(spanish.t('a.v', { count: 1000 })).toBe('1.000 videos');
   });
 
   it('formats numbers with grouping always', () => {
@@ -44,10 +45,15 @@ describe('the language block', () => {
     expect(createTranslator('es', { dictionaries }).formatDate('2026-12-07T12:00:00Z', options)).toBe('7 de diciembre');
   });
 
-  it('upper follows the language', () => {
+  it('upper upper-cases text with the translator language', () => {
     const dictionaries = { en: {} };
     expect(createTranslator('en', { dictionaries }).upper('start dive')).toBe('START DIVE');
-    expect(createTranslator('es', { dictionaries }).upper('buceo')).toBe('BUCEO');
+    expect(createTranslator('es', { dictionaries }).upper('buceo ñandú')).toBe('BUCEO ÑANDÚ');
+  });
+
+  it('throws when a plural entry is called without a count', () => {
+    const { t } = createTranslator('en', { dictionaries: { en: { 'a.v': { one: '{count} video', other: '{count} videos' } } } });
+    expect(() => t('a.v')).toThrow('Copy key a.v needs a count');
   });
 
   it("the module's language is English in the test environment", () => {

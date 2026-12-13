@@ -47,7 +47,7 @@ export const CONTROLS_KEYS = [
     id: 'look',
     keys: [],
     mouse: true,
-    howToKeys: [t('controlsKeys.look.howToKey')],
+    howToKeys: [t('controlsKeys.look.howToKeys.0')],
     label: t('controlsKeys.look.label'),
     howToLabel: t('controlsKeys.look.howToLabel'),
   },
@@ -110,7 +110,7 @@ export const PAUSE_CARD = {
 // Low-detail mode (Plan 4b spec 7): the toast when the game switches by itself, and the Pause card's
 // toggle, which names the level now.
 export const LOW_DETAIL_TOAST = t('lowDetailToast');
-export const detailButton = (level) => ({ id: 'detail', label: level === 'low' ? t('detail.low') : t('detail.high') });
+export const detailButton = (level) => ({ id: 'detail', label: level === 'low' ? t('detailButton.low') : t('detailButton.high') });
 
 // The Pause card of a bonus dive (Plan 4c spec 5.4): the score is already on the board, so there is
 // no Restart and no Stop confirmation; Surface and save sends the finish and shows the End card.
@@ -131,16 +131,16 @@ export const BONUS_PAUSE_CARD = {
 export function confirmStopCard({ score, saved }) {
   const lines =
     score <= 0
-      ? [t('confirmStop.nothing')]
+      ? [t('confirmStopCard.nothing')]
       : saved
-        ? [t('confirmStop.saved', { points: formatScore(score) })]
-        : [t('confirmStop.practice')];
+        ? [t('confirmStopCard.saved', { points: formatScore(score) })]
+        : [t('confirmStopCard.practice')];
   return {
-    title: t('confirmStop.title'),
+    title: t('confirmStopCard.title'),
     lines,
     buttons: [
-      { id: 'back', label: t('confirmStop.buttons.back') },
-      { id: 'stop', label: t('confirmStop.buttons.stop') },
+      { id: 'back', label: t('confirmStopCard.buttons.back.label') },
+      { id: 'stop', label: t('confirmStopCard.buttons.stop.label') },
     ],
   };
 }
@@ -205,15 +205,15 @@ export const END_CARD = {
 // with a right answer, Plan 4d), pests hit, pest touches. tone names the cell's color in styles.css.
 export function endCard(counts, score, scoring, { bonus = false } = {}) {
   const cells = [
-    { id: 'videos', points: counts.videos * scoring.video, label: t('end.cells.videos', { count: counts.videos }), tone: 'videos' },
-    { id: 'eggs', points: counts.eggs * scoring.goldenEgg, label: t('end.cells.eggs', { count: counts.eggs }), tone: 'eggs' },
+    { id: 'videos', points: counts.videos * scoring.video, label: t('endCard.cells.videos', { count: counts.videos }), tone: 'videos' },
+    { id: 'eggs', points: counts.eggs * scoring.goldenEgg, label: t('endCard.cells.eggs', { count: counts.eggs }), tone: 'eggs' },
   ];
   if (counts.rings > 0) {
-    const rings = t('end.cells.rings', { count: counts.rings });
+    const rings = t('endCard.cells.rings', { count: counts.rings });
     cells.push({
       id: 'rings',
       points: counts.rings * scoring.ring + counts.chainRings * (scoring.chainRing - scoring.ring),
-      label: counts.chainRings > 0 ? t('end.cells.ringsChained', { rings, chained: formatNumber(counts.chainRings) }) : rings,
+      label: counts.chainRings > 0 ? t('endCard.cells.ringsChained', { rings, count: counts.chainRings }) : rings,
       tone: 'rings',
     });
   }
@@ -221,16 +221,16 @@ export function endCard(counts, score, scoring, { bonus = false } = {}) {
     cells.push({
       id: 'quiz',
       points: counts.quizCorrect * scoring.quizCorrect,
-      label: t('end.cells.quiz', { count: counts.quizCorrect }),
+      label: t('endCard.cells.quiz', { count: counts.quizCorrect }),
       tone: 'quiz',
     });
   }
   cells.push(
-    { id: 'pestHits', points: counts.pestHits * scoring.pestHit, label: t('end.cells.pestHits', { count: counts.pestHits }), tone: 'pests' },
+    { id: 'pestHits', points: counts.pestHits * scoring.pestHit, label: t('endCard.cells.pestHits', { count: counts.pestHits }), tone: 'pests' },
     {
       id: 'pestTouches',
       points: counts.pestTouches * scoring.pestTouch,
-      label: t('end.cells.pestTouches', { count: counts.pestTouches }),
+      label: t('endCard.cells.pestTouches', { count: counts.pestTouches }),
       tone: 'touches',
     },
   );

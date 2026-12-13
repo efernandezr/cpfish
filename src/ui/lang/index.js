@@ -28,6 +28,7 @@ export function createTranslator(code, { dictionaries = DICTIONARIES, languages 
     }
     if (entry === undefined) throw new Error(`Unknown copy key: ${key}`);
     if (typeof entry === 'string') return fill(entry, params);
+    if (params.count === undefined) throw new Error(`Copy key ${key} needs a count`);
     const form = entry[pluralRules.select(params.count)] ?? entry.other;
     return fill(form, { ...params, count: formatNumber(params.count) });
   }
@@ -35,7 +36,10 @@ export function createTranslator(code, { dictionaries = DICTIONARIES, languages 
   return { language, t, formatNumber, formatDate, upper };
 }
 
+// Node 22 has a global navigator that follows the machine's locale, so without a window the
+// fallback applies.
 function readEnvironment() {
+  if (typeof window === 'undefined') return {};
   const read = (fn) => {
     try {
       return fn();
