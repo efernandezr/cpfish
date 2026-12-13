@@ -598,6 +598,17 @@ git add src tests docs/system-map.md
 git commit -m "The guided first run: four steps before the first dive, the menu for everyone else"
 ```
 
+### Task 8b: The language and sound pills share one row (Enrique, 2026-12-13)
+
+Enrique found the title's language pill overlapping the sound pill (a screenshot with "No sound (Boring)"). Cause: `.title-screen > .language` sits at a fixed `right: 250px` (80 px under 720 wide) while the sound pill's width follows its mode name and the mode chip appears to its left (`.sound`, `src/ui/sound-button.js`, fixed at the top right with `gap: 12px`).
+
+**Files:** `src/styles.css` (the `.language` and `.sound` rules), `src/ui/title-screen.js` (where the pill mounts), `src/ui/sound-button.js` only if the row needs a mount point, a test under `tests/ui/`.
+
+- [ ] **Step 1:** Put the two pills in one top-right row so the language pill always sits to the left of whatever the sound pill and its chip take. One fixed flex container at the top right (the sound pill's current `top: 20px; right: 24px; z-index: 5`), the language pill first, then the sound group, `gap: 12px`, `pointer-events: none` on the row and `auto` on its pills. The sound pill keeps showing in the dive, on the first run and on every layer where it shows today; the language pill shows only where it shows today (the title). Nothing moves when the language pill is absent. Under 720 px wide the sound pill folds to its round button and the row still holds both without overlap. The chip and the first-visit nudge stay readable and never cover the language pill or its open list.
+- [ ] **Step 2:** A test that reads the rule: the title's language pill and the sound pill share one flex row (no fixed `right` offset on the language pill).
+- [ ] **Step 3 (controller, port 3005):** every sound mode (Jingle Bells, Deep Harvest Song, Relaxing Water, No sound (Boring)) in English, Spanish and Portuguese at 1440 by 900, 1366 by 768 and 700 wide; the chip showing after M; the language list open. No overlap anywhere. Screenshots in the ledger.
+- [ ] **Step 4: Commit** `git commit -m "Title: the language and sound pills share one row"`
+
 ### Task 9: The fixes of 2.3 on the screens that stay
 
 Builds on Task 8's invite code (PF12): `runInvite`, `joinWithCode`, `openAccountCard` and `diveFromTitle` are not rewritten here. This task changes two places only.
