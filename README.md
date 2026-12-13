@@ -100,3 +100,4 @@ practice run).
 - `docs/organizer-playbook.md`: the report, hiding a name, flagging a run
 - `docs/brand-palette.md`: the colors the screens use
 - `public/credits.txt`: third-party models and logos with their licenses
+- `public/fonts/Rubik-OFL.txt`: the licence of Rubik (SIL Open Font License), the cards' font, served from `public/fonts/rubik-latin.woff2`

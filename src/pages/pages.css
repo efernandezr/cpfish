@@ -90,6 +90,32 @@ html.page body {
   background: var(--color-frame);
 }
 
+/* The team page's panels in Deep glass (Task 11d), set in Rubik; the admin page keeps the frame
+   color. The fallback is the solid ink, as for the game's cards (src/styles.css). */
+.page--team .page-panel {
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-glass);
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow);
+  font-family: var(--font-card);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .page--team .page-panel {
+    background: var(--glass-solid);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .page--team .page-panel {
+    background: var(--glass-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
 .page-panel--side {
   display: flex;
   flex-direction: column;
