@@ -3964,8 +3964,29 @@ body {
   grid-template-columns: 52px minmax(0, 1fr) 140px 96px;
 }
 
-.first-run__team .picker__list {
-  max-height: 300px;
+/* Pages of five (Task 11c): the list holds the height of a full page, so the card does not jump
+   on a short last page, and it does not scroll. */
+.team-list .picker__list {
+  min-height: calc(var(--page-rows, 5) * 62px);
+  max-height: none;
+  overflow-y: visible;
+}
+
+.picker__pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 10px 0 4px;
+  font-family: var(--font-hud);
+}
+
+.picker__pager[hidden] {
+  display: none;
+}
+
+.picker__page {
+  color: var(--color-muted);
 }
 
 .first-run__back {

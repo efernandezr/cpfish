@@ -484,8 +484,13 @@ onBuild(() => {
     filled: t('pick.filled'),
     back: t('pick.back'),
     create: t('pick.create'),
+    previous: t('pick.previous'),
+    next: t('pick.next'),
+    previousLabel: t('pick.previousLabel'),
+    nextLabel: t('pick.nextLabel'),
   };
 });
+export const pickPageLine = (page, pages) => t('pick.pageLine', { page, pages });
 export const pickMembers = (members, max) => t('pickMembers', { members, max });
 export const pickFinished = (count) => t('pickFinished', { count });
 export const pickCount = (count) => t('pickCount', { count });

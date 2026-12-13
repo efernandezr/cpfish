@@ -79,3 +79,71 @@ describe('createTeamList', () => {
     expect(full.getAttribute('aria-label')).toBe('Drupal: Full');
   });
 });
+
+describe('createTeamList, pages of five', () => {
+  const many = Array.from({ length: 12 }, (_, n) => team(`t${n}`, `Team ${n}`, n === 7 ? 'Basel Gang' : `Nick ${n}`));
+  const answers = { teams: vi.fn(async () => ({ status: 200, body: { rows: many } })) };
+  const click = (action) => host.querySelector(`[data-action="${action}"]`).click();
+  const line = () => host.querySelector('.picker__page').textContent;
+
+  it('shows the search and a page of five with Previous disabled on page 1', async () => {
+    const { list } = make({}, answers);
+    await list.load();
+    expect(host.querySelector('.picker__search').hidden).toBe(false);
+    expect(host.querySelectorAll('.picker__row')).toHaveLength(config.teams.pageSize);
+    expect(line()).toBe('Page 1 of 3');
+    expect(host.querySelector('[data-action="previous"]').disabled).toBe(true);
+    expect(host.querySelector('[data-action="next"]').disabled).toBe(false);
+  });
+
+  it('Next and Previous move by page, the last page is short and Next disables', async () => {
+    const { list } = make({}, answers);
+    await list.load();
+    click('next');
+    click('next');
+    expect(host.querySelectorAll('.picker__row')).toHaveLength(2);
+    expect(line()).toBe('Page 3 of 3');
+    expect(host.querySelector('[data-action="next"]').disabled).toBe(true);
+    click('previous');
+    expect(line()).toBe('Page 2 of 3');
+  });
+
+  it('typing goes back to page 1, and one page hides the pager', async () => {
+    const { list } = make({}, answers);
+    await list.load();
+    click('next');
+    const search = host.querySelector('.picker__search input');
+    search.value = 'basel';
+    search.dispatchEvent(new Event('input'));
+    expect(nicknames()).toEqual(['Basel Gang']);
+    expect(host.querySelector('.picker__pager').hidden).toBe(true);
+  });
+
+  it('a join on page 2 joins that team, and a reload stays on the page', async () => {
+    const join = vi.fn(async () => ({ status: 409, body: { error: 'full' } }));
+    const { list, api } = make({}, { ...answers, join });
+    await list.load();
+    click('next');
+    host.querySelector('.picker__join').click();
+    expect(join).toHaveBeenCalledWith('t5');
+    await flush();
+    expect(api.teams).toHaveBeenCalledTimes(2);
+    expect(line()).toBe('Page 2 of 3');
+  });
+
+  it('a relabel keeps the page and words the pager in the new language', async () => {
+    const { list } = make({}, answers);
+    await list.load();
+    click('next');
+    list.relabel();
+    expect(line()).toBe('Page 2 of 3');
+    expect(host.querySelector('[data-action="next"]').getAttribute('aria-label')).toBe(PICK_COPY.nextLabel);
+  });
+
+  it('three teams show no search and no pager', async () => {
+    const { list } = make();
+    await list.load();
+    expect(host.querySelector('.picker__search').hidden).toBe(true);
+    expect(host.querySelector('.picker__pager').hidden).toBe(true);
+  });
+});

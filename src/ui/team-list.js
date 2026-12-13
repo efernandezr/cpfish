@@ -1,13 +1,15 @@
-import { PICK_COPY, pickMembers, pickFinished, pickCount, joinLabel, fullLabel } from './copy.js';
+import { PICK_COPY, pickPageLine, pickMembers, pickFinished, pickCount, joinLabel, fullLabel } from './copy.js';
 import { teamTile } from './team-icons.js';
 import { orderTeams } from '../game/first-run.js';
+import { pageOf } from '../game/team-pages.js';
 import { teamDisplayName, teamSubName, teamNameKey } from '../../shared/team-rules.js';
 
 // The team list (Plan 4 spec 4.3, onboarding spec 4.3), shared by the Pick a team card
 // (src/ui/team-picker.js) and step 3 of the first run (src/ui/first-run-team.js): every team as a
 // row (the tile, the nickname large and the functional name small, or "No nickname yet", members
 // of the cap, finishers, Join or Full), a search box over both names once there are more than
-// teams.listSearchFrom teams, a status line with Try again, and a foot with the Create button.
+// teams.listSearchFrom teams, pages of teams.pageSize rows with Previous, a page line and Next
+// (src/game/team-pages.js; a search goes back to page 1, a reload keeps the page, clamped), a status line with Try again, and a foot with the Create button.
 // Join calls api.join and calls onJoined({ team }) once the server put the player in the team
 // ({ team: null } when the server says the player is in one already: the caller asks `me` again).
 // A team that filled up meanwhile reloads the list with a line saying so. The Create button calls
@@ -42,6 +44,11 @@ export function createTeamList({
     <label class="picker__search" hidden><span class="visually-hidden"></span><input type="search" /></label>
     <div class="picker__head" aria-hidden="true"><span></span><span></span><span></span>${finished ? '<span></span>' : ''}<span></span></div>
     <div class="picker__list" role="list"></div>
+    <div class="picker__pager" hidden>
+      <button type="button" class="card__button card__button--secondary" data-action="previous"></button>
+      <span class="picker__page" role="status" aria-live="polite"></span>
+      <button type="button" class="card__button card__button--secondary" data-action="next"></button>
+    </div>
     <p class="picker__status" role="status"></p>
     <div class="picker__foot">
       <span class="picker__prompt"></span>
@@ -52,8 +59,13 @@ export function createTeamList({
   const search = searchBox.querySelector('input');
   const heads = element.querySelectorAll('.picker__head span');
   const list = element.querySelector('.picker__list');
+  list.style.setProperty('--page-rows', String(teams.pageSize));
   const status = element.querySelector('.picker__status');
   const foot = element.querySelector('.picker__foot');
+  const pager = element.querySelector('.picker__pager');
+  const previous = pager.querySelector('[data-action="previous"]');
+  const next = pager.querySelector('[data-action="next"]');
+  const pageLine = pager.querySelector('.picker__page');
   const count = element.querySelector('.picker__count');
   const prompt = element.querySelector('.picker__prompt');
   count.hidden = !showCount;
@@ -62,6 +74,7 @@ export function createTeamList({
   let rows = [];
   let loaded = false;
   let joining = false;
+  let page = 1;
   let firstNote = note;
   // What the status line says, as a function that words it, so relabel can say it again.
   let statusWords = null;
@@ -121,7 +134,13 @@ export function createTeamList({
   function render() {
     const query = teamNameKey(search.value);
     const shown = query ? rows.filter((entry) => `${teamNameKey(entry.nickname ?? '')} ${teamNameKey(entry.name)}`.includes(query)) : rows;
-    list.replaceChildren(...shown.map(row));
+    const cut = pageOf(shown, page, teams.pageSize);
+    page = cut.page;
+    list.replaceChildren(...cut.rows.map(row));
+    pager.hidden = cut.pages <= 1;
+    previous.disabled = cut.page <= 1;
+    next.disabled = cut.page >= cut.pages;
+    pageLine.textContent = pickPageLine(cut.page, cut.pages);
     count.textContent = pickCount(rows.length);
     if (rows.length === 0) message(() => PICK_COPY.empty);
     else if (shown.length === 0) message(() => PICK_COPY.noMatch);
@@ -153,8 +172,8 @@ export function createTeamList({
     render();
   }
 
-  function relabel(next = {}) {
-    words = { ...words, ...next };
+  function relabel(update = {}) {
+    words = { ...words, ...update };
     searchBox.querySelector('span').textContent = PICK_COPY.searchLabel;
     search.placeholder = words.searchPlaceholder ?? PICK_COPY.searchPlaceholder;
     heads[1].textContent = PICK_COPY.team;
@@ -163,6 +182,10 @@ export function createTeamList({
     prompt.textContent = words.createPrompt;
     prompt.hidden = !words.createPrompt;
     create.textContent = words.createLabel ?? PICK_COPY.create;
+    previous.textContent = PICK_COPY.previous;
+    previous.setAttribute('aria-label', PICK_COPY.previousLabel);
+    next.textContent = PICK_COPY.next;
+    next.setAttribute('aria-label', PICK_COPY.nextLabel);
     const keep = statusWords;
     const retry = statusRetry;
     if (loaded) render();
@@ -182,7 +205,16 @@ export function createTeamList({
     return message(() => PICK_COPY.offline, true);
   }
 
+  previous.addEventListener('click', () => {
+    page -= 1;
+    render();
+  });
+  next.addEventListener('click', () => {
+    page += 1;
+    render();
+  });
   search.addEventListener('input', () => {
+    page = 1;
     clearStatus();
     render();
   });

@@ -1081,7 +1081,7 @@ export const config = {
   // characters and a nickname of nicknameMin to nicknameMax, one icon (shared/team-icons.js) and one
   // of `colors`, the icon drawn in tileInk on a tile of that color. At most maxMembers players (the
   // admin's settings can lower or raise it); ranked by the sum of its members' best dives; the
-  // Pick a team list gets a search box from listSearchFrom teams. titlePanel: the title's docked
+  // Pick a team list gets a search box from more than listSearchFrom teams (one page) and shows pageSize teams at a time. titlePanel: the title's docked
   // board shows `teams` teams and `players` players, and hides under minWidthPx of window width.
   teams: {
     nameMin: 2,
@@ -1089,7 +1089,8 @@ export const config = {
     nicknameMin: 2,
     nicknameMax: 24,
     maxMembers: 20,
-    listSearchFrom: 12,
+    listSearchFrom: 5,
+    pageSize: 5,
     colors: ['#00a0be', '#00cfcd', '#7fca3f', '#ffaa00', '#eb8200', '#fb4593', '#ab2e78', '#9aa7b4'],
     tileInk: '#04141f',
     titlePanel: { teams: 5, players: 5, minWidthPx: 1200 },
