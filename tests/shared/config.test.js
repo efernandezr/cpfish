@@ -830,7 +830,6 @@ describe('config', () => {
       secondsPerFrame: 4,
       flickerMs: 250,
       reelTurnsPerSec: 0.3,
-      loadRadius: 35,
       frames: Array.from({ length: 20 }, (_, i) => `${String(i + 1).padStart(2, '0')}.jpg`),
       folder: '/highlights/',
       frameWidth: 512,

@@ -27,10 +27,3 @@ export function frameSource(index, frames, loaded) {
   return image ? { kind: 'image', file, image } : { kind: 'placeholder', number: index };
 }
 
-// The images load once the sub first comes within radius of the screen (spec 5.2).
-export function nearScreen(subPosition, screen, radius) {
-  const dx = subPosition.x - screen.x;
-  const dy = subPosition.y - screen.y;
-  const dz = subPosition.z - screen.z;
-  return dx * dx + dy * dy + dz * dz <= radius * radius;
-}

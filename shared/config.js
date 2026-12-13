@@ -1097,14 +1097,12 @@ export const config = {
   // frameWidth by frameHeight JPEG from scripts/resize-highlights.sh, each photo fitted on a dark
   // background), secondsPerFrame each, looping; a flicker of flickerMs at each change; the reels
   // turn reelTurnsPerSec. The screen's canvas is frameWidth by frameHeight too, drawn with
-  // nearest-pixel filtering, so the low resolution shows as pixels on purpose. Nothing loads
-  // before the dive: the leaf and the images load once the sub comes within loadRadius of the
-  // screen. A listed file that has not arrived (or fails) shows a "Highlight N" card.
+  // nearest-pixel filtering, so the low resolution shows as pixels on purpose. The leaf and the
+  // images load as the title appears (game.js). A listed file that has not arrived (or fails) shows a "Highlight N" card.
   projector: {
     secondsPerFrame: 4,
     flickerMs: 250,
     reelTurnsPerSec: 0.3,
-    loadRadius: 35,
     frames: [
       '01.jpg', '02.jpg', '03.jpg', '04.jpg', '05.jpg', '06.jpg', '07.jpg', '08.jpg', '09.jpg', '10.jpg',
       '11.jpg', '12.jpg', '13.jpg', '14.jpg', '15.jpg', '16.jpg', '17.jpg', '18.jpg', '19.jpg', '20.jpg',

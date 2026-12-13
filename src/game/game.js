@@ -27,7 +27,6 @@ import { preloadIntro, playIntro } from '../ui/intro-video.js';
 import { titleCameraPose } from './title-camera.js';
 import { createBloom, startBloom, stepBloom, bloomAmount } from './bloom.js';
 import { createNotes, stepNotes, alertTriggers } from './notes.js';
-import { nearScreen } from './projector-frames.js';
 import { createRenderer, fitToWindow, setRendererDetail } from '../scene/renderer.js';
 import { createEnvironment } from '../scene/environment.js';
 import { createSubModel } from '../scene/sub-model.js';
@@ -124,7 +123,6 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
 
   const environment = createEnvironment(scene, config);
   // The projector's images load once, the first time the sub comes near the screen (spec 5.2).
-  let projectorLoading = false;
   environment.projector?.setReducedMotion(reducedMotion);
   environment.setReducedMotion(reducedMotion);
   const subModel = createSubModel(config.floor, config.subModel, {
@@ -1130,10 +1128,6 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
       impact = resolved.impact;
       orbit = stepOrbit(orbit, acceptsInput(flow) ? input.takeDrag() : NO_DRAG, worldStep, config.camera);
       cam = stepCamera(cam, sub, orbit, worldStep, config);
-      if (!projectorLoading && environment.projector && nearScreen(sub.position, environment.projector.position, config.projector.loadRadius)) {
-        projectorLoading = true;
-        environment.projector.load();
-      }
       if (acceptsInput(flow)) {
         // The Bridge console (Plan 4f): the sonar follows the sub; the comms line runs on the
         // tank's clock, an event for config.comms.holdSec, then the default line for this dive.
@@ -1369,6 +1363,9 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
         if (document.visibilityState === 'visible') keepCheckpoint();
       });
       titleAfter.then(() => {
+        // The projector's highlights (about 0.9 MB) load as the title appears, so the screen in
+        // zone 5 shows the photos from the first look, near or far.
+        environment.projector?.load();
         // The sound button and the sound arrive with the title screen. The browser may hold the
         // sound until the first key press or click; the player shell waits for it.
         soundButton = createSoundButton(uiRoot, {
