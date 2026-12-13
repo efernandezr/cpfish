@@ -66,7 +66,7 @@ import { createFirstRunShell } from '../ui/first-run.js';
 import { showWelcome } from '../ui/first-run-welcome.js';
 import { showYou } from '../ui/first-run-you.js';
 import { showTeamStep } from '../ui/first-run-team.js';
-import { FIRST_RUN_STEPS, firstRunStart, afterAccount, teamNote, afterTeam, howToPlayFirst, opensTitleAtOnce, joinOutcome, afterJoin } from './first-run.js';
+import { FIRST_RUN_STEPS, firstRunStart, afterAccount, teamNote, afterTeam, accountTab, howToPlayFirst, opensTitleAtOnce, joinOutcome, afterJoin } from './first-run.js';
 import { createNewsDrawer } from '../ui/news-drawer.js';
 import { teamTile, teamTileSvg } from '../ui/team-icons.js';
 import { copyText, showCopied, LINK_ICON } from '../ui/share.js';
@@ -601,7 +601,8 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
   }
 
   // The Account card on a tab, then a fresh `me` when a player came back (resolves true then).
-  async function openAccountCard(tab = 'login') {
+  // The default tab is Register for a browser that never held a player (spec 2.3), else Log in.
+  async function openAccountCard(tab = accountTab({ marked, heldPlayer })) {
     const done = await showAccountScreen(uiRoot, { api, config, supportEmail: account.me?.support?.email ?? null, tab });
     if (!done) return false;
     await refreshAccount();
@@ -711,7 +712,9 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
     // whenever it changed the account, so the first title then shows the account as it stands.
     if (pendingInvite) {
       await (firstReady ?? refreshAccount());
-      await runInvite();
+      // An invitee who just made or logged into an account goes on to How to play (first run),
+      // the intro and the dive with no title between (decision 6); a back-out falls through.
+      if ((await runInvite()) === 'joined' && (await diveFromTitle())) return;
       if (firstReady) firstReady = Promise.resolve(account);
     }
     for (;;) {
