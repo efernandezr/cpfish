@@ -194,22 +194,44 @@ describe('createTeamList, no match while paged', () => {
     search.dispatchEvent(new Event('input'));
   };
 
-  it('a paged list says no match inside the list and leaves the status line empty', async () => {
+  it('a paged list draws no match over the list and speaks it from the status line', async () => {
     const { list } = make({}, { teams: vi.fn(async () => ({ status: 200, body: { rows: twelve } })) });
     await list.load();
     type('zzzz');
-    expect(host.querySelector('.picker__list .picker__empty').textContent).toBe(PICK_COPY.noMatch);
-    expect(host.querySelector('.picker__status').textContent).toBe('');
+    const overlay = host.querySelector('.picker__empty');
+    const status = host.querySelector('.picker__status');
+    expect(overlay.hidden).toBe(false);
+    expect(overlay.textContent).toBe(PICK_COPY.noMatch);
+    expect(overlay.getAttribute('aria-hidden')).toBe('true');
+    expect(host.querySelector('.picker__list').contains(overlay)).toBe(false);
+    expect(status.getAttribute('role')).toBe('status');
+    expect(status.textContent).toBe(PICK_COPY.noMatch);
+    expect(status.classList.contains('visually-hidden')).toBe(true);
     list.relabel();
-    expect(host.querySelector('.picker__status').textContent).toBe('');
+    expect(status.textContent).toBe(PICK_COPY.noMatch);
     type('');
-    expect(host.querySelector('.picker__empty')).toBeNull();
+    expect(overlay.hidden).toBe(true);
+    expect(status.textContent).toBe('');
+    expect(status.classList.contains('visually-hidden')).toBe(false);
   });
 
   it('a one-page list keeps the line in the status', async () => {
     const { list } = make();
     await list.load();
     type('zzzz');
+    expect(host.querySelector('.picker__status').textContent).toBe(PICK_COPY.noMatch);
+    expect(host.querySelector('.picker__status').classList.contains('visually-hidden')).toBe(false);
+    expect(host.querySelector('.picker__empty').hidden).toBe(true);
+  });
+
+  it('a note in the status line is kept when a search matches nothing', async () => {
+    const { list } = make({ note: 'Welcome note' }, { teams: vi.fn(async () => ({ status: 200, body: { rows: twelve } })) });
+    await list.load();
+    expect(host.querySelector('.picker__status').textContent).toBe('Welcome note');
+    const search = host.querySelector('.picker__search input');
+    search.value = 'zzzz';
+    // the input handler clears the note as it always did; the no-match words then take the line
+    search.dispatchEvent(new Event('input'));
     expect(host.querySelector('.picker__status').textContent).toBe(PICK_COPY.noMatch);
   });
 });

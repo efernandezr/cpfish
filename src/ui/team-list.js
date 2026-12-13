@@ -44,7 +44,10 @@ export function createTeamList({
   element.innerHTML = `
     <label class="picker__search" hidden><span class="visually-hidden"></span><input type="search" /></label>
     <div class="picker__head" aria-hidden="true"><span></span><span></span><span></span>${finished ? '<span></span>' : ''}<span></span></div>
-    <div class="picker__list" role="list"></div>
+    <div class="picker__listwrap">
+      <div class="picker__list" role="list"></div>
+      <p class="picker__empty" aria-hidden="true" hidden></p>
+    </div>
     <div class="picker__pager" hidden>
       <button type="button" class="card__button card__button--secondary" data-action="previous"></button>
       <span class="picker__page" role="status" aria-live="polite"></span>
@@ -61,6 +64,7 @@ export function createTeamList({
   const heads = element.querySelectorAll('.picker__head span');
   const list = element.querySelector('.picker__list');
   list.style.setProperty('--page-rows', String(teams.pageSize));
+  const empty = element.querySelector('.picker__empty');
   const status = element.querySelector('.picker__status');
   const foot = element.querySelector('.picker__foot');
   const pager = element.querySelector('.picker__pager');
@@ -96,6 +100,8 @@ export function createTeamList({
       status.append(' ', retry);
     }
   }
+
+  const noMatchWords = () => PICK_COPY.noMatch;
 
   function row(entry) {
     const item = doc.createElement('div');
@@ -135,6 +141,8 @@ export function createTeamList({
   function render() {
     const query = teamNameKey(search.value);
     const shown = query ? rows.filter((entry) => `${teamNameKey(entry.nickname ?? '')} ${teamNameKey(entry.name)}`.includes(query)) : rows;
+    empty.hidden = true;
+    status.classList.remove('visually-hidden');
     const cut = pageOf(shown, page, teams.pageSize);
     page = cut.page;
     list.replaceChildren(...cut.rows.map(row));
@@ -149,14 +157,16 @@ export function createTeamList({
     pageLine.textContent = pickPageLine(cut.page, cut.pages);
     count.textContent = pickCount(rows.length);
     if (rows.length === 0) message(() => PICK_COPY.empty);
-    else if (shown.length === 0 && paged) {
-      // The list holds its page height: the line sits inside it, centred, not as a row under it.
-      const none = doc.createElement('p');
-      none.className = 'picker__empty';
-      none.textContent = PICK_COPY.noMatch;
-      list.replaceChildren(none);
-      clearStatus();
-    } else if (shown.length === 0) message(() => PICK_COPY.noMatch);
+    else if (shown.length === 0) {
+      // A paged list holds its page height, so the line is drawn over the reserved space (aria-hidden)
+      // and spoken from the status line, visually hidden; a note already in the status wins there.
+      if (!statusWords || statusWords === noMatchWords) message(noMatchWords);
+      if (paged && statusWords === noMatchWords) {
+        status.classList.add('visually-hidden');
+      }
+      empty.hidden = !paged;
+      if (paged) empty.textContent = PICK_COPY.noMatch;
+    }
   }
 
   function clearStatus() {
