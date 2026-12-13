@@ -151,7 +151,8 @@
             for (i = 0; i < supported.length; i++) if (supported[i].toLowerCase() === lower) return supported[i];
             var base = lower.split('-')[0];
             for (i = 0; i < supported.length; i++) if (supported[i].toLowerCase() === base) return supported[i];
-            return aliases[base] || null;
+            var alias = Object.prototype.hasOwnProperty.call(aliases, base) ? aliases[base] : null;
+            return alias && supported.indexOf(alias) !== -1 ? alias : null;
           };
           var fromAddress = null;
           var parts = location.search.replace(/^\?/, '').split('&');
@@ -170,7 +171,11 @@
               break;
             }
           }
-          var lang = fromAddress || match(localStorage.getItem('deep-harvest-lang'));
+          var stored = null;
+          try {
+            stored = fromAddress ? null : localStorage.getItem('deep-harvest-lang');
+          } catch (e) {}
+          var lang = fromAddress || match(stored);
           var tags = navigator.languages || [];
           for (var n = 0; !lang && n < tags.length; n++) lang = match(tags[n]);
           lang = lang || 'en';

@@ -2,6 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
+import { LOADING_COPY } from '../../src/ui/copy.js';
 import { config } from '../../shared/config.js';
 import { pickLanguage } from '../../src/game/language.js';
 import { CASES } from '../game/language-cases.js';
@@ -49,7 +50,20 @@ describe('index.html early language lines', () => {
 
   it('the early lines survive a browser that refuses storage', () => {
     const doc = load({ browser: ['es'], throwing: true });
-    expect(doc.documentElement.lang).toBe('en');
-    expect(doc.getElementById('loading-label').textContent).toBe('Loading');
+    expect(doc.documentElement.lang).toBe('es');
+    expect(doc.getElementById('loading-label').textContent).toBe('Cargando');
+    const plain = load({ browser: [], throwing: true });
+    expect(plain.documentElement.lang).toBe('en');
+    expect(plain.getElementById('loading-label').textContent).toBe('Loading');
+  });
+
+  it('the early lines hold the same languages, aliases and words as the config', () => {
+    const text = new JSDOM(html).window.document.querySelector('script[data-lang-rule]').textContent;
+    const grab = (name) => new Function(`return (${text.match(new RegExp(`var ${name} = (.*?);\\n`, 's'))[1]});`)();
+    expect(grab('supported')).toEqual(config.languages.supported);
+    expect(grab('aliases')).toEqual(config.languages.aliases);
+    expect(Object.keys(grab('words'))).toEqual(config.languages.supported);
+    expect(grab('words').en).toBe(LOADING_COPY.label);
+    expect(text).toContain(`|| 'en'`.replace('en', config.languages.fallback));
   });
 });

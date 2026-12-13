@@ -9,4 +9,12 @@ export const CASES = [
   { name: 'case does not matter', search: '', stored: null, browser: ['EN-gb'], expected: 'en' },
   { name: 'nothing at all gives English', search: '', stored: null, browser: [], expected: 'en' },
   { name: 'a bare flag next to lang', search: '?debug&lang=pt-BR', stored: 'es', browser: ['en'], expected: 'pt-BR' },
+  { name: 'constructor is not a language', search: '?lang=constructor', stored: null, browser: ['es'], expected: 'es' },
+  { name: '__proto__ is not a language', search: '?lang=__proto__', stored: null, browser: [], expected: 'en' },
+  { name: 'a bare pt in the address maps through the alias', search: '?lang=pt', stored: null, browser: ['en'], expected: 'pt-BR' },
+  { name: 'an empty lang falls through', search: '?lang=', stored: 'es', browser: ['en'], expected: 'es' },
+  { name: 'a malformed percent sequence is ignored', search: '?lang=%E0%A4%A', stored: null, browser: ['pt'], expected: 'pt-BR' },
+  { name: 'an encoded key still counts', search: '?%6Cang=es', stored: null, browser: ['en'], expected: 'es' },
+  { name: 'the first lang parameter decides, even when invalid', search: '?lang=xx&lang=es', stored: null, browser: ['pt-BR'], expected: 'pt-BR' },
+  { name: 'a missing navigator.languages gives English', search: '', stored: null, browser: undefined, expected: 'en' },
 ];
