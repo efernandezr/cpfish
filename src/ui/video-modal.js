@@ -48,7 +48,7 @@ export function openVideoModal({
     modal.setAttribute('aria-label', teamVideoLabel(title));
     modal.innerHTML = `
       <div class="video-modal__panel">
-        <h2 class="video-modal__title"></h2>
+        <h2 class="video-modal__title" lang="en"></h2>
         <video class="video-modal__video" playsinline preload="auto" disablepictureinpicture
           controlslist="nodownload noplaybackrate"></video>
         <div class="video-modal__progress">

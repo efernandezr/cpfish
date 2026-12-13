@@ -9,7 +9,10 @@ const EMPTY_ALLOWED = ['quiz.inEnglish', 'news.inEnglish', 'video.inEnglish'];
 // length times BUDGET_RATIO, rounded up. BUDGET_OVERRIDES holds a pixel-checked maximum in
 // characters per key where the layout pass (Task 10) shows the ratio is wrong.
 const BUDGET_RATIO = 1.3;
-const BUDGET_OVERRIDES = {};
+const BUDGET_OVERRIDES = {
+  // Compartir (9) and Compartilhar (12): the natural word for Share. Task 10 checks the pixels.
+  'title.share': 12,
+};
 const BUDGETED_LANGUAGES = ['es', 'pt-BR'];
 const BUDGETED_KEYS = [
   'controlsLine',
@@ -34,7 +37,6 @@ const BUDGETED_KEYS = [
 
 const slotsOf = (text) => new Set([...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]));
 const formsOf = (entry) => (typeof entry === 'string' ? [entry] : Object.values(entry));
-const slotsOfEntry = (entry) => new Set(formsOf(entry).flatMap((form) => [...slotsOf(form)]));
 const english = DICTIONARIES.en;
 const others = Object.entries(DICTIONARIES).filter(([code]) => code !== 'en');
 
@@ -46,12 +48,17 @@ describe('dictionaries', () => {
     }
   });
 
-  it('every translation uses the same slots as its English line', () => {
-    for (const [code, dictionary] of others) {
+  it('every form of every line uses the same slots as its English line', () => {
+    // Each plural form on its own, against English other: a form that drops {count} fails.
+    for (const [code, dictionary] of Object.entries(DICTIONARIES)) {
       for (const key of Object.keys(english)) {
         if (!(key in dictionary)) continue;
-        const want = [...slotsOfEntry(english[key])].sort();
-        expect({ code, key, slots: [...slotsOfEntry(dictionary[key])].sort() }).toEqual({ code, key, slots: want });
+        const want = [...slotsOf(typeof english[key] === 'string' ? english[key] : english[key].other)].sort();
+        const entry = dictionary[key];
+        const forms = typeof entry === 'string' ? { text: entry } : entry;
+        for (const [form, text] of Object.entries(forms)) {
+          expect({ code, key, form, slots: [...slotsOf(text)].sort() }).toEqual({ code, key, form, slots: want });
+        }
       }
     }
   });
@@ -61,7 +68,12 @@ describe('dictionaries', () => {
       const categories = new Intl.PluralRules(code).resolvedOptions().pluralCategories.sort();
       for (const [key, entry] of Object.entries(dictionary)) {
         if (typeof entry === 'string') continue;
-        expect({ code, key, forms: Object.keys(entry).sort() }).toEqual({ code, key, forms: categories });
+        // Exact forms ('=0') are optional extras and never needed in English.
+        const exact = Object.keys(entry).filter((form) => form.startsWith('='));
+        for (const form of exact) expect({ code, key, form, exact: /^=\d+$/.test(form) }).toEqual({ code, key, form, exact: true });
+        if (code === 'en') expect({ code, key, exact }).toEqual({ code, key, exact: [] });
+        const categoryForms = Object.keys(entry).filter((form) => !form.startsWith('=')).sort();
+        expect({ code, key, forms: categoryForms }).toEqual({ code, key, forms: categories });
       }
     }
   });

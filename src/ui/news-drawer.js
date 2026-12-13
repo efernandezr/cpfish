@@ -91,6 +91,8 @@ export function createNewsDrawer(root, { load, storage, seenKey, minWidthPx, red
         }
         const text = doc.createElement('p');
         text.className = 'news-drawer__text';
+        // News is written in English (spec decision 8), also on a Spanish or Portuguese page.
+        text.lang = 'en';
         text.textContent = row.body;
         item.append(meta, text);
         return item;

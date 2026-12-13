@@ -204,4 +204,11 @@ describe('showQuizCard', () => {
       QUIZ_COPY.inEnglish = before;
     }
   });
+
+  it('marks the question and the answers as English for screen readers', () => {
+    open().ask(QUESTION);
+    expect(root.querySelector('.quiz__question').lang).toBe('en');
+    expect([...root.querySelectorAll('.quiz__text')].map((el) => el.lang)).toEqual(['en', 'en', 'en', 'en']);
+    expect(root.querySelector('.quiz__title').closest('[lang]')).toBeNull();
+  });
 });

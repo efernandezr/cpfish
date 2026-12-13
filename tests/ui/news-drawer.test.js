@@ -159,4 +159,15 @@ describe('createNewsDrawer', () => {
       NEWS_COPY.inEnglish = before;
     }
   });
+
+  it('marks the news items as English for screen readers', async () => {
+    const { news } = drawer({ seen: 1 });
+    news.show('edge', 3);
+    tab().click();
+    await flush();
+    const items = [...root.querySelectorAll('.news-drawer__text')];
+    expect(items.length).toBe(2);
+    expect(items.map((el) => el.lang)).toEqual(['en', 'en']);
+    expect(root.querySelector('.news-drawer__head h2').closest('[lang]')).toBeNull();
+  });
 });

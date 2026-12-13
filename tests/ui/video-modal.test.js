@@ -390,4 +390,9 @@ describe('openVideoModal progress and celebration', () => {
       VIDEO_COPY.inEnglish = before;
     }
   });
+
+  it('marks the video title as English for screen readers', () => {
+    open();
+    expect(root.querySelector('.video-modal__title').lang).toBe('en');
+  });
 });

@@ -31,6 +31,17 @@ describe('the language block', () => {
     expect(spanish.t('a.v', { count: 1000 })).toBe('1.000 videos');
   });
 
+  it('an exact =N form wins over the plural category (zero is plural in Brazilian Portuguese)', () => {
+    const { t } = createTranslator('pt-BR');
+    expect(new Intl.PluralRules('pt-BR').select(0)).toBe('one');
+    expect(t('endCard.cells.eggs', { count: 0 })).toBe('0 Ovos de Ouro');
+    expect(t('endCard.cells.eggs', { count: 1 })).toBe('1 Ovo de Ouro');
+    expect(t('endCard.cells.eggs', { count: 2 })).toBe('2 Ovos de Ouro');
+    const fake = { en: { 'a.v': { one: '{count} video', other: '{count} videos' } }, 'pt-BR': { 'a.v': { '=0': 'nenhum vídeo', one: '{count} vídeo', many: '{count} vídeos', other: '{count} vídeos' } } };
+    expect(createTranslator('pt-BR', { dictionaries: fake }).t('a.v', { count: 0 })).toBe('nenhum vídeo');
+    expect(createTranslator('en', { dictionaries: fake }).t('a.v', { count: 0 })).toBe('0 videos');
+  });
+
   it('formats numbers with grouping always', () => {
     const dictionaries = { en: {} };
     expect(createTranslator('en', { dictionaries }).formatNumber(1000)).toBe('1,000');

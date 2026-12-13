@@ -32,7 +32,10 @@ export function createTranslator(code, { dictionaries = DICTIONARIES, languages 
     if (entry === undefined) throw new Error(`Unknown copy key: ${key}`);
     if (typeof entry === 'string') return fill(entry, params);
     if (params.count === undefined) throw new Error(`Copy key ${key} needs a count`);
-    const form = entry[pluralRules.select(params.count)] ?? entry.other;
+    // An exact form ('=0') wins over the category: Brazilian Portuguese writes zero in the plural,
+    // while Intl.PluralRules gives 0 the one form.
+    const exact = `=${params.count}`;
+    const form = (Object.hasOwn(entry, exact) ? entry[exact] : undefined) ?? entry[pluralRules.select(params.count)] ?? entry.other;
     return fill(form, { ...params, count: formatNumber(params.count) });
   }
 

@@ -1,7 +1,8 @@
 // DRAFT by Claude, 2026-12-13. A native reader checks every line before any deploy (spec decision 10).
 // The Portuguese (Brazil) dictionary: the same keys, slots and plural entries as en.js, which stays the
 // fallback for any key missing here. Brand, product, team and game names stay as they are.
-// No em dashes or en dashes.
+// Brazilian Portuguese writes zero in the plural, but Intl.PluralRules gives 0 the one form, so
+// every plural entry here carries an exact '=0' form. No em dashes or en dashes.
 export default {
   // The HUD's controls hint (bottom center since Plan 4f, between the Bridge console and the crew
   // radio): the short reminder; the How to play cards teach the full set.
@@ -13,7 +14,7 @@ export default {
   'title.startClosed': 'COMEÇAR',
   'title.howTo': 'Como jogar',
   'title.leaderboard': 'Classificação',
-  'title.share': 'Enviar',
+  'title.share': 'Compartilhar',
   'title.shareLabel': 'Compartilhar o jogo',
   'title.offline': 'O placar está offline. Você pode mergulhar para treinar, mas não conta.',
   'title.comingSoon': 'em breve',
@@ -67,10 +68,10 @@ export default {
   'howToPlay.buttons.dive': 'Mergulhar',
   'howToPlay.buttons.login': 'Entrar',
   // The mission pill: '+1,000 each'.
-  missionPoints: '{points} cada',
+  missionPoints: '{points} cada um',
 
   'pause.title': 'Pausado',
-  'pause.lines.0': 'O tanque espera por você.',
+  'pause.lines.0': 'O aquário espera por você.',
   'pause.buttons.resume.label': 'Continuar',
   'pause.buttons.restart.label': 'Recomeçar',
   'pause.buttons.menu.label': 'Menu principal',
@@ -124,25 +125,25 @@ export default {
   'end.title': 'Você achou as 5 peças!',
   'end.bonusTitle': 'Mergulho bônus concluído!',
   'end.newBest': 'Novo recorde',
-  'end.keepHint': 'Continue mergulhando: mesmo tanque, as pragas ainda valem pontos.',
+  'end.keepHint': 'Continue mergulhando: mesmo aquário, as pragas ainda valem pontos.',
   'end.bonusTag': 'Mergulho bônus',
   'end.buttons.keep': 'Continuar mergulhando',
   'end.buttons.again': 'Jogar de novo',
   'end.buttons.share': 'Compartilhar pontos',
   'end.buttons.leaderboard': 'Classificação',
   'end.buttons.menu': 'Menu principal',
-  'endCard.cells.videos': { one: '{count} vídeo assistido', many: '{count} de vídeos assistidos', other: '{count} vídeos assistidos' },
-  'endCard.cells.eggs': { one: '{count} Ovo de Ouro', many: '{count} de Ovos de Ouro', other: '{count} Ovos de Ouro' },
-  'endCard.cells.rings': { one: '{count} anel', many: '{count} de anéis', other: '{count} anéis' },
-  'endCard.cells.ringsChained': { one: '{rings}, {count} encadeado', many: '{rings}, {count} encadeados', other: '{rings}, {count} encadeados' },
-  'endCard.cells.quiz': { one: '{count} resposta certa', many: '{count} de respostas certas', other: '{count} respostas certas' },
-  'endCard.cells.pestHits': { one: '{count} praga abatida', many: '{count} de pragas abatidas', other: '{count} pragas abatidas' },
-  'endCard.cells.pestTouches': { one: '{count} batida em praga', many: '{count} de batidas em pragas', other: '{count} batidas em pragas' },
+  'endCard.cells.videos': { '=0': '{count} vídeos assistidos', one: '{count} vídeo assistido', many: '{count} vídeos assistidos', other: '{count} vídeos assistidos' },
+  'endCard.cells.eggs': { '=0': '{count} Ovos de Ouro', one: '{count} Ovo de Ouro', many: '{count} Ovos de Ouro', other: '{count} Ovos de Ouro' },
+  'endCard.cells.rings': { '=0': '{count} anéis', one: '{count} anel', many: '{count} anéis', other: '{count} anéis' },
+  'endCard.cells.ringsChained': { '=0': '{rings}, {count} encadeados', one: '{rings}, {count} encadeado', many: '{rings}, {count} encadeados', other: '{rings}, {count} encadeados' },
+  'endCard.cells.quiz': { '=0': '{count} respostas certas', one: '{count} resposta certa', many: '{count} respostas certas', other: '{count} respostas certas' },
+  'endCard.cells.pestHits': { '=0': '{count} pragas abatidas', one: '{count} praga abatida', many: '{count} pragas abatidas', other: '{count} pragas abatidas' },
+  'endCard.cells.pestTouches': { '=0': '{count} colisões com pragas', one: '{count} colisão com praga', many: '{count} colisões com pragas', other: '{count} colisões com pragas' },
 
   'gpu.title': 'A aceleração gráfica está desativada',
   'gpu.intro': 'Este jogo precisa que o navegador use o chip gráfico. Ative a aceleração e recarregue esta página.',
-  'gpu.chrome': 'Chrome: abra Configurações, depois Sistema, ative "Usar aceleração de gráficos quando disponível" e clique em Reiniciar.',
-  'gpu.edge': 'Edge: abra Configurações, depois Sistema e desempenho, ative "Usar aceleração de gráficos quando disponível" e clique em Reiniciar.',
+  'gpu.chrome': 'Chrome: abra Configurações, depois Sistema, ative a opção de aceleração de gráficos (ou de hardware) e clique em Reiniciar.',
+  'gpu.edge': 'Edge: abra Configurações, depois Sistema e desempenho, ative a opção de aceleração de gráficos (ou de hardware) e clique em Reiniciar.',
   'gpu.softwareBanner':
     'Seu navegador está desenhando sem o chip gráfico, então o jogo pode ficar lento. Para resolver, ative a aceleração gráfica nas configurações do navegador.',
   'gpu.dismiss': 'OK',
@@ -156,7 +157,7 @@ export default {
   'notes.quiz': 'Olhe para cima. Os balões de desafio nos cantos valem 100 pontos por resposta.',
   'notes.virestina': 'Sabia que VIRESTINA® (Authence®) foi lançado na Argentina em setembro de 2026?',
   'notes.marco': 'Sabia que o Marco Issenmann tem só 29 anos? Que vida difícil!',
-  'notes.swarm': 'Cuidado, capitão! Esses insetos querem afundar você. Não pare e atire.',
+  'notes.swarm': 'Cuidado, capitão! Esses insetos querem afundar você. Continue se movendo e atire.',
   'notes.eggs': 'Olhe em volta! Há Ovos de Ouro escondidos por perto.',
   'notes.jellyfish': 'Águas-vivas à frente. São inofensivas. Como quase todo o marketing.',
 
@@ -171,7 +172,7 @@ export default {
   radioSpeakerLine: '{speaker} · {category}',
 
   // The sound dial (Plan 4i).
-  'sound.names.song': 'Música Deep Harvest',
+  'sound.names.song': 'Música do Deep Harvest',
   'sound.names.jingle': 'Jingle Bells',
   'sound.names.water': 'Água relaxante',
   'sound.names.off': 'Sem som (Que tédio)',
@@ -185,7 +186,7 @@ export default {
 
   // The rings, Golden Eggs and the quiz balloons.
   ringToast: 'anel',
-  chainToast: 'corrente',
+  chainToast: 'sequência',
   eggToast: 'Ovo de Ouro',
   eggsCounter: 'ovos {found}/{total}',
   eggsFoundLabel: 'Ovos de Ouro encontrados: {found} de {total}',
@@ -220,7 +221,7 @@ export default {
   'account.emailTaken': 'Esse e-mail já tem uma conta. Entre com ele.',
   'account.credentials': 'O e-mail e a senha não conferem.',
   'account.offline': 'Não foi possível conectar ao servidor. Tente de novo em instantes.',
-  accountPasswordHint: 'Escolha uma senha que você não usa em nenhum outro lugar. De {min} a {max} caracteres.',
+  accountPasswordHint: 'Escolha uma senha que você não use em nenhum outro lugar. De {min} a {max} caracteres.',
   accountPasswordError: 'Use de {min} a {max} caracteres na senha.',
   accountNameHint: 'É assim que você aparece no placar. De 1 a {max} caracteres.',
   registerNameError: 'Digite seu nome, de 1 a {max} caracteres.',
@@ -245,8 +246,8 @@ export default {
   'pick.back': 'Voltar',
   'pick.create': 'Criar uma equipe',
   pickMembers: '{members} de {max}',
-  pickFinished: { one: '{count} concluiu', many: '{count} concluíram', other: '{count} concluíram' },
-  pickCount: { one: '{count} equipe', many: '{count} de equipes', other: '{count} equipes' },
+  pickFinished: { '=0': '{count} concluíram', one: '{count} concluiu', many: '{count} concluíram', other: '{count} concluíram' },
+  pickCount: { '=0': '{count} equipes', one: '{count} equipe', many: '{count} equipes', other: '{count} equipes' },
   joinLabel: 'Participar da equipe {teamName}',
 
   // The invite card (team invites spec).
@@ -278,28 +279,28 @@ export default {
   divingFor: 'Mergulhando como {name} pela equipe {teamName}',
 
   // The Bridge console (Plan 4f). The capitals are written here, in each language's own case.
-  'bridge.label': 'PONTE',
+  'bridge.label': 'PONTE DE COMANDO',
   'bridge.status.online': 'ONLINE',
   'bridge.status.standby': 'EM ESPERA',
   'bridge.status.offline': 'OFFLINE',
   'bridge.status.guest': 'SEM CAPITÃO',
   'bridge.cardLabel': 'Seu cartão de capitão',
   'bridge.guestCardLabel': 'Cartão de capitão convidado',
-  'bridge.diveLabel': 'Console da ponte',
+  'bridge.diveLabel': 'Console da ponte de comando',
   'bridge.captain': 'CAP. {name}',
   'bridge.team': '{team} · POSIÇÃO {rank}',
   'bridge.rank': 'POSIÇÃO {rank}',
   'bridge.ranked.next': 'TOTAL {total} · FALTAM {gap} PARA {next}',
   'bridge.ranked.top': 'TOTAL {total} · EQUIPE LÍDER',
-  'bridge.unranked': 'SEM PONTOS · MERGULHE E PONTUE',
+  'bridge.unranked': 'SEM PONTOS AINDA · MERGULHE',
   'bridge.noTeam.0': 'SEM EQUIPE',
   'bridge.noTeam.1': 'ESCOLHA UMA EQUIPE',
-  'bridge.opens': 'O TANQUE ABRE EM {date}',
-  'bridge.closedAfter': 'O TANQUE FECHOU EM {date}',
+  'bridge.opens': 'O AQUÁRIO ABRE EM {date}',
+  'bridge.closedAfter': 'O AQUÁRIO FECHOU EM {date}',
   'bridge.offline': 'SÓ TREINO · NÃO VALE PONTOS',
   'bridge.logOut': 'Não é você? Sair',
   'bridge.guest.name': 'MERGULHADOR CONVIDADO',
-  'bridge.guest.text': 'Entre para assumir o comando. Como convidado, não conta.',
+  'bridge.guest.text': 'Entre para assumir o comando. Como convidado, não vale pontos.',
   'bridge.guest.logIn': 'Entrar',
   'bridge.guest.register': 'Criar conta',
   'bridge.pieces': 'PEÇAS',
@@ -322,14 +323,14 @@ export default {
 
   // The End card's status line (Plan 3, redrawn in Plan 4c spec 4.2).
   'endStatus.sending': 'Salvando sua pontuação...',
-  'endStatus.pending': 'Pontuação pendente: o placar está offline. Ela entra assim que ele voltar.',
+  'endStatus.pending': 'Pontuação pendente: o placar está offline. Ela será enviada quando o placar voltar.',
   'endStatus.practice': 'Mergulho de treino, fora do placar.',
   'endStatus.unranked': 'Este mergulho não pôde entrar no placar.',
   rankText: 'Posição {rank}',
   rankBestText: 'Posição {rank} · recorde {best}',
   bestOnlyText: 'Seu recorde: {best}',
   // "▲ 6 places": how many places this finish climbed.
-  climbText: { one: '▲ {count} posição', many: '▲ {count} de posições', other: '▲ {count} posições' },
+  climbText: { '=0': '▲ {count} posições', one: '▲ {count} posição', many: '▲ {count} posições', other: '▲ {count} posições' },
   'endTeamText.noPoints': '{name} ainda não tem pontos',
   'endTeamText.rank': '{name}, posição {rank}',
   lastDiveNotice: 'Seu último mergulho chegou ao placar: posição {rank}, melhor pontuação {best}.',
@@ -418,7 +419,7 @@ export default {
   'titleBoard.logIn': 'Entre para ver sua posição.',
   'titleBoard.noRank': 'Conclua um mergulho para ganhar sua posição.',
   'titleBoard.offlineTag': 'offline',
-  liveLine: { one: 'ao vivo, {count} mergulho concluído', many: 'ao vivo, {count} de mergulhos concluídos', other: 'ao vivo, {count} mergulhos concluídos' },
+  liveLine: { '=0': 'ao vivo, {count} mergulhos concluídos', one: 'ao vivo, {count} mergulho concluído', many: 'ao vivo, {count} mergulhos concluídos', other: 'ao vivo, {count} mergulhos concluídos' },
   noRankedTeams: 'Nenhuma equipe tem pontos ainda.',
 
   // The News drawer (Plan 4 spec 4.5).
@@ -467,10 +468,10 @@ export default {
   'teamPage.leaveConfirm': 'Tem certeza? Sair',
   nicknameHint: 'De {min} a {max} caracteres. Aparece em destaque em todo placar; {name} fica embaixo.',
   nicknameError: 'Use de {min} a {max} caracteres.',
-  membersCount: { one: '{members} de {max} · {count} concluiu', many: '{members} de {max} · {count} concluíram', other: '{members} de {max} · {count} concluíram' },
+  membersCount: { '=0': '{members} de {max} · {count} concluíram', one: '{members} de {max} · {count} concluiu', many: '{members} de {max} · {count} concluíram', other: '{members} de {max} · {count} concluíram' },
   'teamBehindLine.noPoints': 'Ainda sem pontos. Mergulhe para colocar a equipe no placar.',
   'teamBehindLine.behind': '{points} atrás de {team}.',
-  shareCopiesLine: 'Copia: {text}',
+  shareCopiesLine: 'Será copiado: {text}',
   // The Remove button once it asks for confirmation: "Remove: Sure?".
   confirmLabel: '{label}: {confirm}',
   // The Members stat tile's small part: "7" then " of 12".
