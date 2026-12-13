@@ -1,5 +1,5 @@
 import { noteFace } from './note-icons.js';
-import { DIVE_RADIO_COPY, radioSpeakerLine } from './copy.js';
+import { DIVE_RADIO_COPY, radioSpeakerLine, radioLiveLine } from './copy.js';
 
 // The crew radio (Plan 2b, direction C): one dive note at a time in the bottom right corner, a
 // crew member's portrait, the speaker line ('Lookout · alert') in the category color, the text
@@ -80,7 +80,7 @@ export function createDiveRadio(
     element.dataset.note = note.id;
     drawFace(note);
     who.textContent = radioSpeakerLine(note);
-    live.textContent = `${radioSpeakerLine(note)}: ${note.text}`;
+    live.textContent = radioLiveLine(note);
     const wasOpen = open;
     open = true;
     element.classList.add('is-open');

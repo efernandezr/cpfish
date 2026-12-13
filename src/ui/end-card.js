@@ -13,7 +13,7 @@
 //   showShareFallback(text) a selectable box with the Share text, only when the clipboard refused
 // model: endCard(...) from copy.js plus pieces [{ id, color }], logos [{ src, alt }], and
 // countUp (false on the second showing, the score is already known).
-import { formatScore, scoreLabel, signedPoints, piecesFoundLabel, pieceTileLabel, SHARE_COPY } from './copy.js';
+import { formatScore, scoreLabel, signedPoints, piecesFoundLabel, pieceTileLabel, shareFallbackLine } from './copy.js';
 import { hexColor } from '../game/math.js';
 
 // Confetti pieces: a stable spread (a small linear congruential sequence, no Math.random) so the
@@ -223,7 +223,7 @@ export function showEndCard(
     setTeam,
     // Only when the clipboard refused (spec 4.3): the failed line and the text to select by hand.
     showShareFallback(text) {
-      share.textContent = `${SHARE_COPY.failed} ${text}`;
+      share.textContent = shareFallbackLine(text);
       share.hidden = false;
     },
   };

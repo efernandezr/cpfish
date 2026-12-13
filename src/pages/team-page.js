@@ -1,7 +1,8 @@
 import {
   TEAM_PAGE_COPY,
   TITLE_COPY,
-  SHARE_COPY,
+  shareFallbackLine,
+  confirmLabel,
   formatScore,
   ofTotal,
   nicknameHint,
@@ -98,7 +99,7 @@ export async function mountTeamPage(
     button.addEventListener('click', async () => {
       if (!armed) {
         armed = true;
-        button.textContent = `${label}: ${TEAM_PAGE_COPY.confirm}`;
+        button.textContent = confirmLabel(label);
         return;
       }
       button.disabled = true;
@@ -257,7 +258,7 @@ export async function mountTeamPage(
     copies.textContent = shareCopiesLine(text);
     button.addEventListener('click', async () => {
       if (await copy(text, { doc })) showCopied(doc.body, { ms: config.hud.toastMs, doc });
-      else copies.textContent = `${SHARE_COPY.failed} ${text}`;
+      else copies.textContent = shareFallbackLine(text);
     });
     share.append(button, copies);
     aside.append(share);

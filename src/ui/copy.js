@@ -3,7 +3,7 @@
 // the same block. Brand words the logo paints, the campaign name and key-cap symbols stay literal
 // here. No em dashes or en dashes.
 import { teamDisplayName } from '../../shared/team-rules.js';
-import { t, formatNumber } from './lang/index.js';
+import { t, formatNumber, formatDate, formatTime, upper } from './lang/index.js';
 
 // The HUD's controls hint (bottom center since Plan 4f, between the Bridge console and the crew
 // radio): the short reminder; the How to play cards teach the full set.
@@ -301,6 +301,10 @@ export const DIVE_RADIO_COPY = {
 export const radioSpeakerLine = (note) =>
   t('radioSpeakerLine', { speaker: DIVE_RADIO_COPY.speakers[note.speaker], category: DIVE_RADIO_COPY.categories[note.category] });
 
+// The crew radio's live region: the speaker line, then the note's text.
+export const radioLiveLine = (note) =>
+  t('radioLiveLine', { speaker: DIVE_RADIO_COPY.speakers[note.speaker], category: DIVE_RADIO_COPY.categories[note.category], text: note.text });
+
 // The sound button, the now playing pill (Plan 4i dial, src/ui/sound-button.js): the modes' names,
 // shown on the pill, on the chip and read by screen readers; M moves to the next mode too. nudge is
 // the first-visit tag under the pill.
@@ -348,148 +352,149 @@ export const quizWrongLine = (answer) => t('quizWrongLine', { answer });
 // The Account card (Plan 4 spec 4.2 and 4.9, src/ui/account-screen.js): Log in and Register tabs,
 // between Start and Pick a team.
 export const ACCOUNT_COPY = {
-  title: 'Who is diving?',
-  tabsLabel: 'Log in or register',
-  logIn: 'Log in',
-  register: 'Register',
-  emailLabel: 'Work email',
-  passwordLabel: 'Password',
-  nameLabel: 'Display name',
-  continue: 'Continue',
-  back: 'Back',
-  forgot: 'Forgot your password?',
-  forgotLink: 'Email the organizer',
-  emailTaken: 'That email already has an account. Log in instead.',
-  credentials: 'That email and password do not match.',
-  offline: 'The server could not be reached. Try again in a moment.',
+  title: t('account.title'),
+  tabsLabel: t('account.tabsLabel'),
+  logIn: t('account.logIn'),
+  register: t('account.register'),
+  emailLabel: t('account.emailLabel'),
+  passwordLabel: t('account.passwordLabel'),
+  nameLabel: t('account.nameLabel'),
+  continue: t('account.continue'),
+  back: t('account.back'),
+  forgot: t('account.forgot'),
+  forgotLink: t('account.forgotLink'),
+  emailTaken: t('account.emailTaken'),
+  credentials: t('account.credentials'),
+  offline: t('account.offline'),
 };
-export const accountPasswordHint = (min, max) => `Pick a password you use nowhere else. ${min} to ${max} characters.`;
-export const accountPasswordError = (min, max) => `Use ${min} to ${max} characters for your password.`;
-export const accountNameHint = (max) => `How the boards show you. 1 to ${max} characters.`;
-export const registerNameError = (max) => `Type your name, 1 to ${max} characters.`;
+export const accountPasswordHint = (min, max) => t('accountPasswordHint', { min, max });
+export const accountPasswordError = (min, max) => t('accountPasswordError', { min, max });
+export const accountNameHint = (max) => t('accountNameHint', { max });
+export const registerNameError = (max) => t('registerNameError', { max });
 
 // Pick a team (Plan 4 spec 4.3, src/ui/team-picker.js).
 export const PICK_COPY = {
-  title: 'Pick your team',
-  intro: 'Join a team from the list or create your own. You can leave your team at any time from the team page.',
-  searchLabel: 'Search teams',
-  searchPlaceholder: 'Search by nickname or team name',
-  team: 'Team',
-  members: 'Members',
-  finished: 'Finished',
-  join: 'Join',
-  full: 'Full',
-  noNickname: 'No nickname yet',
-  empty: 'No teams yet. Create the first one.',
-  noMatch: 'No team matches that search.',
-  loading: 'Loading the teams...',
-  offline: 'The team list could not load.',
-  retry: 'Try again',
-  filled: 'That team just filled up. Pick another one.',
-  back: 'Back',
-  create: 'Create a team',
+  title: t('pick.title'),
+  intro: t('pick.intro'),
+  searchLabel: t('pick.searchLabel'),
+  searchPlaceholder: t('pick.searchPlaceholder'),
+  team: t('pick.team'),
+  members: t('pick.members'),
+  finished: t('pick.finished'),
+  join: t('pick.join'),
+  full: t('pick.full'),
+  noNickname: t('pick.noNickname'),
+  empty: t('pick.empty'),
+  noMatch: t('pick.noMatch'),
+  loading: t('pick.loading'),
+  offline: t('pick.offline'),
+  retry: t('pick.retry'),
+  filled: t('pick.filled'),
+  back: t('pick.back'),
+  create: t('pick.create'),
 };
-export const pickMembers = (members, max) => `${members} of ${max}`;
-export const pickFinished = (count) => `${count} finished`;
-export const pickCount = (count) => `${count} team${count === 1 ? '' : 's'}`;
-export const joinLabel = (teamName) => `Join ${teamName}`;
+export const pickMembers = (members, max) => t('pickMembers', { members, max });
+export const pickFinished = (count) => t('pickFinished', { count });
+export const pickCount = (count) => t('pickCount', { count });
+export const joinLabel = (teamName) => t('joinLabel', { teamName });
 
 // The invite card (team invites spec, Game (title flow)): a ?join= link's team before the title.
 // alreadyIn names the player's own team.
 export const INVITE_COPY = {
-  title: (team) => `Join ${teamDisplayName(team)}`,
-  invited: 'Your colleagues invited you to their team.',
-  members: (n, max) => `${n} of ${max} members`,
-  join: 'Join',
-  notNow: 'Not now',
-  logIn: 'Log in or register to join',
-  alreadyIn: (team) => `You're already in ${teamDisplayName(team)}. Leave it from the team page first.`,
-  member: (team) => `You're already in ${teamDisplayName(team)}.`,
-  full: 'That team is full. Pick another one.',
-  unknown: 'That invite link does not work any more. Pick a team from the list.',
-  ok: 'OK',
+  title: (team) => t('invite.title', { team: teamDisplayName(team) }),
+  invited: t('invite.invited'),
+  members: (n, max) => t('invite.members', { n, max }),
+  join: t('invite.join'),
+  notNow: t('invite.notNow'),
+  logIn: t('invite.logIn'),
+  alreadyIn: (team) => t('invite.alreadyIn', { team: teamDisplayName(team) }),
+  member: (team) => t('invite.member', { team: teamDisplayName(team) }),
+  full: t('invite.full'),
+  unknown: t('invite.unknown'),
+  ok: t('invite.ok'),
 };
 
 // Create a team (team invites spec): one card from Pick your team.
 export const CREATE_TEAM_COPY = {
-  title: 'Create a team',
-  name: 'Team name',
-  nameHint: (min, max) => `${min} to ${max} characters. You become its captain.`,
-  nameError: (min, max) => `Use ${min} to ${max} characters.`,
-  nameTaken: 'Another team already has that name.',
-  icon: 'Icon',
-  color: 'Color',
-  create: 'Create',
-  back: 'Back',
-  failed: 'That did not work. Try again in a moment.',
+  title: t('createTeam.title'),
+  name: t('createTeam.name'),
+  nameHint: (min, max) => t('createTeam.nameHint', { min, max }),
+  nameError: (min, max) => t('createTeam.nameError', { min, max }),
+  nameTaken: t('createTeam.nameTaken'),
+  icon: t('createTeam.icon'),
+  color: t('createTeam.color'),
+  create: t('createTeam.create'),
+  back: t('createTeam.back'),
+  failed: t('createTeam.failed'),
 };
 
 // The How to play strip for a player in a team (spec 4.9): "Diving as Ana Silva for Los Gauchos".
-export const divingFor = (name, teamName) => `Diving as ${name} for ${teamName}`;
+export const divingFor = (name, teamName) => t('divingFor', { name, teamName });
 
 // The Bridge console (Plan 4f, src/ui/bridge-console.js): who is diving, on the title under the
-// menu and in the dive's bottom left corner. Uppercase is written here, never with CSS, so screen
-// readers read the names as names. `team` and `next` are team objects (nickname, else the
-// functional name, shared/team-rules.js).
-const upper = (team) => teamDisplayName(team).toUpperCase();
+// menu and in the dive's bottom left corner. Capitals come from upper() (the page's language),
+// never from CSS, so screen readers read the names as names. `team` and `next` are team objects
+// (nickname, else the functional name, shared/team-rules.js).
+const teamUpper = (team) => upper(teamDisplayName(team));
 export const BRIDGE = {
-  label: 'BRIDGE',
-  status: { online: 'ONLINE', standby: 'STANDBY', offline: 'OFFLINE', guest: 'NO CAPTAIN' },
-  cardLabel: 'Your captain card',
-  guestCardLabel: 'Guest captain card',
-  diveLabel: 'Bridge console',
-  captain: (name) => `CAPT. ${name.toUpperCase()}`,
-  team: (team, rank) => (rank ? `${upper(team)} · RANK ${rank}` : upper(team)),
-  rank: (rank) => `RANK ${rank}`,
-  ranked: (total, gap, next) => (next ? `TOTAL ${formatScore(total)} · ${formatScore(gap)} TO ${upper(next)}` : `TOTAL ${formatScore(total)} · TOP TEAM`),
-  unranked: 'NO POINTS YET · DIVE TO SCORE',
-  noTeam: ['NO TEAM YET', 'PICK A TEAM TO RANK'],
-  opens: (iso) => `TANK OPENS ${formatDay(iso).toUpperCase()}`,
-  closedAfter: (iso) => `TANK CLOSED ${formatDay(iso).toUpperCase()}`,
-  offline: 'PRACTICE ONLY · NOT RANKED',
-  logOut: 'Not you? Log out',
-  guest: { name: 'GUEST DIVER', text: "Log in to take command. Guest dives don't count.", logIn: 'Log in', register: 'Register' },
-  pieces: 'PIECES',
-  piecesCount: (found, total) => `${found} / ${total}`,
-  sonarLabel: (found, total) => `Sonar: ${found} of ${total} pieces found`,
+  label: t('bridge.label'),
+  status: { online: t('bridge.status.online'), standby: t('bridge.status.standby'), offline: t('bridge.status.offline'), guest: t('bridge.status.guest') },
+  cardLabel: t('bridge.cardLabel'),
+  guestCardLabel: t('bridge.guestCardLabel'),
+  diveLabel: t('bridge.diveLabel'),
+  captain: (name) => t('bridge.captain', { name: upper(name) }),
+  team: (team, rank) => (rank ? t('bridge.team', { team: teamUpper(team), rank }) : teamUpper(team)),
+  rank: (rank) => t('bridge.rank', { rank }),
+  ranked: (total, gap, next) =>
+    next
+      ? t('bridge.ranked', { total: formatScore(total), gap: formatScore(gap), next: teamUpper(next) })
+      : t('bridge.rankedTop', { total: formatScore(total) }),
+  unranked: t('bridge.unranked'),
+  noTeam: [t('bridge.noTeam.0'), t('bridge.noTeam.1')],
+  opens: (iso) => t('bridge.opens', { date: upper(formatDay(iso)) }),
+  closedAfter: (iso) => t('bridge.closedAfter', { date: upper(formatDay(iso)) }),
+  offline: t('bridge.offline'),
+  logOut: t('bridge.logOut'),
+  guest: { name: t('bridge.guest.name'), text: t('bridge.guest.text'), logIn: t('bridge.guest.logIn'), register: t('bridge.guest.register') },
+  pieces: t('bridge.pieces'),
+  piecesCount: (found, total) => t('bridge.piecesCount', { found, total }),
+  sonarLabel: (found, total) => t('bridge.sonarLabel', { found, total }),
   comms: {
-    prefix: 'COMMS › ',
-    gap: (gap, next) => `${formatScore(gap)} to pass ${teamDisplayName(next)}`,
-    top: 'Top team',
-    noPoints: (team) => `${teamDisplayName(team)} has no points yet`,
-    noTeam: 'No team yet. Your score still counts.',
-    started: (name) => `${name} is diving too`,
-    finished: (name, score) => `${name} finished: ${formatScore(score)}`,
-    rankUp: (team, rank) => `${teamDisplayName(team)} moved up to rank ${rank}`,
-    practice: 'Practice dive. Not ranked.',
-    guest: 'Log in after this dive to save it',
+    prefix: t('bridge.comms.prefix'),
+    gap: (gap, next) => t('bridge.comms.gap', { gap: formatScore(gap), next: teamDisplayName(next) }),
+    top: t('bridge.comms.top'),
+    noPoints: (team) => t('bridge.comms.noPoints', { team: teamDisplayName(team) }),
+    noTeam: t('bridge.comms.noTeam'),
+    started: (name) => t('bridge.comms.started', { name }),
+    finished: (name, score) => t('bridge.comms.finished', { name, score: formatScore(score) }),
+    rankUp: (team, rank) => t('bridge.comms.rankUp', { team: teamDisplayName(team), rank }),
+    practice: t('bridge.comms.practice'),
+    guest: t('bridge.comms.guest'),
   },
 };
 
 // The scoreboard in the HUD during a dive (Plan 3): practice when the server never started the
 // run, pending while the dive's events wait for a retry.
 export const NET_COPY = {
-  practice: 'scoreboard offline · practice run',
-  pending: 'scoreboard offline · your dive is saved',
+  practice: t('net.practice'),
+  pending: t('net.pending'),
 };
 
 // The End card's status line (Plan 3, redrawn in Plan 4c spec 4.2). dive: { mode ('starting',
 // 'online' or 'practice'), pending (an event is waiting for a retry), result (finishOutcome in
 // src/net/reporter.js), score (the score this finish carried) }.
 export const END_STATUS = {
-  sending: 'Saving your score...',
-  pending: 'Score pending: the scoreboard is offline. Your score goes up as soon as it is back.',
-  practice: 'Practice dive, not on the board.',
-  unranked: 'This run could not be ranked.',
+  sending: t('endStatus.sending'),
+  pending: t('endStatus.pending'),
+  practice: t('endStatus.practice'),
+  unranked: t('endStatus.unranked'),
 };
-export const rankText = (rank) => `Rank ${rank}`;
-export const rankBestText = (rank, best) => `Rank ${rank} · best ${formatScore(best)}`;
-export const bestOnlyText = (best) => `Your best ${formatScore(best)}`;
-// Still English-only until the second half moves into the dictionaries (the next task).
-const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
+export const rankText = (rank) => t('rankText', { rank });
+export const rankBestText = (rank, best) => t('rankBestText', { rank, best: formatScore(best) });
+export const bestOnlyText = (best) => t('bestOnlyText', { best: formatScore(best) });
 
 // "▲ 6 places": how many places this finish climbed (previousRank minus rank), never for 0 or less.
-export const climbText = (places) => `▲ ${plural(places, 'place', 'places')}`;
+export const climbText = (places) => t('climbText', { count: places });
 
 // The status line as parts for src/ui/end-card.js: `parts` in order, each { type: 'pill' | 'text' |
 // 'climb', text }; `muted` for the waiting states; `team` when the team part may follow (a ranked
@@ -513,196 +518,210 @@ export function endStatusView({ mode, pending, result, score }) {
 // The team part of the status line: "Los Gauchos rank 4", or that the team has no points.
 export function endTeamText(team) {
   const name = teamDisplayName(team);
-  if (team.rank === null || team.rank === undefined) return `${name} has no points yet`;
-  return `${name} rank ${team.rank}`;
+  if (team.rank === null || team.rank === undefined) return t('endTeamText.noPoints', { name });
+  return t('endTeamText.rank', { name, rank: team.rank });
 }
 
 // The title's line once a dive from an earlier visit reached the board (Plan 3).
-export const lastDiveNotice = ({ rank, bestScore }) => `Your last dive reached the board: rank ${rank}, best score ${formatScore(bestScore)}.`;
+export const lastDiveNotice = ({ rank, bestScore }) => t('lastDiveNotice', { rank, best: formatScore(bestScore) });
 
 // The Leaderboard screen (Plans 3 and 4, src/ui/leaderboard-screen.js): two tabs, Players and Teams.
 export const LEADERBOARD_COPY = {
-  title: 'Leaderboard',
-  tabsLabel: 'Leaderboard views',
-  players: 'Players',
-  teams: 'Teams',
-  rank: 'Rank',
-  name: 'Name',
-  team: 'Team',
-  bestScore: 'Best score',
-  finishers: 'Finished',
-  total: 'Total',
-  noPoints: 'no points yet',
-  loading: 'Loading the board...',
-  offline: 'The scoreboard is offline right now.',
-  retry: 'Try again',
-  empty: 'No finished dives yet. Be the first!',
-  noTeams: 'No teams yet.',
-  back: 'Back',
+  title: t('leaderboard.title'),
+  tabsLabel: t('leaderboard.tabsLabel'),
+  players: t('leaderboard.players'),
+  teams: t('leaderboard.teams'),
+  rank: t('leaderboard.rank'),
+  name: t('leaderboard.name'),
+  team: t('leaderboard.team'),
+  bestScore: t('leaderboard.bestScore'),
+  finishers: t('leaderboard.finishers'),
+  total: t('leaderboard.total'),
+  noPoints: t('leaderboard.noPoints'),
+  loading: t('leaderboard.loading'),
+  offline: t('leaderboard.offline'),
+  retry: t('leaderboard.retry'),
+  empty: t('leaderboard.empty'),
+  noTeams: t('leaderboard.noTeams'),
+  back: t('leaderboard.back'),
 };
-export const leaderboardYou = (rank, bestScore) => `You: rank ${rank}, best score ${formatScore(bestScore)}.`;
+export const leaderboardYou = (rank, bestScore) => t('leaderboardYou', { rank, best: formatScore(bestScore) });
 // The Teams tab (Plan 4 spec 4.9): "7 of 12" finished of members, "no points yet" for an unranked team.
-export const finishedOf = (finishers, members) => `${finishers} of ${members}`;
-export const teamsFootnote = () => "Sum of each member's best score.";
+export const finishedOf = (finishers, members) => t('finishedOf', { finishers, members });
+export const teamsFootnote = () => t('teamsFootnote');
 
 // Plan 4: teams on screen. The icons' names for screen readers (src/ui/team-icons.js), by id.
 export const TEAM_ICON_NAMES = {
-  anchor: 'anchor',
-  lighthouse: 'lighthouse',
-  wave: 'wave',
-  shell: 'shell',
-  starfish: 'starfish',
-  crab: 'crab',
-  octopus: 'octopus',
-  'whale-tail': 'whale tail',
-  dolphin: 'dolphin',
-  turtle: 'turtle',
-  seahorse: 'seahorse',
-  jellyfish: 'jellyfish',
-  submarine: 'submarine',
-  'ship-wheel': 'ship wheel',
-  compass: 'compass',
-  buoy: 'buoy',
-  coral: 'coral',
-  kelp: 'kelp',
-  pearl: 'pearl',
-  trident: 'trident',
+  anchor: t('teamIcon.anchor'),
+  lighthouse: t('teamIcon.lighthouse'),
+  wave: t('teamIcon.wave'),
+  shell: t('teamIcon.shell'),
+  starfish: t('teamIcon.starfish'),
+  crab: t('teamIcon.crab'),
+  octopus: t('teamIcon.octopus'),
+  'whale-tail': t('teamIcon.whale-tail'),
+  dolphin: t('teamIcon.dolphin'),
+  turtle: t('teamIcon.turtle'),
+  seahorse: t('teamIcon.seahorse'),
+  jellyfish: t('teamIcon.jellyfish'),
+  submarine: t('teamIcon.submarine'),
+  'ship-wheel': t('teamIcon.ship-wheel'),
+  compass: t('teamIcon.compass'),
+  buoy: t('teamIcon.buoy'),
+  coral: t('teamIcon.coral'),
+  kelp: t('teamIcon.kelp'),
+  pearl: t('teamIcon.pearl'),
+  trident: t('teamIcon.trident'),
 };
 
 // "Los Gauchos (DM Argentina)", or the functional name alone while the team has no nickname.
-export const teamFullName = (team) => (team.nickname ? `${team.nickname} (${team.name})` : team.name);
+export const teamFullName = (team) => (team.nickname ? t('teamFullName', { nickname: team.nickname, name: team.name }) : team.name);
 
 // The team rank line (spec 4.4). team: the `me` answer's team ({ name, nickname, rank, total,
 // behind }). Ranked: "Los Gauchos, rank 4, total 25,600. 180 behind Drupal." (the behind part only
 // with withBehind and a team above); unranked: "Los Gauchos has no points yet."
 export function teamRankLine(team, { withBehind = true } = {}) {
   const name = teamDisplayName(team);
-  if (team.rank === null || team.rank === undefined) {
-    return `${name} has no points yet.`;
-  }
-  const line = `${name}, rank ${team.rank}, total ${formatScore(team.total)}.`;
-  if (!withBehind || !team.behind?.team) return line;
-  return `${line} ${formatScore(team.behind.points)} behind ${teamDisplayName(team.behind.team)}.`;
+  if (team.rank === null || team.rank === undefined) return t('teamRankLine.noPoints', { name });
+  const total = formatScore(team.total);
+  if (!withBehind || !team.behind?.team) return t('teamRankLine.ranked', { name, rank: team.rank, total });
+  return t('teamRankLine.rankedBehind', {
+    name,
+    rank: team.rank,
+    total,
+    points: formatScore(team.behind.points),
+    team: teamDisplayName(team.behind.team),
+  });
 }
 
 // The Share buttons (spec 4.4): what goes to the clipboard, the toast and the button labels.
-export const SHARE_COPY = { copied: 'Copied', button: 'Share', failed: 'Copy did not work. Select the text below and copy it.' };
+export const SHARE_COPY = { copied: t('share.copied'), button: t('share.button'), failed: t('share.failed') };
+// The failure line with the text the player copies by hand (src/ui/end-card.js, src/pages/team-page.js).
+export const shareFallbackLine = (text) => t('shareFallbackLine', { failed: SHARE_COPY.failed, text });
 // The End card's five piece tiles (Plan 4c).
-export const pieceTileLabel = (id) => `Piece ${id}, found`;
-
-const comeAndDive = (url) => `Come and dive: ${url}`;
+export const pieceTileLabel = (id) => t('pieceTileLabel', { id });
 
 // After a dive: "I scored 6,450 in Deep Harvest. Los Gauchos (DM Argentina) is rank 4. Come and dive: <url>".
 export function shareDiveText({ score, team }, url) {
-  const parts = [`I scored ${formatScore(score)} in Deep Harvest.`];
-  if (team && team.rank) parts.push(`${teamFullName(team)} is rank ${team.rank}.`);
-  parts.push(comeAndDive(url));
+  const parts = [t('shareDiveText.scored', { score: formatScore(score) })];
+  if (team && team.rank) parts.push(t('shareDiveText.rank', { team: teamFullName(team), rank: team.rank }));
+  parts.push(t('shareDiveText.comeAndDive', { url }));
   return parts.join(' ');
 }
 
 // From the team page: "Join Los Gauchos (DM Argentina) in Deep Harvest: <link>".
-export const inviteText = (team, link) => `Join ${teamFullName(team)} in Deep Harvest: ${link}`;
+export const inviteText = (team, link) => t('inviteText', { team: teamFullName(team), link });
 
 // Email fields (spec 4.2): the player types the part before the fixed suffix.
 export const emailSuffix = (domain) => `@${domain}`;
-export const emailLocalError = (domain) => `Type the part of your work email before @${domain}.`;
+export const emailLocalError = (domain) => t('emailLocalError', { domain });
 
 // The open window (Plan 4 spec 4.5): "7 December" in the player's own time zone.
-export const formatDay = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
-export const opensOnLine = (iso) => `Deep Harvest opens on ${formatDay(iso)}.`;
-export const closedOnLine = (iso) => `Deep Harvest closed on ${formatDay(iso)}.`;
+export const formatDay = (iso) => formatDate(iso, { day: 'numeric', month: 'long' });
+export const opensOnLine = (iso) => t('opensOnLine', { date: formatDay(iso) });
+export const closedOnLine = (iso) => t('closedOnLine', { date: formatDay(iso) });
 // The board panel's tag in place of its live line.
-export const windowTag = (window, iso) => `${window === 'before' ? 'opens' : 'closed'} ${formatDay(iso)}`;
+export const windowTag = (window, iso) => t(window === 'before' ? 'windowTag.before' : 'windowTag.after', { date: formatDay(iso) });
 // Start's tag on the menu bar outside the window (Plan 4i): "OPENS 7 DEC".
 export const windowBarTag = (window, iso) =>
-  `${window === 'before' ? 'OPENS' : 'CLOSED'} ${new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }).toUpperCase()}`;
+  t(window === 'before' ? 'windowBarTag.before' : 'windowBarTag.after', { date: upper(formatDate(iso, { day: 'numeric', month: 'short' })) });
 
 // The title's docked board (Plan 4 spec 4.9, src/ui/title-board.js).
 export const TITLE_BOARD_COPY = {
-  title: 'Leaderboard',
-  teams: 'Teams',
-  teamsNote: 'total of best scores',
-  players: 'Players',
-  playersNote: 'best score',
-  loading: 'Loading the board...',
-  empty: 'No finished dives yet. Be the first!',
-  offline: 'The scoreboard is offline right now.',
-  retry: 'Try again',
-  full: 'Full leaderboard',
-  logIn: 'Log in to see your rank.',
-  noRank: 'Finish a dive to get your rank.',
-  offlineTag: 'offline',
+  title: t('titleBoard.title'),
+  teams: t('titleBoard.teams'),
+  teamsNote: t('titleBoard.teamsNote'),
+  players: t('titleBoard.players'),
+  playersNote: t('titleBoard.playersNote'),
+  loading: t('titleBoard.loading'),
+  empty: t('titleBoard.empty'),
+  offline: t('titleBoard.offline'),
+  retry: t('titleBoard.retry'),
+  full: t('titleBoard.full'),
+  logIn: t('titleBoard.logIn'),
+  noRank: t('titleBoard.noRank'),
+  offlineTag: t('titleBoard.offlineTag'),
 };
-export const liveLine = (count) => `live, ${formatScore(count)} dive${count === 1 ? '' : 's'} finished`;
-export const noRankedTeams = 'No team has points yet.';
+export const liveLine = (count) => t('liveLine', { count });
+export const noRankedTeams = t('noRankedTeams');
 
 // The News drawer (Plan 4 spec 4.5, src/ui/news-drawer.js).
 export const NEWS_COPY = {
-  tab: 'News',
-  tabUnread: 'News, new items',
-  title: 'News',
-  close: 'Esc or N to close',
-  fresh: 'New',
-  empty: 'No news yet.',
-  loading: 'Loading the news...',
-  offline: 'The news could not load.',
+  tab: t('news.tab'),
+  tabUnread: t('news.tabUnread'),
+  title: t('news.title'),
+  close: t('news.close'),
+  fresh: t('news.fresh'),
+  empty: t('news.empty'),
+  loading: t('news.loading'),
+  offline: t('news.offline'),
 };
-export const newsDate = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+export const newsDate = (iso) => formatDate(iso, { day: 'numeric', month: 'short' });
 
 // The team page (Plan 4 spec 4.3, team.html, src/pages/team-page.js; mockups 13 and 14).
 export const TEAM_PAGE_COPY = {
-  pageTitle: 'Deep Harvest team',
-  back: 'Back to the game',
-  logOut: 'Log out',
-  captainTag: 'Captain',
-  youTag: 'You',
-  members: 'Members',
-  name: 'Name',
-  finished: 'Finished',
-  bestScore: 'Best score',
-  lastDive: 'Last dive',
-  yes: 'Yes',
-  no: 'No',
-  notYet: 'Not yet',
-  makeCaptain: 'Make captain',
-  remove: 'Remove',
-  confirm: 'Sure?',
-  rank: 'Rank',
-  total: 'Total',
-  members: 'Members',
-  none: '-',
-  nicknameLabel: 'Edit nickname',
-  save: 'Save',
-  saved: 'Saved.',
-  nicknameTaken: 'Another team already has that nickname.',
-  captainNote: 'Make captain hands the role over; you then see the member view.',
-  leading: 'Leading the board.',
-  noTeam: 'You are not in a team yet. Start a dive in the game to pick one.',
-  loading: 'Loading the team...',
-  offline: 'The team could not load. Try again in a moment.',
-  failed: 'That did not work. Try again in a moment.',
-  invite: 'Copy invite link',
-  leave: 'Leave team',
-  leaveConfirm: 'Sure? Leave',
+  pageTitle: t('teamPage.pageTitle'),
+  back: t('teamPage.back'),
+  logOut: t('teamPage.logOut'),
+  captainTag: t('teamPage.captainTag'),
+  youTag: t('teamPage.youTag'),
+  members: t('teamPage.members'),
+  name: t('teamPage.name'),
+  finished: t('teamPage.finished'),
+  bestScore: t('teamPage.bestScore'),
+  lastDive: t('teamPage.lastDive'),
+  yes: t('teamPage.yes'),
+  no: t('teamPage.no'),
+  notYet: t('teamPage.notYet'),
+  makeCaptain: t('teamPage.makeCaptain'),
+  remove: t('teamPage.remove'),
+  confirm: t('teamPage.confirm'),
+  rank: t('teamPage.rank'),
+  total: t('teamPage.total'),
+  none: t('teamPage.none'),
+  nicknameLabel: t('teamPage.nicknameLabel'),
+  save: t('teamPage.save'),
+  saved: t('teamPage.saved'),
+  nicknameTaken: t('teamPage.nicknameTaken'),
+  captainNote: t('teamPage.captainNote'),
+  leading: t('teamPage.leading'),
+  noTeam: t('teamPage.noTeam'),
+  loading: t('teamPage.loading'),
+  offline: t('teamPage.offline'),
+  failed: t('teamPage.failed'),
+  invite: t('teamPage.invite'),
+  leave: t('teamPage.leave'),
+  leaveConfirm: t('teamPage.leaveConfirm'),
 };
-export const nicknameHint = (min, max, name) => `${min} to ${max} characters. Shown big on every board; ${name} stays under it.`;
-export const nicknameError = (min, max) => `Use ${min} to ${max} characters.`;
-export const membersCount = (members, max, finishers) => `${members} of ${max} · ${finishers} finished`;
+export const nicknameHint = (min, max, name) => t('nicknameHint', { min, max, name });
+export const nicknameError = (min, max) => t('nicknameError', { min, max });
+export const membersCount = (members, max, finishers) => t('membersCount', { members, max, finishers });
 export const teamBehindLine = (team) => {
-  if (team.rank === null || team.rank === undefined) return 'No points yet. Dive to put the team on the board.';
+  if (team.rank === null || team.rank === undefined) return t('teamBehindLine.noPoints');
   if (!team.behind?.team) return TEAM_PAGE_COPY.leading;
-  return `${formatScore(team.behind.points)} behind ${teamDisplayName(team.behind.team)}.`;
+  return t('teamBehindLine.behind', { points: formatScore(team.behind.points), team: teamDisplayName(team.behind.team) });
 };
-export const shareCopiesLine = (text) => `Copies: ${text}`;
+export const shareCopiesLine = (text) => t('shareCopiesLine', { text });
+// The Remove button once it asks for confirmation: "Remove: Sure?".
+export const confirmLabel = (label) => t('confirmLabel', { label, confirm: TEAM_PAGE_COPY.confirm });
 // The Members stat tile's small part: "7" then " of 12".
-export const ofTotal = (total) => ` of ${total}`;
+export const ofTotal = (total) => t('ofTotal', { total });
 // "3 Dec 14:20" in the viewer's time zone.
-export const diveTime = (iso) => {
-  const date = new Date(iso);
-  const day = date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-  const time = date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-  return `${day} ${time}`;
+export const diveTime = (iso) =>
+  t('diveTime', { day: formatDate(iso, { day: 'numeric', month: 'short' }), time: formatTime(iso, { hour: '2-digit', minute: '2-digit' }) });
+
+// The intro video (Plan 4g): the Skip button, the Play button shown when the browser refuses to
+// start the video, the loading ring's label, the layer's name. No caption: the video speaks alone
+// (Enrique, 2026-10-04).
+export const INTRO_COPY = {
+  skip: t('intro.skip'),
+  play: t('intro.play'),
+  loading: t('intro.loading'),
+  label: t('intro.label'),
 };
+
+// Admin page: English only (P1)
+// The organizers' page (/admin.html) is not translated; its words stay literal below.
 
 // The admin page (Plan 4 spec 4.6, admin.html, src/pages/admin-page.js; mockups 15 to 18).
 export const ADMIN_COPY = {
@@ -834,12 +853,3 @@ export const playersCount = (count) => `${count} player${count === 1 ? '' : 's'}
 export const whoLine = (name, role) => (role === 'admin' ? `${name} · ${ADMIN_COPY.adminTag}` : name);
 export const reportError = (status) => `The report could not be made (error ${status}).`;
 
-// The intro video (Plan 4g): the Skip button, the Play button shown when the browser refuses to
-// start the video, the loading ring's label, the layer's name. No caption: the video speaks alone
-// (Enrique, 2026-10-04).
-export const INTRO_COPY = {
-  skip: 'Skip intro',
-  play: 'Play intro',
-  loading: 'Loading the intro',
-  label: 'Intro video',
-};

@@ -17,6 +17,7 @@ export function createTranslator(code, { dictionaries = DICTIONARIES, languages 
   const pluralRules = new Intl.PluralRules(language);
   const formatNumber = (n) => numberFormat.format(n);
   const formatDate = (iso, options) => new Date(iso).toLocaleDateString(languages.dateLocales[language], options);
+  const formatTime = (iso, options) => new Date(iso).toLocaleTimeString(languages.dateLocales[language], options);
   const upper = (text) => text.toLocaleUpperCase(language);
 
   function t(key, params = {}) {
@@ -33,7 +34,7 @@ export function createTranslator(code, { dictionaries = DICTIONARIES, languages 
     return fill(form, { ...params, count: formatNumber(params.count) });
   }
 
-  return { language, t, formatNumber, formatDate, upper };
+  return { language, t, formatNumber, formatDate, formatTime, upper };
 }
 
 // Node 22 has a global navigator that follows the machine's locale, so without a window the
@@ -61,4 +62,4 @@ function readEnvironment() {
 
 const translator = createTranslator(pickLanguage(readEnvironment(), config.languages));
 
-export const { language, t, formatNumber, formatDate, upper } = translator;
+export const { language, t, formatNumber, formatDate, formatTime, upper } = translator;

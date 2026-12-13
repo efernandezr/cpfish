@@ -33,6 +33,7 @@ import {
   TITLE_BOARD_COPY,
   TEAM_PAGE_COPY,
   shareDiveText,
+  SHARE_COPY,
   inviteText,
   emailLocalError,
   LOADING_COPY,
@@ -71,6 +72,9 @@ import {
   leaderboardYou,
   finishedOf,
   teamsFootnote,
+  radioLiveLine,
+  shareFallbackLine,
+  confirmLabel,
 } from '../../src/ui/copy.js';
 
 describe('copy', () => {
@@ -424,5 +428,27 @@ describe('copy', () => {
     expect(SEASON_COPY.christmas.greeting).toBe("Season's Greetings from GDM");
     const strings = [...Object.values(SOUND_COPY.names), SEASON_COPY.christmas.greeting];
     for (const text of strings) expect(text).not.toMatch(/[\u2013\u2014]/);
+  });
+  it('copy.js keeps only brand and symbol literals above the admin block', () => {
+    const text = readFileSync('src/ui/copy.js', 'utf8');
+    const marker = '// Admin page: English only (P1)';
+    expect(text).toContain(marker);
+    const code = text
+      .slice(0, text.indexOf(marker))
+      .split('\n')
+      .filter((line) => !line.trim().startsWith('//'))
+      .join('\n');
+    const literals = [...code.matchAll(/'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"|`((?:[^`\\]|\\.)*)`/g)].map((m) => m[1] ?? m[2] ?? (m[3] ?? '').replace(/\$\{[^}]*\}/g, ''));
+    const allowed = ['Deep Harvest', 'Dive into the GDM year', 'Deep Harvest: Dive into the GDM year', 'GDM, Global Digital Marketing', 'GDM Crazy 2026'];
+    // A template's ${...} parts are code, not words; only its fixed text counts.
+    const words = literals.filter((literal) => /[A-Za-z]/.test(literal) && /\s/.test(literal));
+    expect(words.filter((literal) => !allowed.includes(literal))).toEqual([]);
+  });
+
+  it('glue lines read as before', () => {
+    const swarm = DIVE_NOTES.find((note) => note.id === 'swarm');
+    expect(radioLiveLine(swarm)).toBe(`Lookout \u00b7 alert: ${swarm.text}`);
+    expect(shareFallbackLine('x')).toBe(`${SHARE_COPY.failed} x`);
+    expect(confirmLabel('Remove')).toBe('Remove: Sure?');
   });
 });
