@@ -105,7 +105,7 @@ Calls the spec does not settle. Each says what it costs if wrong.
   - `pickLanguage({ search, stored, browser, pathname }, languages): string`: `englishOnlyPaths` gives the fallback; then a valid `?lang=`; then a valid stored value; then the first entry of `browser` (an array) that matches; then `fallback`.
   - `searchWithoutLang(search): string`: the search string without any `lang` parameter, the others kept as written, `''` when none remain (split by hand like `takeJoinCode` in `src/game/invite.js`, so a bare flag such as `debug` stays `debug`).
 
-- [ ] **Step 1: Write the rule tests**
+- [x] **Step 1: Write the rule tests**
 
 `tests/game/language-cases.js` exports `CASES`, an array of `{ name, search, stored, browser, expected }` shared with Task 1's page test. At least: `?lang=es` beats stored `pt-BR` and browser `en`; `?lang=xx` is ignored; stored `pt-BR` beats browser `es-MX`; stored `garbage` is ignored; browser `['zh-CN', 'pt-PT', 'es']` gives `pt-BR`; browser `['es-419']` gives `es`; browser `['EN-gb']` gives `en`; nothing at all gives `en`.
 
@@ -117,30 +117,30 @@ Calls the spec does not settle. Each says what it costs if wrong.
 
 `tests/shared/config.test.js`: `lists the three languages with English as the fallback` (`supported` equals `['en', 'es', 'pt-BR']`, `fallback` is `'en'`, both locale maps have exactly the supported keys).
 
-- [ ] **Step 2: Run them and see them fail**
+- [x] **Step 2: Run them and see them fail**
 
 Run: `pnpm test tests/game/language.test.js tests/shared/config.test.js`
 Expected: FAIL, module and config block missing.
 
-- [ ] **Step 3: Implement the config block and `src/game/language.js`**
+- [x] **Step 3: Implement the config block and `src/game/language.js`**
 
-- [ ] **Step 4: Write the page test**
+- [x] **Step 4: Write the page test**
 
 `tests/ui/index-language.test.js` (`// @vitest-environment node`, builds its own `JSDOM` from the `jsdom` package with `runScripts: 'dangerously'`, the `url` carrying the case's search, and `beforeParse` setting `localStorage` and `navigator.languages`):
 - `the early lines pick the same language as the rule` for every row of `CASES`: `document.documentElement.lang` equals `pickLanguage(...)` and `#loading-label` reads `Loading`, `Cargando` or `Carregando` for `en`, `es`, `pt-BR`.
 - `the early lines read the configured storage key`: the test imports `config` and asserts the inline script's text contains the literal value of `config.languages.storageKey` (`'deep-harvest-lang'` today), so a renamed key fails here (PF5). The classic script cannot import the config; it holds the literal.
 - `the early lines survive a browser that refuses storage` (a `localStorage` getter that throws): the page keeps `lang="en"` and `Loading`.
 
-- [ ] **Step 5: Add the inline script to `index.html`**
+- [x] **Step 5: Add the inline script to `index.html`**
 
 One classic `<script data-lang-rule>` right after the `#loading` block, before the module script: the same order as `pickLanguage` (no admin path), everything inside `try`, writing `document.documentElement.lang` and the label's text from a three-entry word table. A one-line comment says `src/game/language.js` is the source and `tests/ui/index-language.test.js` keeps them equal.
 
-- [ ] **Step 6: Run everything**
+- [x] **Step 6: Run everything**
 
 Run: `pnpm test && pnpm build`
 Expected: all pass (the existing `index.html` tests in `tests/ui/copy.test.js` included), build green.
 
-- [ ] **Step 7: Add the Language row to `docs/system-map.md` and commit**
+- [x] **Step 7: Add the Language row to `docs/system-map.md` and commit**
 
 A new row (PF8): the rule (`src/game/language.js`: address, then the browser's storage, then the browser's languages, then English; the admin page always English) and the early lines in `index.html` that set `<html lang>` and the loading word before the bundle runs. Task 2 extends the row with the block.
 
@@ -171,7 +171,7 @@ Key convention (P2), so later tasks and the length budgets name keys the same wa
 
 Kept as literals in `copy.js`, outside the dictionaries: `TITLE_COPY.name`, `tagline`, `logoAlt`, `gdmLogoAlt`, `syngentaLogoAlt` and `menuCursor` (brand words the logo paints), `PROJECTOR_TITLE` (a campaign name), key-cap symbols (the arrows, `W`, `S`, `H`, `Esc`, `M`).
 
-- [ ] **Step 1: Write the language block tests**
+- [x] **Step 1: Write the language block tests**
 
 `tests/ui/lang.test.js` (jsdom), with small dictionaries passed to `createTranslator`:
 - `fills the slots of an English line`: `{ 'a.hi': 'Hi {name}' }` and `t('a.hi', { name: 'Ana' })` is `'Hi Ana'`.
@@ -183,23 +183,23 @@ Kept as literals in `copy.js`, outside the dictionaries: `TITLE_COPY.name`, `tag
 - `upper follows the language`.
 - `the module's language is English in the test environment`: the exported `language` is `'en'`.
 
-- [ ] **Step 2: Run them and see them fail**
+- [x] **Step 2: Run them and see them fail**
 
 Run: `pnpm test tests/ui/lang.test.js`
 Expected: FAIL, module missing.
 
-- [ ] **Step 3: Implement `src/ui/lang/index.js` and an `en.js` that starts empty**
+- [x] **Step 3: Implement `src/ui/lang/index.js` and an `en.js` that starts empty**
 
-- [ ] **Step 4: Move the first half of `copy.js` into `en.js`**
+- [x] **Step 4: Move the first half of `copy.js` into `en.js`**
 
 From the top of `copy.js` through `quizWrongLine`: every player string becomes a key in `en.js` and its export reads `t(...)`. Values stay byte for byte what they are today. `formatScore` keeps its name and calls `formatNumber`; `plural(...)` call sites become plural entries; the file's header comment says the strings come from the dictionaries. No caller changes.
 
-- [ ] **Step 5: Run everything**
+- [x] **Step 5: Run everything**
 
 Run: `pnpm test && pnpm build`
 Expected: all pass with no edit to any existing test.
 
-- [ ] **Step 6: Extend the Language row, change the CLAUDE.md copy rule, and commit**
+- [x] **Step 6: Extend the Language row, change the CLAUDE.md copy rule, and commit**
 
 The map's Language row (from Task 1) gains the block (`src/ui/lang/`) with one dictionary per language, `t()`, numbers, dates and plurals by `Intl`; `copy.js` the one door; the choice in `localStorage`; English the fallback.
 
@@ -225,7 +225,7 @@ git commit -m "Language block and the first half of the English dictionary"
   - `confirmLabel(label)`: today `'<label>: Sure?'`.
 - Produces: every export whose only importer is `src/pages/admin-page.js` (`ADMIN_COPY`, `newsMeta`, `QUIZ_BALLOON_CORNERS`, `questionsNote`, `questionsCount`, `questionMeta`, `balloonFull`, `charCount`, `teamsCount`, `playersCount`, `whoLine`, `reportError`; confirm with `grep -rn` before moving) moves, unchanged and literal, under a final `// Admin page: English only (P1)` marker at the end of `copy.js`. `formatDay`, `windowBarTag`, `newsDate` and `diveTime` use `formatDate`; the Bridge console's capitals use `upper`.
 
-- [ ] **Step 1: Write the dictionary tests**
+- [x] **Step 1: Write the dictionary tests**
 
 `tests/ui/dictionaries.test.js`, generic over `DICTIONARIES` (only `en` until Task 4):
 - `every language has exactly the keys English has`.
@@ -236,19 +236,19 @@ git commit -m "Language block and the first half of the English dictionary"
 
 In `tests/ui/copy.test.js` add `copy.js keeps only brand and symbol literals above the admin block`: read the file, cut at the admin marker, drop `//` comment lines, collect quoted and template literals holding a letter and a space; each must be in the allowlist `['Deep Harvest', 'Dive into the GDM year', 'Deep Harvest: Dive into the GDM year', 'GDM, Global Digital Marketing', 'GDM Crazy 2026']`. Add `glue lines read as before`: `radioLiveLine` of the swarm note, `shareFallbackLine('x')` and `confirmLabel('Remove')` give today's strings.
 
-- [ ] **Step 2: Run them and see the literal test fail**
+- [x] **Step 2: Run them and see the literal test fail**
 
 Run: `pnpm test tests/ui/dictionaries.test.js tests/ui/copy.test.js`
 Expected: FAIL on the literals still in the second half.
 
-- [ ] **Step 3: Move the second half into `en.js`, add the three glue exports, move the admin block, and change the four call sites**
+- [x] **Step 3: Move the second half into `en.js`, add the three glue exports, move the admin block, and change the four call sites**
 
-- [ ] **Step 4: Run everything**
+- [x] **Step 4: Run everything**
 
 Run: `pnpm test && pnpm build`
 Expected: all pass with no edit to any existing assertion.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/ui src/pages/team-page.js tests/ui
@@ -295,7 +295,7 @@ Length budgets, in characters (P23, PF13), checked for `es` and `pt-BR`: each ke
 - `sound.names.*`, `sound.nudge`
 - `net.practice`, `net.pending`
 
-- [ ] **Step 1: Write the tests**
+- [x] **Step 1: Write the tests**
 
 In `tests/ui/dictionaries.test.js`: `keeps the tight spots inside English length times 1.3` over the keys above, for `es` and `pt-BR` (a `BUDGET_RATIO = 1.3` and a `BUDGET_OVERRIDES = {}` map in the test, which Task 10 fills). Add the three `inEnglish` keys to the empty-value allowlist (English only).
 In `tests/ui/index-language.test.js`: `the loading words match the dictionaries` (the inline table's three words equal each dictionary's `loading.label`).
@@ -305,19 +305,19 @@ In `tests/ui/index-language.test.js`: `the loading words match the dictionaries`
 - `an unknown ?lang= keeps English`.
 In the quiz card, news drawer and video modal tests: `shows the in-English line only when the copy has one` (English: no element; a stubbed non-empty line: one element with it).
 
-- [ ] **Step 2: Run them and see them fail**
+- [x] **Step 2: Run them and see them fail**
 
 Run: `pnpm test tests/ui`
 Expected: FAIL, dictionaries and keys missing.
 
-- [ ] **Step 3: Write `es.js` and `pt-BR.js` and register them; add the in-English lines and their elements**
+- [x] **Step 3: Write `es.js` and `pt-BR.js` and register them; add the in-English lines and their elements**
 
-- [ ] **Step 4: Run everything**
+- [x] **Step 4: Run everything**
 
 Run: `pnpm test && pnpm build`
 Expected: all pass. `grep -c "" src/ui/lang/es.js src/ui/lang/pt-BR.js` close to `en.js`.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/ui tests/ui src/styles.css
@@ -342,7 +342,7 @@ git commit -m "Spanish and Portuguese (Brazil) drafts for a native reader"
   - `showTitleScreen(root, { ..., language: { current, onPick } | null })`: the pill top right beside the sound pill, removed with the title. No pill in the dive, on a card or in the first run.
   - `main.js` and `team.js` set `document.documentElement.lang = language` at boot.
 
-- [ ] **Step 1: Write the tests**
+- [x] **Step 1: Write the tests**
 
 - `tests/ui/language-pill.test.js`: `names the current language`; `lists the three languages in config order, the current one marked`; `picking another language calls onPick once with its code`; `picking the current one only closes the list`; `Escape closes the list and does not reach window`.
 - `tests/ui/language-switch.test.js`: `stores the choice, flags the reload and drops lang from the address` (from `/?lang=es&debug#x`, `replace` gets `'/?debug#x'`); `still reloads when storage refuses`; `leaves the other sessionStorage keys alone` (a pending invite code survives).
@@ -351,24 +351,24 @@ git commit -m "Spanish and Portuguese (Brazil) drafts for a native reader"
 - `tests/ui/title-screen.test.js`: `shows the language pill when given one and passes the pick on`; `shows no pill without the option`.
 - `tests/pages/team-page.test.js`: `the header holds the language pill`.
 
-- [ ] **Step 2: Run them and see them fail**
+- [x] **Step 2: Run them and see them fail**
 
 Run: `pnpm test tests/ui tests/net tests/game/loading.test.js tests/pages`
 
-- [ ] **Step 3: Implement the pill, the switch, the flag, the title and team page mounts, `main.js`**
+- [x] **Step 3: Implement the pill, the switch, the flag, the title and team page mounts, `main.js`**
 
 `main.js` passes `loadingAfter(config.loading, takeReloadFlag(sessionStorage, config.languages.reloadKey))` to `driveLoadingScreen`. `game.js` passes `language: { current: language, onPick: (code) => switchLanguage(code, { ... }) }` to `showTitleScreen`.
 
-- [ ] **Step 4: Run everything**
+- [x] **Step 4: Run everything**
 
 Run: `pnpm test && pnpm build`
 Expected: all pass.
 
-- [ ] **Step 5: Browser check (controller, port 3005)**
+- [x] **Step 5: Browser check (controller, port 3005)**
 
 On the title: the pill beside the sound pill; Español reloads in about a second (no 5 s bar), the title, the Bridge console, How to play and a dive's HUD in Spanish; Português the same; back to English; `?lang=es` in the address forces Spanish for that load and a pick from the pill then sticks after a plain reload. The team page pill. Screenshots in the ledger.
 
-- [ ] **Step 6: Update the map's Language row (the pill, the reload) and commit**
+- [x] **Step 6: Update the map's Language row (the pill, the reload) and commit**
 
 ```bash
 git add src tests docs/system-map.md
@@ -414,7 +414,7 @@ Back and Escape (P12), the table every step task follows:
 | 3 Team | to the title menu | as Back |
 | 4 How it works | to the title menu (the browser is marked by then, P10) | as Back |
 
-- [ ] **Step 1: Write the rule and storage tests**
+- [x] **Step 1: Write the rule and storage tests**
 
 `tests/game/first-run.test.js`:
 - `firstRunStart never shows the first run to a logged-in player with a team`: `mode: 'in', hasTeam: true` gives `title` for all four combinations of `marked` and `heldPlayer`.
@@ -427,27 +427,27 @@ Back and Escape (P12), the table every step task follows:
 
 `tests/net/session.test.js`: `the first-run mark is false until saved, then true`; `a storage that throws reads as no mark`.
 
-- [ ] **Step 2: Run them and see them fail**
+- [x] **Step 2: Run them and see them fail**
 
 Run: `pnpm test tests/game/first-run.test.js tests/net/session.test.js`
 
-- [ ] **Step 3: Implement `src/game/first-run.js`, the mark helpers and the config key**
+- [x] **Step 3: Implement `src/game/first-run.js`, the mark helpers and the config key**
 
-- [ ] **Step 4: Write the shell and Welcome tests**
+- [x] **Step 4: Write the shell and Welcome tests**
 
 `tests/ui/first-run.test.js`: `shows 2 of 4 with its label and draws earlier steps as done`; `draws a skipped step as done` (`done: [3]` on step 4); `show replaces the content and focuses the given control`; `Escape goes to the step's handler and never reaches window`; `Escape with no handler does nothing and still stops at the shell`; `close removes the layer and its listener`.
 `tests/ui/first-run-welcome.test.js`: `shows the goal, the language question and the three names in config order, the current one pressed`; `Start is focused and resolves start`; `another language resolves language with its code`; `the current language resolves nothing`; `Log in resolves login`; `with an invite, names the team with its tile above the goal`; `Escape is ignored`.
 
-- [ ] **Step 5: Implement the shell, the Welcome step, the copy in three dictionaries and the styles**
+- [x] **Step 5: Implement the shell, the Welcome step, the copy in three dictionaries and the styles**
 
 The layer reuses the existing card tokens; the step body is built with room for text 25 percent longer than English (no fixed widths on text).
 
-- [ ] **Step 6: Run everything**
+- [x] **Step 6: Run everything**
 
 Run: `pnpm test && pnpm build`
 Expected: all pass. The first run is not wired yet; Task 8 shows it in the browser.
 
-- [ ] **Step 7: Update the map's Screens row and commit**
+- [x] **Step 7: Update the map's Screens row and commit**
 
 The Screens row gains the first run's frame (PF8): a full-screen layer over the live tank with a progress line of four steps, its rule in `src/game/first-run.js` and its mark in the browser's storage, and step 1 Welcome (the goal, three language buttons, Start, Log in, the invited team). Task 8 adds how the game reaches it.
 
@@ -480,7 +480,7 @@ Copy, exactly (English):
 - `FIRST_RUN_COPY.you = { already: 'Already played?', logIn: 'Log in' }`
 - `FIRST_RUN_COPY.team = { title: 'Join your team', lede: "Your best dive adds to your team's total.", search: 'Search for your team...', notHere: 'Your team is not here?', create: '+ Create a new team', later: 'You can change team later from the team page.', back: 'Back' }`
 
-- [ ] **Step 1: Write the tests**
+- [x] **Step 1: Write the tests**
 
 - `tests/ui/account-form.test.js`: `register view asks name, work email, password in that order with the plain labels and hints`; `submit says Create my player`; `a taken email moves to Log in with the email kept and says so`; `login view asks email and password and resolves the player`; `values never include the password`; `restore fills name and email`.
 - `tests/ui/account-screen.test.js` (changed on purpose, P16): the register expectations read `Your name`, the new hints and `Create my player`, the name field first; the taken-email case expects the Log in tab selected with the email kept. The default tab stays Log in.
@@ -490,18 +490,18 @@ Copy, exactly (English):
 - `tests/ui/first-run-you.test.js`: `shows 2 of 4 and focuses the name field`; `registers and resolves the player`; `Already played? Log in switches to the email and password and focuses the email`; `Back and Escape resolve back with the name and the email, not the password`; `a draft comes back on the fields`.
 - `tests/ui/first-run-team.test.js`: `shows 3 of 4, the title, the lede, the later line`; `rows read "7 of 20 members" in room-first order`; `focuses the search box when shown, else the first Join`; `Join resolves the team`; `Create a new team opens the create card and its team resolves the step`; `the create card's Back returns to the list`; `a full or unknown invite shows its line`; `Back and Escape resolve back`.
 
-- [ ] **Step 2: Run them and see them fail**
+- [x] **Step 2: Run them and see them fail**
 
 Run: `pnpm test tests/ui`
 
-- [ ] **Step 3: Extract the form and the list, rebuild the card and the picker on them, write both steps, the copy and the styles**
+- [x] **Step 3: Extract the form and the list, rebuild the card and the picker on them, write both steps, the copy and the styles**
 
-- [ ] **Step 4: Run everything**
+- [x] **Step 4: Run everything**
 
 Run: `pnpm test && pnpm build`
 Expected: all pass.
 
-- [ ] **Step 5: Update the map's Screens row and commit**
+- [x] **Step 5: Update the map's Screens row and commit**
 
 The Screens row (PF8): the Account card and Pick a team now sit on one form (`src/ui/account-form.js`, register view name first, Create my player, a taken email moves to Log in) and one list (`src/ui/team-list.js`), shared with steps 2 You and 3 Team of the first run.
 
@@ -554,7 +554,7 @@ Wiring in `game.js`:
   6. Step 3: `showTeamStep(shell, { api, teams: config.teams, maxMembers: account.me.settings.maxTeamMembers, note })`. `{ back }`: `shell.close()`, `openTitle()`. `{ team }`: `await refreshAccount()`, then `afterTeam({ marked: markedAtStart })`: `howto` is 7, `title` closes the shell and opens the title.
   7. Step 4: `shell.close()`; preload the intro (P25); `applyFlow(sendFlow(flow, 'howto'))`; `view = titleView(account)`; `closedLine = view.startEnabled ? null : view.window === 'before' ? opensOnLine(view.windowDate) : closedOnLine(view.windowDate)`; `choice = await showHowToPlay(uiRoot, { state: 'first-run', player, team, config, progress: { step: 4, total: 4, done: skipped ? [3] : [] }, closedLine })`. `dive`: `await introThenRun()` (the mark comes from `beginDive`). `menu` or `close`: `markFirstRun()`, `applyFlow(sendFlow(flow, 'menu'))`, `openTitle()`.
 
-- [ ] **Step 1: Write the pure tests**
+- [x] **Step 1: Write the pure tests**
 
 In `tests/game/first-run.test.js`:
 - `opensTitleAtOnce only for a cached player with a team`: true for `{ player: { id: 'p' }, team: { id: 1 } }`; false for null, `{ player: { id: 'p' }, team: null }` and `{ player: null, team: null }`.
@@ -562,23 +562,23 @@ In `tests/game/first-run.test.js`:
 - `afterJoin sends a joined player to step 4 unless the browser was marked`: `joined` with `markedAtStart: false` gives `{ next: 'howto', note: null, keepCode: false }`, with `true` gives `next: 'title'`.
 - `afterJoin sends a refused join to step 3 with the invite card's line`: `full` gives `{ next: 'team', note: 'full', keepCode: false }`; `unknown` gives note `unknown`; `in-team` gives `next: 'title'`; `offline` gives `{ next: 'team', note: null, keepCode: true }`.
 
-- [ ] **Step 2: Write the How to play and copy tests**
+- [x] **Step 2: Write the How to play and copy tests**
 
 In `tests/ui/how-to-play.test.js`: `first-run: Back and Start my first dive, focused, with 4 of 4`; `first-run with a skipped step draws step 3 done`; `first-run with the window closed: the line, then Back and Go to the menu, focused, resolving menu`; `first-run Escape resolves close and does not reach window`. The `first-dive`, `menu-in` and `menu-out` tests stay as they are.
 In `tests/ui/copy.test.js` (changed on purpose, PF3): line 111 expects `Object.keys(HOW_TO_PLAY.buttons)` to equal `['back', 'dive', 'login', 'startFirstRunDive', 'toMenu']`. No other assertion in the file changes.
 
-- [ ] **Step 3: Run them and see them fail**
+- [x] **Step 3: Run them and see them fail**
 
 Run: `pnpm test tests/game/first-run.test.js tests/ui/how-to-play.test.js tests/ui/copy.test.js`
 
-- [ ] **Step 4: Implement the pure functions, the How to play state, the copy, and the wiring above in `game.js`**
+- [x] **Step 4: Implement the pure functions, the How to play state, the copy, and the wiring above in `game.js`**
 
-- [ ] **Step 5: Run everything**
+- [x] **Step 5: Run everything**
 
 Run: `pnpm test && pnpm build`
 Expected: all pass.
 
-- [ ] **Step 6: Browser check (controller, port 3005): the task's gate (PF11)**
+- [x] **Step 6: Browser check (controller, port 3005): the task's gate (PF11)**
 
 Fresh private windows unless noted:
 a. A plain link: loading, step 1 (`1 of 4`, the browser's language pressed), step 2 registers `firstrun.alpha`, step 3 joins a team, step 4 names it, Start my first dive, the intro, the dive; the next START DIVE goes straight to the intro.
@@ -591,7 +591,7 @@ g. `?join=<code>` of a team with room: step 1 names it; Español on step 1 reloa
 h. `?join=<code>` as a logged-in player in another team: the invite card's line, the team kept, no first run. `?join=<code>` of a full team as a guest: step 3 with the full line.
 Escape and Back on each step as the table in Task 6; focus visible on each mount. Screenshots of the four steps in English in the ledger. The task is done when every check passes, recorded in the ledger.
 
-- [ ] **Step 7: Update the map (the Screens row: how the game reaches the first run, step 4, the mark) and commit**
+- [x] **Step 7: Update the map (the Screens row: how the game reaches the first run, step 4, the mark) and commit**
 
 ```bash
 git add src tests docs/system-map.md
@@ -604,10 +604,10 @@ Enrique found the title's language pill overlapping the sound pill (a screenshot
 
 **Files:** `src/styles.css` (the `.language` and `.sound` rules), `src/ui/title-screen.js` (where the pill mounts), `src/ui/sound-button.js` only if the row needs a mount point, a test under `tests/ui/`.
 
-- [ ] **Step 1:** Put the two pills in one top-right row so the language pill always sits to the left of whatever the sound pill and its chip take. One fixed flex container at the top right (the sound pill's current `top: 20px; right: 24px; z-index: 5`), the language pill first, then the sound group, `gap: 12px`, `pointer-events: none` on the row and `auto` on its pills. The sound pill keeps showing in the dive, on the first run and on every layer where it shows today; the language pill shows only where it shows today (the title). Nothing moves when the language pill is absent. Under 720 px wide the sound pill folds to its round button and the row still holds both without overlap. The chip and the first-visit nudge stay readable and never cover the language pill or its open list.
-- [ ] **Step 2:** A test that reads the rule: the title's language pill and the sound pill share one flex row (no fixed `right` offset on the language pill).
-- [ ] **Step 3 (controller, port 3005):** every sound mode (Jingle Bells, Deep Harvest Song, Relaxing Water, No sound (Boring)) in English, Spanish and Portuguese at 1440 by 900, 1366 by 768 and 700 wide; the chip showing after M; the language list open. No overlap anywhere. Screenshots in the ledger.
-- [ ] **Step 4: Commit** `git commit -m "Title: the language and sound pills share one row"`
+- [x] **Step 1:** Put the two pills in one top-right row so the language pill always sits to the left of whatever the sound pill and its chip take. One fixed flex container at the top right (the sound pill's current `top: 20px; right: 24px; z-index: 5`), the language pill first, then the sound group, `gap: 12px`, `pointer-events: none` on the row and `auto` on its pills. The sound pill keeps showing in the dive, on the first run and on every layer where it shows today; the language pill shows only where it shows today (the title). Nothing moves when the language pill is absent. Under 720 px wide the sound pill folds to its round button and the row still holds both without overlap. The chip and the first-visit nudge stay readable and never cover the language pill or its open list.
+- [x] **Step 2:** A test that reads the rule: the title's language pill and the sound pill share one flex row (no fixed `right` offset on the language pill).
+- [x] **Step 3 (controller, port 3005):** every sound mode (Jingle Bells, Deep Harvest Song, Relaxing Water, No sound (Boring)) in English, Spanish and Portuguese at 1440 by 900, 1366 by 768 and 700 wide; the chip showing after M; the language list open. No overlap anywhere. Screenshots in the ledger.
+- [x] **Step 4: Commit** `git commit -m "Title: the language and sound pills share one row"`
 
 ### Task 9: The fixes of 2.3 on the screens that stay
 
@@ -622,22 +622,22 @@ Builds on Task 8's invite code (PF12): `runInvite`, `joinWithCode`, `openAccount
   - `openAccountCard(tab = accountTab({ marked, heldPlayer }))`: the one-line change of its default, so `readyToDive` and the invite card's Log in or register open on Register for a browser that never held a player and on Log in otherwise (spec 2.3). Explicit tabs are untouched.
   - The prelude of `openTitle`: `if (pendingInvite) { await refreshAccount(); if ((await runInvite()) === 'joined' && (await diveFromTitle())) return; }`. An invitee who just made or logged into an account goes to How to play (when `howToPlayFirst`), the intro and the dive with no title in between (decision 6, P19); a backed-out dive falls through to the title loop as usual. Flow events: `diveFromTitle` sends `howto`, then `introThenRun` sends `intro` and `play`, or `menu` on a back-out.
 
-- [ ] **Step 1: Confirm the rules this task calls are tested**
+- [x] **Step 1: Confirm the rules this task calls are tested**
 
 `accountTab` and `howToPlayFirst` (Task 6) and `joinOutcome` (Task 8) carry the decisions; `game.js` has no unit tests, so the browser check in Step 4 is this task's gate (PF11).
 
-- [ ] **Step 2: Implement the two changes**
+- [x] **Step 2: Implement the two changes**
 
-- [ ] **Step 3: Run everything**
+- [x] **Step 3: Run everything**
 
 Run: `pnpm test && pnpm build`
 Expected: all pass.
 
-- [ ] **Step 4: Browser check (controller, port 3005): the task's gate**
+- [x] **Step 4: Browser check (controller, port 3005): the task's gate**
 
 A marked browser, logged out: START DIVE opens the Account card on Log in. A private window after an offline first visit (database stopped at load, started again): START DIVE opens it on Register, then How to play `first-dive` before the intro. A marked browser, logged out, `?join=<code>`: the invite card, Log in or register, the account, then the intro (or How to play when the browser was unmarked) at once, no second invite card, no title in between. A logged-in player without a team who opens the link while the title path runs: Join keeps the title. Recorded in the ledger.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/game/game.js
@@ -652,20 +652,20 @@ git commit -m "Account card on the right tab; an invite joins right after the ac
 **Interfaces:**
 - Consumes: everything above. No new interface.
 
-- [ ] **Step 1: Controller capture**
+- [x] **Step 1: Controller capture**
 
 On port 3005 with `?lang=en`, `?lang=es`, `?lang=pt-BR`, at 1366 by 768 and 1440 by 900: the four first-run steps (and the invite variant of step 1), the title (menu bar, Bridge console in each state, the pill, the docked board), the Account card, Pick a team, Create a team, the invite card, How to play from the menu, the HUD hint and a crew radio note, the quiz card, the video player's status lines, the Pause and Stop cards, the End card, the Leaderboard, the News drawer, the team page. List every overflow, wrap, clipped label or second line where English has one, with the key and the screenshot.
 
-- [ ] **Step 2: Implementer fixes from that list**
+- [x] **Step 2: Implementer fixes from that list**
 
 Shorter wording in the dictionary first; CSS only for a spot no wording fixes, without changing English's look. Tighten the matching budget so the tests guard it.
 
-- [ ] **Step 3: Run everything**
+- [x] **Step 3: Run everything**
 
 Run: `pnpm test && pnpm build`
 Expected: all pass.
 
-- [ ] **Step 4: Controller re-check of every listed spot in both sizes, then commit**
+- [x] **Step 4: Controller re-check of every listed spot in both sizes, then commit**
 
 ```bash
 git add src tests
@@ -677,18 +677,18 @@ git commit -m "Layout pass: Spanish and Portuguese fit at 1366 by 768 and 1440 b
 **Files:**
 - Modify: `docs/system-map.md` (one last read against the code), `README.md` (languages, the first run, `?lang=`). `CLAUDE.md` changed in Task 2 (PF6).
 
-- [ ] **Step 1: Update the docs**
+- [x] **Step 1: Update the docs**
 
-- [ ] **Step 2: Whole-branch review (opus) against this plan and the spec, and its fix wave**
+- [x] **Step 2: Whole-branch review (opus) against this plan and the spec, and its fix wave**
 
 The review reads the Review Focus first.
 
-- [ ] **Step 3: Full suite, build, function count**
+- [x] **Step 3: Full suite, build, function count**
 
 Run: `pnpm test && pnpm build && find api -name '*.js' -not -path 'api/_lib/*' | wc -l && git diff 346b25b --stat -- api db`
 Expected: all pass, build green, `10`, no change under `api` or `db`.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add docs README.md
