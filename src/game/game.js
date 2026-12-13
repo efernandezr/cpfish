@@ -677,9 +677,10 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
   // play before the first dive only (onboarding decision 4), then the intro and the dive. The flow
   // goes to `howto` first in every case, because `title` has no `intro` event. Resolves true once
   // the dive has begun, false when the player backed out (the flow is back on the menu).
-  async function diveFromTitle() {
+  // markedAtStart: the mark as it was before an invite's account marked the browser (default: now).
+  async function diveFromTitle({ markedAtStart = marked } = {}) {
     // Read before readyToDive, whose refresh may mark the browser (P10).
-    const showHowTo = howToPlayFirst({ marked });
+    const showHowTo = howToPlayFirst({ marked: markedAtStart });
     applyFlow(sendFlow(flow, 'howto'));
     // The intro loads while the player picks a team and reads How to play (spec 4.2).
     if (!introVideo) introVideo = preloadIntro(config.intro);
@@ -714,7 +715,8 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
       await (firstReady ?? refreshAccount());
       // An invitee who just made or logged into an account goes on to How to play (first run),
       // the intro and the dive with no title between (decision 6); a back-out falls through.
-      if ((await runInvite()) === 'joined' && (await diveFromTitle())) return;
+      const markedAtStart = marked;
+      if ((await runInvite()) === 'joined' && (await diveFromTitle({ markedAtStart }))) return;
       if (firstReady) firstReady = Promise.resolve(account);
     }
     for (;;) {
