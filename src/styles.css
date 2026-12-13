@@ -3967,9 +3967,12 @@ body {
 /* Pages of five (Task 11c): the list holds the height of a full page, so the card does not jump
    on a short last page, and it does not scroll. */
 .team-list .picker__list {
-  min-height: calc(var(--page-rows, 5) * 62px);
   max-height: none;
   overflow-y: visible;
+}
+
+.team-list .picker__list.is-paged {
+  min-height: calc(var(--page-rows, 5) * 62px);
 }
 
 .picker__pager {
@@ -3979,6 +3982,10 @@ body {
   gap: 14px;
   padding: 10px 0 4px;
   font-family: var(--font-hud);
+}
+
+.picker__pager.is-idle {
+  visibility: hidden;
 }
 
 .picker__pager[hidden] {

@@ -108,7 +108,7 @@ describe('createTeamList, pages of five', () => {
     expect(line()).toBe('Page 2 of 3');
   });
 
-  it('typing goes back to page 1, and one page hides the pager', async () => {
+  it('typing goes back to page 1, and one page idles the pager', async () => {
     const { list } = make({}, answers);
     await list.load();
     click('next');
@@ -116,7 +116,7 @@ describe('createTeamList, pages of five', () => {
     search.value = 'basel';
     search.dispatchEvent(new Event('input'));
     expect(nicknames()).toEqual(['Basel Gang']);
-    expect(host.querySelector('.picker__pager').hidden).toBe(true);
+    expect(host.querySelector('.picker__pager').classList.contains('is-idle')).toBe(true);
   });
 
   it('a join on page 2 joins that team, and a reload stays on the page', async () => {
@@ -145,5 +145,43 @@ describe('createTeamList, pages of five', () => {
     await list.load();
     expect(host.querySelector('.picker__search').hidden).toBe(true);
     expect(host.querySelector('.picker__pager').hidden).toBe(true);
+  });
+});
+
+describe('createTeamList, a steady card', () => {
+  const some = (n) => Array.from({ length: n }, (_, i) => team(`s${i}`, `Squad ${i}`, `Squad ${i}`));
+  const only = (n) => ({ teams: vi.fn(async () => ({ status: 200, body: { rows: some(n) } })) });
+
+  it('the search box is hidden at exactly 5 teams and shown at 6', async () => {
+    const five = make({}, only(5));
+    await five.list.load();
+    expect(host.querySelector('.picker__search').hidden).toBe(true);
+    host.remove();
+    const six = make({}, only(6));
+    await six.list.load();
+    expect(host.querySelector('.picker__search').hidden).toBe(false);
+  });
+
+  it('a list of one page has no pager and no reserved height', async () => {
+    const { list } = make({}, only(5));
+    await list.load();
+    expect(host.querySelector('.picker__pager').hidden).toBe(true);
+    expect(host.querySelector('.picker__list').classList.contains('is-paged')).toBe(false);
+  });
+
+  it('a search that leaves one page keeps the pager slot, invisible, and the page height', async () => {
+    const { list } = make({}, only(12));
+    await list.load();
+    const pager = host.querySelector('.picker__pager');
+    expect(pager.classList.contains('is-idle')).toBe(false);
+    const search = host.querySelector('.picker__search input');
+    search.value = 'squad 3';
+    search.dispatchEvent(new Event('input'));
+    expect(pager.hidden).toBe(false);
+    expect(pager.classList.contains('is-idle')).toBe(true);
+    expect(host.querySelector('.picker__list').classList.contains('is-paged')).toBe(true);
+    search.value = '';
+    search.dispatchEvent(new Event('input'));
+    expect(pager.classList.contains('is-idle')).toBe(false);
   });
 });

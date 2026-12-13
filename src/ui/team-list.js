@@ -9,7 +9,8 @@ import { teamDisplayName, teamSubName, teamNameKey } from '../../shared/team-rul
 // row (the tile, the nickname large and the functional name small, or "No nickname yet", members
 // of the cap, finishers, Join or Full), a search box over both names once there are more than
 // teams.listSearchFrom teams, pages of teams.pageSize rows with Previous, a page line and Next
-// (src/game/team-pages.js; a search goes back to page 1, a reload keeps the page, clamped), a status line with Try again, and a foot with the Create button.
+// (src/game/team-pages.js; a search goes back to page 1, a reload keeps the page, clamped), a
+// status line with Try again, and a foot with the Create button.
 // Join calls api.join and calls onJoined({ team }) once the server put the player in the team
 // ({ team: null } when the server says the player is in one already: the caller asks `me` again).
 // A team that filled up meanwhile reloads the list with a line saying so. The Create button calls
@@ -137,7 +138,12 @@ export function createTeamList({
     const cut = pageOf(shown, page, teams.pageSize);
     page = cut.page;
     list.replaceChildren(...cut.rows.map(row));
-    pager.hidden = cut.pages <= 1;
+    // The pager and the full page height belong to a full list of more than one page; a search that
+    // leaves one page keeps their room (the pager's contents go invisible) so the card holds still.
+    const paged = rows.length > teams.pageSize;
+    pager.hidden = !paged;
+    pager.classList.toggle('is-idle', paged && cut.pages <= 1);
+    list.classList.toggle('is-paged', paged);
     previous.disabled = cut.page <= 1;
     next.disabled = cut.page >= cut.pages;
     pageLine.textContent = pickPageLine(cut.page, cut.pages);
