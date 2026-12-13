@@ -3,7 +3,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { config } from '../../shared/config.js';
 import { createFirstRunShell } from '../../src/ui/first-run.js';
 import { showTeamStep } from '../../src/ui/first-run-team.js';
-import { FIRST_RUN_COPY, INVITE_COPY, CREATE_TEAM_COPY } from '../../src/ui/copy.js';
+import { FIRST_RUN_COPY, INVITE_COPY } from '../../src/ui/copy.js';
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 const team = (id, name, nickname, extra = {}) => ({ id, name, nickname, icon: 'compass', color: '#eb8200', members: 7, finishers: 2, full: false, ...extra });
