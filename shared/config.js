@@ -1135,7 +1135,7 @@ export const config = {
     maxQueue: 60,
     // me: the last `me` answer (Plan 4); news: the newest news id seen; queue: the events waiting
     // to be sent; invite: a ?join= code not answered yet (team invites, kept in sessionStorage).
-    storageKeys: { me: 'deep-harvest-me', news: 'deep-harvest-news', queue: 'deep-harvest-queue', checkpoint: 'deep-harvest-checkpoint', invite: 'deep-harvest-invite' },
+    storageKeys: { me: 'deep-harvest-me', news: 'deep-harvest-news', queue: 'deep-harvest-queue', checkpoint: 'deep-harvest-checkpoint', invite: 'deep-harvest-invite', firstRun: 'deep-harvest-first-run' },
     // Partial dives (2026-12-11, src/net/checkpoint.js): the open dive's counts are kept under
     // storageKeys.checkpoint and refreshed every pingSec; one not refreshed for checkpointStaleSec
     // belongs to a dive that ended with no exit, and goes to the server as its finish.

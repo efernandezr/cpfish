@@ -3741,3 +3741,154 @@ body {
     right: 80px;
   }
 }
+
+/* The first run (src/ui/first-run.js, onboarding spec section 4): one full-screen layer over the
+   live tank with the step's panel in the middle and the progress line at its foot. No width is
+   fixed on text, so Spanish and Portuguese (about 25 percent longer) wrap instead of overflowing. */
+.first-run {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  overflow-y: auto;
+  background: var(--color-scrim);
+  pointer-events: auto;
+}
+
+.first-run__panel {
+  box-sizing: border-box;
+  width: min(640px, 100%);
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 32px 36px 20px;
+  background: var(--color-frame);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+}
+
+.first-run__step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+}
+
+.first-run__logo {
+  max-width: min(320px, 70%);
+  height: auto;
+}
+
+.first-run__invited {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  text-align: left;
+}
+
+.first-run__invited .team-tile {
+  flex: none;
+}
+
+.first-run__lead {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.first-run__label {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.first-run__languages {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.first-run__language {
+  padding: 10px 20px;
+  border: 2px solid var(--color-border);
+  border-radius: 20px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.first-run__language:hover,
+.first-run__language:focus-visible {
+  border-color: var(--color-accent);
+}
+
+.first-run__language[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 25%, transparent);
+}
+
+.first-run__start {
+  align-self: stretch;
+  margin-top: 4px;
+}
+
+.first-run__already {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.first-run__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.first-run__progress {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  color: var(--color-muted);
+}
+
+.first-run__dots {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.first-run__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--color-field-border);
+  box-sizing: border-box;
+}
+
+.first-run__dot.is-done {
+  background: var(--color-success);
+  border-color: var(--color-success);
+}
+
+.first-run__dot.is-current {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+@media (max-width: 720px) {
+  .first-run__panel {
+    padding: 24px 20px 16px;
+  }
+}

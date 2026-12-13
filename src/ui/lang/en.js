@@ -487,4 +487,14 @@ export default {
   // The language pill.
   'language.label': 'Language',
   'language.pill': 'Language: {name}. Choose another',
+
+  // The first run (onboarding spec section 4): the shell and step 1.
+  'firstRun.progress': '{step} of {total}',
+  'firstRun.progressLabel': 'Step {step} of {total}',
+  'firstRun.welcome.goal': 'Steer a small sub, find 5 hidden pieces and watch what GDM achieved in 2026. It takes about 10 minutes.',
+  'firstRun.welcome.invited': '{team} invited you to their team.',
+  'firstRun.welcome.language': 'Choose your language',
+  'firstRun.welcome.start': 'Start',
+  'firstRun.welcome.already': 'I already have a player:',
+  'firstRun.welcome.logIn': 'Log in',
 };

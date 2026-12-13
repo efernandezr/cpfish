@@ -864,3 +864,17 @@ export const LANGUAGE_COPY = {
   label: t('language.label'),
   pill: (name) => t('language.pill', { name }),
 };
+
+// The first run (onboarding spec section 4): the progress line shared by every step and step 1.
+export const FIRST_RUN_COPY = {
+  progress: (step, total) => t('firstRun.progress', { step, total }),
+  progressLabel: (step, total) => t('firstRun.progressLabel', { step, total }),
+  welcome: {
+    goal: t('firstRun.welcome.goal'),
+    invited: (team) => t('firstRun.welcome.invited', { team: teamDisplayName(team) }),
+    language: t('firstRun.welcome.language'),
+    start: t('firstRun.welcome.start'),
+    already: t('firstRun.welcome.already'),
+    logIn: t('firstRun.welcome.logIn'),
+  },
+};

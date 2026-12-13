@@ -488,4 +488,14 @@ export default {
   // The language pill.
   'language.label': 'Idioma',
   'language.pill': 'Idioma: {name}. Escolher outro',
+
+  // The first run (onboarding spec section 4): the shell and step 1.
+  'firstRun.progress': '{step} de {total}',
+  'firstRun.progressLabel': 'Etapa {step} de {total}',
+  'firstRun.welcome.goal': 'Pilote um pequeno submarino, encontre 5 peças escondidas e veja o que a GDM conquistou em 2026. Leva cerca de 10 minutos.',
+  'firstRun.welcome.invited': '{team} convidou você para a equipe.',
+  'firstRun.welcome.language': 'Escolha seu idioma',
+  'firstRun.welcome.start': 'Começar',
+  'firstRun.welcome.already': 'Já tenho um jogador:',
+  'firstRun.welcome.logIn': 'Entrar',
 };
