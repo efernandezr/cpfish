@@ -162,6 +162,26 @@ describe('the cards in Deep glass (Task 11d)', () => {
     expect(rule('.page-share__button', readFileSync('src/pages/pages.css', 'utf8'))).toContain('border-color: var(--color-title-top);');
   });
 
+  it('lets the Pick a team card scroll when the screen is short (final review)', () => {
+    expect(rule('.card.picker')).toContain('overflow-y: auto;');
+  });
+
+  it('dims a disabled Previous or Next, and gives the pager its own outline over the glass one (final review)', () => {
+    const body = rule('.picker__pager .card__button:disabled');
+    expect(body).toContain('opacity: 0.45;');
+    expect(body).toContain('cursor: not-allowed;');
+    const pager = ":is(.card, .first-run__panel) .team-list .picker__pager .card__button--secondary";
+    expect(rule(pager)).toContain('border-color: var(--glass-control-border);');
+    expect(css.indexOf(`\n${pager} {`)).toBeGreaterThan(css.indexOf(`${glass} .card__button--secondary:not(`));
+  });
+
+  it('keeps both team names on one line with an ellipsis (final review)', () => {
+    const body = rule('.picker__nickname,\n.picker__name');
+    expect(body).toContain('white-space: nowrap;');
+    expect(body).toContain('text-overflow: ellipsis;');
+    expect(body).toContain('overflow: hidden;');
+  });
+
   it('dims a primary button on glass that cannot be pressed (fix round 1)', () => {
     const body = rule(`${glass} .card__button:not(.card__button--secondary, .picker__join):disabled`);
     expect(body).toContain('opacity: 0.45;');
@@ -193,11 +213,16 @@ describe('the cards in Deep glass (Task 11d)', () => {
     const fullRow = 2 * px(rowRule, 'padding') + Number(readFileSync('src/ui/team-list.js', 'utf8').match(/teamTile\(entry, (\d+)/)[1]);
     expect(rule('.team-list .picker__list.is-paged')).toContain(`calc(var(--page-rows, 5) * ${fullRow + gap}px - ${gap}px)`);
 
-    const compact = css.slice(css.indexOf('@media (max-height: 820px) {\n  .first-run__panel:has(.first-run__team)'));
+    const start = css.indexOf('@media (max-height: 880px) {\n  .first-run__panel:has(.first-run__team)');
+    expect(start).toBeGreaterThan(0);
+    const compact = css.slice(start);
+    const list = ':is(.first-run__team, .card.picker)';
     const inner = (selector) => compact.match(new RegExp(`\\n  ${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*{([^}]*)}`))[1];
-    const compactRow = 2 * px(inner('.first-run__team .picker__row'), 'padding') + px(inner('.first-run__team .picker__row .team-tile'), 'height');
+    // Step 3 and the Pick a team card share the compact rows and their reserve (final review).
+    const compactRow = 2 * px(inner(`${list} .picker__row`), 'padding') + px(inner(`${list} .picker__row .team-tile`), 'height');
     expect(compactRow).toBe(50);
-    expect(inner('.first-run__team .picker__list.is-paged')).toContain(`calc(var(--page-rows, 5) * ${compactRow + gap}px - ${gap}px)`);
-    expect(px(inner('.first-run__team .picker__search input'), 'min-height')).toBe(44);
+    expect(inner(`${list} .picker__list.is-paged`)).toContain(`calc(var(--page-rows, 5) * ${compactRow + gap}px - ${gap}px)`);
+    expect(px(inner(`${list} .picker__search input`), 'min-height')).toBe(44);
+    expect(css).not.toMatch(/max-height: 820px\) {\s*\.first-run__panel:has/);
   });
 });

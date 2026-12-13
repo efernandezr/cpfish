@@ -113,9 +113,12 @@ export function createTeamList({
     const big = doc.createElement('span');
     big.className = 'picker__nickname';
     big.textContent = teamDisplayName(entry);
+    // Both names keep one line with an ellipsis (styles.css); the title gives the whole name.
+    big.title = big.textContent;
     const small = doc.createElement('span');
     small.className = 'picker__name';
     small.textContent = teamSubName(entry) || PICK_COPY.noNickname;
+    small.title = small.textContent;
     names.append(big, small);
     const memberCount = doc.createElement('span');
     memberCount.className = 'picker__num';
@@ -180,7 +183,14 @@ export function createTeamList({
     const answer = await api.teams();
     if (!element.isConnected) return;
     if (answer.status !== 200 || !Array.isArray(answer.body?.rows)) {
+      // A failed (re)load keeps no page: the pager hides, empty of its old line and buttons off.
       list.replaceChildren();
+      list.classList.remove('is-paged');
+      empty.hidden = true;
+      pager.hidden = true;
+      pageLine.textContent = '';
+      previous.disabled = true;
+      next.disabled = true;
       loaded = false;
       return message(() => PICK_COPY.offline, true);
     }

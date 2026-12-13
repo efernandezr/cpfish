@@ -131,6 +131,38 @@ describe('createTeamList, pages of five', () => {
     expect(line()).toBe('Page 2 of 3');
   });
 
+  it('a reload that fails hides the pager, clears its line and turns both buttons off (final review)', async () => {
+    const teamsCalls = vi.fn()
+      .mockResolvedValueOnce({ status: 200, body: { rows: many } })
+      .mockResolvedValueOnce({ status: 503, body: null });
+    const join = vi.fn(async () => ({ status: 409, body: { error: 'full' } }));
+    const { list } = make({}, { teams: teamsCalls, join });
+    await list.load();
+    click('next');
+    host.querySelector('.picker__join').click();
+    await flush();
+    expect(teamsCalls).toHaveBeenCalledTimes(2);
+    const pager = host.querySelector('.picker__pager');
+    expect(pager.hidden).toBe(true);
+    expect(line()).toBe('');
+    expect(host.querySelector('[data-action="previous"]').disabled).toBe(true);
+    expect(host.querySelector('[data-action="next"]').disabled).toBe(true);
+    expect(host.querySelectorAll('.picker__row')).toHaveLength(0);
+    expect(host.querySelector('.picker__list').classList.contains('is-paged')).toBe(false);
+    expect(host.querySelector('.picker__status').textContent).toContain(PICK_COPY.offline);
+  });
+
+  it('gives both names of a row their whole text as a title, for the one-line ellipsis (final review)', async () => {
+    const { list } = make({}, answers);
+    await list.load();
+    const first = host.querySelector('.picker__row');
+    for (const selector of ['.picker__nickname', '.picker__name']) {
+      const cell = first.querySelector(selector);
+      expect(cell.title, selector).toBe(cell.textContent);
+      expect(cell.title.length, selector).toBeGreaterThan(0);
+    }
+  });
+
   it('a relabel keeps the page and words the pager in the new language', async () => {
     const { list } = make({}, answers);
     await list.load();

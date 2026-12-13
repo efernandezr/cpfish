@@ -1719,6 +1719,7 @@ body {
 .card.picker {
   width: min(820px, 94vw);
   max-height: 92vh;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
 }
@@ -1802,6 +1803,15 @@ body {
   display: block;
   font-size: 12px;
   color: var(--color-muted);
+}
+
+/* Both names keep one line, so every row keeps one height; a long one ends in an ellipsis and its
+   title (team-list.js) gives the whole name. */
+.picker__nickname,
+.picker__name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .picker__num {
@@ -4127,10 +4137,17 @@ body {
   padding: 10px 0 4px;
 }
 
-/* Previous and Next on glass: a white 8 percent fill in a 22 percent outline. */
-.picker__pager .card__button--secondary {
+/* Previous and Next on glass: a white 8 percent fill in a 22 percent outline. The selector matches
+   the glass secondary rule's specificity (0,4,0) and comes later, so its outline wins. Disabled
+   (Previous on page 1, Next on the last page), they dim. */
+:is(.card, .first-run__panel) .team-list .picker__pager .card__button--secondary {
   background: var(--glass-control);
   border-color: var(--glass-control-border);
+}
+
+.picker__pager .card__button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .picker__listwrap {
@@ -4169,11 +4186,13 @@ body {
   align-self: flex-start;
 }
 
-/* Step 3 on a short screen (Task 11d fix round 1): at 1366 by 768 the team step fits without a
-   scroll and keeps five teams a page. Rows of 50 px (a 36 px tile; team-icons.js sizes the tile
-   inline at 44, hence the !important) with the 6 px gap, so the list reserves 56 px a row; a 44 px
-   search, a pager of about 40, tighter gaps and padding. 1440 by 900 keeps the full layout. */
-@media (max-height: 820px) {
+/* The team list on a short screen (Task 11d fix round 1 and the final review): step 3 of the first
+   run and the Pick a team card fit at 1366 by 768 and keep five teams a page. Rows of 50 px (a
+   36 px tile; team-icons.js sizes the tile inline at 44, hence the !important) with the 6 px gap,
+   so the list reserves 56 px a row; a 44 px search, a pager of about 40, tighter gaps and padding.
+   Up to 880 px tall, where the full step 3 (about 807 px of panel) would scroll; 1440 by 900 keeps
+   the full layout. The Pick a team card also scrolls when even this does not fit. */
+@media (max-height: 880px) {
   .first-run__panel:has(.first-run__team) {
     gap: 12px;
     padding: 20px 28px 14px;
@@ -4187,53 +4206,66 @@ body {
     font-size: 26px;
   }
 
-  .first-run__team .picker__search input {
+  .card.picker {
+    padding: 22px 28px;
+  }
+
+  .card.picker .card__title {
+    margin-bottom: 8px;
+    font-size: 26px;
+  }
+
+  .card.picker .picker__intro {
+    margin-bottom: 4px;
+  }
+
+  :is(.first-run__team, .card.picker) .picker__search input {
     min-height: 44px;
     margin-top: 4px;
   }
 
-  .first-run__team .picker__head {
+  :is(.first-run__team, .card.picker) .picker__head {
     padding: 6px 10px 4px;
   }
 
-  .first-run__team .picker__row {
+  :is(.first-run__team, .card.picker) .picker__row {
     padding: 7px 10px;
   }
 
-  .first-run__team .picker__row .team-tile {
+  :is(.first-run__team, .card.picker) .picker__row .team-tile {
     width: 36px !important;
     height: 36px !important;
     border-radius: 9px !important;
   }
 
-  .first-run__team .picker__nickname {
+  :is(.first-run__team, .card.picker) .picker__nickname {
     font-size: 16px;
   }
 
-  .first-run__team .picker__row .team-tile svg {
+  :is(.first-run__team, .card.picker) .picker__row .team-tile svg {
     width: 21px;
     height: 21px;
   }
 
-  .first-run__team .picker__join {
+  :is(.first-run__team, .card.picker) .picker__join {
     padding: 6px 16px;
   }
 
-  .first-run__team .picker__list.is-paged {
+  :is(.first-run__team, .card.picker) .picker__list.is-paged {
     min-height: calc(var(--page-rows, 5) * 56px - 6px);
   }
 
-  .first-run__team .picker__pager {
+  :is(.first-run__team, .card.picker) .picker__pager {
     padding: 4px 0 0;
   }
 
-  .first-run__team .picker__pager .card__button,
-  .first-run__team .picker__foot .card__button,
+  :is(.first-run__team, .card.picker) .picker__pager .card__button,
+  :is(.first-run__team, .card.picker) .picker__foot .card__button,
   .first-run__team .first-run__back {
     padding: 7px 20px;
   }
 
-  .first-run__team .picker__foot {
+  :is(.first-run__team, .card.picker) .picker__foot {
     margin-top: 8px;
   }
 }
