@@ -130,4 +130,9 @@ describe('dictionaries', () => {
       }
     }
   });
+
+  it("How to play's player line says who the diver plays for (para, pela), on every state", () => {
+    expect(DICTIONARIES.es.divingFor).toBe('Buceando como {name} para {teamName}');
+    expect(DICTIONARIES['pt-BR'].divingFor).toBe('Mergulhando como {name} pela equipe {teamName}');
+  });
 });

@@ -140,7 +140,7 @@ describe('showHowToPlay', () => {
   });
 
   it('first-run: Back and Start my first dive, focused, with 4 of 4', async () => {
-    const choice = show('first-run', { progress: { step: 4, total: 4, done: [] } });
+    const choice = show('first-run', { progress: { step: 4, total: 4 } });
     expect(ids()).toEqual(['close', 'dive']);
     expect(texts('.howto__actions button')).toEqual(['Back', 'Start my first dive']);
     expect(button('dive').className).toContain('howto__button--primary');
@@ -161,17 +161,9 @@ describe('showHowToPlay', () => {
     button('dive').click();
     await expect(choice).resolves.toBe('dive');
     expect(root.querySelector('.howto')).toBeNull();
-    const back = show('first-run', { progress: { step: 4, total: 4, done: [] } });
+    const back = show('first-run', { progress: { step: 4, total: 4 } });
     button('close').click();
     await expect(back).resolves.toBe('close');
-  });
-
-  it('first-run with a skipped step draws step 3 done', () => {
-    show('first-run', { progress: { step: 4, total: 4, done: [3] } });
-    const dots = [...root.querySelectorAll('.first-run__progress .first-run__dot')];
-    expect(dots[2].classList.contains('is-done')).toBe(true);
-    expect(dots[3].classList.contains('is-current')).toBe(true);
-    expect(root.querySelector('.first-run__count').textContent).toBe('4 of 4');
   });
 
   it('the other states draw no progress line', () => {
@@ -184,7 +176,7 @@ describe('showHowToPlay', () => {
 
   it('first-run with the window closed: the line, then Back and Go to the menu, focused, resolving menu', async () => {
     const line = 'Deep Harvest opens on Monday 7 December.';
-    const choice = show('first-run', { progress: { step: 4, total: 4, done: [] }, closedLine: line });
+    const choice = show('first-run', { progress: { step: 4, total: 4 }, closedLine: line });
     const closed = root.querySelector('.howto__closed');
     expect(closed.textContent).toBe(line);
     expect(ids()).toEqual(['close', 'menu']);
@@ -201,12 +193,24 @@ describe('showHowToPlay', () => {
   it('first-run Escape resolves close and does not reach window', async () => {
     const seenByWindow = vi.fn();
     window.addEventListener('keydown', seenByWindow);
-    const choice = show('first-run', { progress: { step: 4, total: 4, done: [] } });
+    const choice = show('first-run', { progress: { step: 4, total: 4 } });
     press('Escape');
     await expect(choice).resolves.toBe('close');
     expect(root.querySelector('.howto')).toBeNull();
     expect(seenByWindow).not.toHaveBeenCalled();
     window.removeEventListener('keydown', seenByWindow);
+  });
+
+  it('Escape yields to a card open over the screen, then closes it once the card is gone', async () => {
+    const choice = show('first-run', { progress: { step: 4, total: 4 } });
+    const card = document.createElement('div');
+    card.className = 'card-backdrop';
+    root.append(card);
+    press('Escape');
+    expect(root.querySelector('.howto')).not.toBeNull();
+    card.remove();
+    press('Escape');
+    await expect(choice).resolves.toBe('close');
   });
 
   it('leaves the arrow keys alone (no steps to move between)', () => {

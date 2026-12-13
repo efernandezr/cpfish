@@ -279,7 +279,7 @@ export default {
   'createTeam.failed': 'No funcionó. Inténtalo de nuevo en un momento.',
 
   // The How to play strip for a player in a team: "Diving as Ana Silva for Los Gauchos".
-  divingFor: 'Buceando como {name} por {teamName}',
+  divingFor: 'Buceando como {name} para {teamName}',
 
   // The Bridge console (Plan 4f). The capitals are written here, in each language's own case.
   'bridge.label': 'PUENTE DE MANDO',

@@ -19,7 +19,7 @@ import { showAccountScreen } from '../ui/account-screen.js';
 import { createLanguagePill } from '../ui/language-pill.js';
 import { switchLanguage } from '../ui/language-switch.js';
 import { language as pageLanguage } from '../ui/lang/index.js';
-import { browserStorage } from '../net/session.js';
+import { browserStorage, clearMe } from '../net/session.js';
 import { inviteLink } from '../../shared/invite-code.js';
 import { teamDisplayName, teamSubName, cleanTeamName, validNickname } from '../../shared/team-rules.js';
 
@@ -28,10 +28,11 @@ import { teamDisplayName, teamSubName, cleanTeamName, validNickname } from '../.
 // and Copy invite link and Leave team (right). The captain also sees Make captain and Remove on every other row (a second
 // click confirms either) and Edit nickname. Without a session the Account card opens first; a
 // player without a team gets a line pointing back to the game. api: src/net/api.js; config: the
-// shared config; copy: the clipboard helper (a fake in tests). Resolves once the first view shows.
+// shared config; copy: the clipboard helper (a fake in tests); storage: the game's localStorage, where
+// a leave clears the kept `me`. Resolves once the first view shows.
 export async function mountTeamPage(
   root,
-  { api, config, copy = copyText, doc = document, origin = doc.defaultView?.location?.origin ?? window.location.origin, navigate = (url) => { doc.defaultView.location.href = url; }, language = pageLanguage, onPickLanguage = (code) => switchLanguage(code, { storage: browserStorage(), session: null, location: doc.defaultView.location, languages: config.languages }) },
+  { api, config, copy = copyText, doc = document, origin = doc.defaultView?.location?.origin ?? window.location.origin, navigate = (url) => { doc.defaultView.location.href = url; }, storage = browserStorage(), language = pageLanguage, onPickLanguage = (code) => switchLanguage(code, { storage: browserStorage(), session: null, location: doc.defaultView.location, languages: config.languages }) },
 ) {
   doc.title = TEAM_PAGE_COPY.pageTitle;
   root.className = 'page-shell';
@@ -288,6 +289,9 @@ export async function mountTeamPage(
       leaveError.textContent = '';
       const answer = await api.leaveTeam();
       if (answer.status === 204 || answer.status === 200) {
+        // The game's kept copy of `me` still names the team: without it the game waits for a fresh
+        // `me` and lands on step 3 of the first run (onboarding spec 4.1).
+        clearMe(storage, config.net.storageKeys.me);
         navigate('/');
         return;
       }

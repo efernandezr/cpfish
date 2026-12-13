@@ -13,7 +13,7 @@
 // before a first dive), 'menu-in', 'menu-out' (from the menu) or 'first-run' (step 4 of the first
 // run, onboarding spec 4.3); player and team come from `me` (null without, then the footer shows no
 // player line); config gives scoring, teams.tileInk and brand (gameLogo, howToPlayArt). progress:
-// { step, total, done } draws the first run's progress line under the footer; closedLine: the
+// { step, total } draws the first run's progress line under the footer (every earlier step done); closedLine: the
 // title's opens on or closed on line, shown above the actions, with Go to the menu in place of
 // the first dive. The opening focus is on the orange button. options: { doc }.
 import { HOW_TO_PLAY, CONTROLS_KEYS, missionPoints, divingFor } from './copy.js';
@@ -157,6 +157,9 @@ export function showHowToPlay(root, { state, player = null, team = null, config,
   }
   function onKeydown(event) {
     if (event.code !== 'Escape') return;
+    // A card opened over the screen owns Escape while it is up (the same guard as the first run's
+    // shell).
+    if (root.querySelector(':scope > .card-backdrop')) return;
     // Stops the same key reaching input.js on window (the same reason as in cards.js).
     event.stopPropagation();
     finish('close');
@@ -173,7 +176,7 @@ export function showHowToPlay(root, { state, player = null, team = null, config,
     screen.classList.add('howto--closed');
   }
   if (progress) {
-    screen.querySelector('.howto__dialog').append(progressLine(progress.step, progress.total, { done: progress.done ?? [], doc }));
+    screen.querySelector('.howto__dialog').append(progressLine(progress.step, progress.total, { doc }));
   }
   for (const id of ['close', primary]) {
     const button = doc.createElement('button');

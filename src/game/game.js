@@ -702,15 +702,21 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
   // first (runInvite).
   // noticeReady (partial dives): a promise of the line for the dive just left, shown when the
   // server answers its finish; only the first title of this call shows it.
-  async function openTitle({ noticeReady = null } = {}) {
+  // accountReady: the load's first `me` answer (begin), standing in for this call's first ask, so a
+  // load asks for `me` once; later titles (Main menu and so on) ask again.
+  async function openTitle({ noticeReady = null, accountReady = null } = {}) {
+    let firstReady = accountReady;
     // A pending invite runs once per call, before the title, so the title opens with the account
-    // the card left (the title shows what accountReady resolves).
+    // the card left (the title shows what accountReady resolves). runInvite asks `me` again
+    // whenever it changed the account, so the first title then shows the account as it stands.
     if (pendingInvite) {
-      await refreshAccount();
+      await (firstReady ?? refreshAccount());
       await runInvite();
+      if (firstReady) firstReady = Promise.resolve(account);
     }
     for (;;) {
-      const ready = refreshAccount();
+      const ready = firstReady ?? refreshAccount();
+      firstReady = null;
       news?.show('panel', latestNewsId());
       ready.then(() => news?.setLatest(latestNewsId()));
       const choice = await showTitleScreen(uiRoot, {
@@ -769,10 +775,10 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
   // first answer, and firstRunStart picks the title or the first run (step 1, or step 3 for a
   // logged-in player with no team).
   async function begin(firstAnswer) {
-    if (opensTitleAtOnce(bootMe)) return openTitle();
+    if (opensTitleAtOnce(bootMe)) return openTitle({ accountReady: firstAnswer });
     await firstAnswer;
     const path = firstRunStart({ mode: account.mode, hasTeam: Boolean(account.me?.team), marked, heldPlayer });
-    if (path === 'title') return openTitle();
+    if (path === 'title') return openTitle({ accountReady: firstAnswer });
     return runFirstRun(path);
   }
 
@@ -783,7 +789,6 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
   // for a guest, and the join follows the account at once (step 3 skipped, decision 6).
   async function runFirstRun(path) {
     const markedAtStart = marked;
-    let skipped = false;
     let note = null;
     let step = path;
     // The invite's preview (its team, or null) and whether the code names no team (a 404).
@@ -809,6 +814,7 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
         const picked = await showWelcome(shell, { current: language, languages: config.languages, invited, config });
         if (picked.action === 'language') {
           // The page reloads in the new language; the invite code waits in sessionStorage.
+          shell.close();
           switchLanguage(picked.code, { storage, session: tabStorage, location: window.location, languages: config.languages });
           return;
         }
@@ -829,7 +835,6 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
         if (next === 'join') {
           const joined = afterJoin(await joinWithCode(pendingInvite), { markedAtStart });
           note = joined.note;
-          skipped = joined.next !== 'team';
           step = joined.next;
         } else if (next === 'team') {
           note = teamNote(invite);
@@ -860,7 +865,7 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
         continue;
       }
       shell.close();
-      if (step === 'howto') return firstRunHowTo({ skipped });
+      if (step === 'howto') return firstRunHowTo();
       return openTitle();
     }
   }
@@ -869,14 +874,15 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
   // first dive plays the intro and the dive (beginDive marks the browser). Outside the open window
   // (an admin keeps Start, as on the title) the title's opens on or closed on line and Go to the
   // menu; Back and Escape go to the menu too, and the browser is marked either way.
-  async function firstRunHowTo({ skipped }) {
+  async function firstRunHowTo() {
     // The intro loads while the player reads the screen (P25).
     if (!introVideo) introVideo = preloadIntro(config.intro);
     applyFlow(sendFlow(flow, 'howto'));
     const view = titleView(account);
     const closedLine = view.startEnabled ? null : view.window === 'before' ? opensOnLine(view.windowDate) : closedOnLine(view.windowDate);
     const choice = await howToPlay('first-run', {
-      progress: { step: FIRST_RUN_STEPS.howto, total: FIRST_RUN_STEPS.total, done: skipped ? [FIRST_RUN_STEPS.team] : [] },
+      // Every step before 4 is drawn done, step 3 too when an invite skipped it.
+      progress: { step: FIRST_RUN_STEPS.howto, total: FIRST_RUN_STEPS.total },
       closedLine,
     });
     if (choice === 'dive') {

@@ -175,6 +175,23 @@ describe('mountTeamPage', () => {
     expect(navigate).toHaveBeenCalledWith('/');
   });
 
+  it("clears the game's kept me after a leave, and keeps it when the leave fails", async () => {
+    const key = config.net.storageKeys.me;
+    const kept = JSON.stringify({ player: { id: 'ana' }, team: { id: 4 } });
+    for (const [status, cleared] of [[204, true], [500, false]]) {
+      const storage = new Map([[key, kept]]);
+      const fakeStorage = { getItem: (k) => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, String(v)), removeItem: (k) => storage.delete(k) };
+      const api = fakeApi('ana', { leaveTeam: vi.fn(async () => ({ status, body: null })) });
+      const navigate = vi.fn();
+      root.replaceChildren();
+      await mountTeamPage(root, { api, config, navigate, storage: fakeStorage });
+      root.querySelector('.page-leave').click();
+      root.querySelector('.page-leave').click();
+      await flush();
+      expect({ status, has: storage.has(key) }).toEqual({ status, has: !cleared });
+    }
+  });
+
   it('stays and says so when leaving fails', async () => {
     const api = fakeApi('ana', { leaveTeam: vi.fn(async () => ({ status: 500, body: null })) });
     const navigate = vi.fn();
