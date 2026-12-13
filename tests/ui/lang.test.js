@@ -45,6 +45,16 @@ describe('the language block', () => {
     expect(createTranslator('es', { dictionaries }).formatDate('2026-12-07T12:00:00Z', options)).toBe('7 de diciembre');
   });
 
+  it("formats times with the language's date locale", () => {
+    const dictionaries = { en: {} };
+    const diveTime = { hour: '2-digit', minute: '2-digit' };
+    expect(createTranslator('en', { dictionaries }).formatTime('2026-12-03T14:20:00', diveTime)).toBe('14:20');
+    expect(createTranslator('en', { dictionaries }).formatTime('2026-12-03T09:05:00', diveTime)).toBe('09:05');
+    const evening = { hour: 'numeric', minute: '2-digit', hour12: true };
+    expect(createTranslator('en', { dictionaries }).formatTime('2026-12-03T21:05:00', evening)).toBe('9:05 pm');
+    expect(createTranslator('es', { dictionaries }).formatTime('2026-12-03T21:05:00', evening)).toBe('9:05 p. m.');
+  });
+
   it('upper upper-cases text with the translator language', () => {
     const dictionaries = { en: {} };
     expect(createTranslator('en', { dictionaries }).upper('start dive')).toBe('START DIVE');

@@ -438,9 +438,17 @@ describe('copy', () => {
       .split('\n')
       .filter((line) => !line.trim().startsWith('//'))
       .join('\n');
-    const literals = [...code.matchAll(/'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"|`((?:[^`\\]|\\.)*)`/g)].map((m) => m[1] ?? m[2] ?? (m[3] ?? '').replace(/\$\{[^}]*\}/g, ''));
+    const pattern = /'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"|`((?:[^`\\]|\\.)*)`/g;
+    const collect = (source) =>
+      [...source.matchAll(pattern)].flatMap((m) => {
+        if (m[3] === undefined) return [m[1] ?? m[2]];
+        // A template's fixed text, then the quoted strings inside its ${...} parts.
+        const inner = [...m[3].matchAll(/\$\{([^}]*)\}/g)].flatMap((part) => collect(part[1]));
+        return [m[3].replace(/\$\{[^}]*\}/g, ''), ...inner];
+      });
+    const literals = collect(code);
     const allowed = ['Deep Harvest', 'Dive into the GDM year', 'Deep Harvest: Dive into the GDM year', 'GDM, Global Digital Marketing', 'GDM Crazy 2026'];
-    // A template's ${...} parts are code, not words; only its fixed text counts.
+    // Identifiers and code inside a template are not words; quoted strings inside it are checked.
     const words = literals.filter((literal) => /[A-Za-z]/.test(literal) && /\s/.test(literal));
     expect(words.filter((literal) => !allowed.includes(literal))).toEqual([]);
   });

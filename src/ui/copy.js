@@ -447,8 +447,8 @@ export const BRIDGE = {
   rank: (rank) => t('bridge.rank', { rank }),
   ranked: (total, gap, next) =>
     next
-      ? t('bridge.ranked', { total: formatScore(total), gap: formatScore(gap), next: teamUpper(next) })
-      : t('bridge.rankedTop', { total: formatScore(total) }),
+      ? t('bridge.ranked.next', { total: formatScore(total), gap: formatScore(gap), next: teamUpper(next) })
+      : t('bridge.ranked.top', { total: formatScore(total) }),
   unranked: t('bridge.unranked'),
   noTeam: [t('bridge.noTeam.0'), t('bridge.noTeam.1')],
   opens: (iso) => t('bridge.opens', { date: upper(formatDay(iso)) }),
@@ -552,26 +552,26 @@ export const teamsFootnote = () => t('teamsFootnote');
 
 // Plan 4: teams on screen. The icons' names for screen readers (src/ui/team-icons.js), by id.
 export const TEAM_ICON_NAMES = {
-  anchor: t('teamIcon.anchor'),
-  lighthouse: t('teamIcon.lighthouse'),
-  wave: t('teamIcon.wave'),
-  shell: t('teamIcon.shell'),
-  starfish: t('teamIcon.starfish'),
-  crab: t('teamIcon.crab'),
-  octopus: t('teamIcon.octopus'),
-  'whale-tail': t('teamIcon.whale-tail'),
-  dolphin: t('teamIcon.dolphin'),
-  turtle: t('teamIcon.turtle'),
-  seahorse: t('teamIcon.seahorse'),
-  jellyfish: t('teamIcon.jellyfish'),
-  submarine: t('teamIcon.submarine'),
-  'ship-wheel': t('teamIcon.ship-wheel'),
-  compass: t('teamIcon.compass'),
-  buoy: t('teamIcon.buoy'),
-  coral: t('teamIcon.coral'),
-  kelp: t('teamIcon.kelp'),
-  pearl: t('teamIcon.pearl'),
-  trident: t('teamIcon.trident'),
+  anchor: t('teamIconNames.anchor'),
+  lighthouse: t('teamIconNames.lighthouse'),
+  wave: t('teamIconNames.wave'),
+  shell: t('teamIconNames.shell'),
+  starfish: t('teamIconNames.starfish'),
+  crab: t('teamIconNames.crab'),
+  octopus: t('teamIconNames.octopus'),
+  'whale-tail': t('teamIconNames.whale-tail'),
+  dolphin: t('teamIconNames.dolphin'),
+  turtle: t('teamIconNames.turtle'),
+  seahorse: t('teamIconNames.seahorse'),
+  jellyfish: t('teamIconNames.jellyfish'),
+  submarine: t('teamIconNames.submarine'),
+  'ship-wheel': t('teamIconNames.ship-wheel'),
+  compass: t('teamIconNames.compass'),
+  buoy: t('teamIconNames.buoy'),
+  coral: t('teamIconNames.coral'),
+  kelp: t('teamIconNames.kelp'),
+  pearl: t('teamIconNames.pearl'),
+  trident: t('teamIconNames.trident'),
 };
 
 // "Los Gauchos (DM Argentina)", or the functional name alone while the team has no nickname.
@@ -695,7 +695,7 @@ export const TEAM_PAGE_COPY = {
 };
 export const nicknameHint = (min, max, name) => t('nicknameHint', { min, max, name });
 export const nicknameError = (min, max) => t('nicknameError', { min, max });
-export const membersCount = (members, max, finishers) => t('membersCount', { members, max, finishers });
+export const membersCount = (members, max, finishers) => t('membersCount', { members, max, count: finishers });
 export const teamBehindLine = (team) => {
   if (team.rank === null || team.rank === undefined) return t('teamBehindLine.noPoints');
   if (!team.behind?.team) return TEAM_PAGE_COPY.leading;
