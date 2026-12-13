@@ -57,19 +57,18 @@ export function joinOutcome(answer) {
 }
 
 // Where the first run goes after a join by an invite code (step 2 of an invitee). markedAtStart: the
-// mark as the first run began (the join itself marks the browser). note: the line step 3 shows;
-// keepCode: the code stays for a later title.
+// mark as the first run began (the join itself marks the browser). note: the line step 3 shows.
 export function afterJoin(outcome, { markedAtStart }) {
   switch (outcome) {
     case 'joined':
-      return { next: afterTeam({ marked: markedAtStart }), note: null, keepCode: false };
+      return { next: afterTeam({ marked: markedAtStart }), note: null };
     case 'in-team':
-      return { next: 'title', note: null, keepCode: false };
+      return { next: 'title', note: null };
     case 'full':
     case 'unknown':
-      return { next: 'team', note: outcome, keepCode: false };
+      return { next: 'team', note: outcome };
     case 'offline':
-      return { next: 'team', note: null, keepCode: true };
+      return { next: 'team', note: null };
     default:
       throw new Error(`Unknown join outcome: ${outcome}`);
   }

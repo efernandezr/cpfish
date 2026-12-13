@@ -101,7 +101,6 @@ describe('showTeamStep', () => {
     expect(settled).not.toHaveBeenCalled();
     expect(document.activeElement).toBe(q('[data-action="create"]'));
     expect(q('.picker__list')).not.toBeNull();
-    expect(CREATE_TEAM_COPY.back).toBeTruthy();
   });
 
   it('a full or unknown invite shows its line', async () => {

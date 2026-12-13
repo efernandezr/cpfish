@@ -136,7 +136,8 @@ export function createAccountForm({ api, config, supportEmail = null, view = 're
       // and the new password the player made up cleared.
       password.value = '';
       setView('login', { email: email.email() });
-      refuse('email', ACCOUNT_COPY.emailTaken);
+      // Guidance, not an error: the line shows under the email but the field stays valid.
+      errors.email.textContent = ACCOUNT_COPY.emailTaken;
       password.focus();
       return;
     }

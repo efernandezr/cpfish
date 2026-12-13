@@ -294,7 +294,7 @@ export default {
   'bridge.captain': 'CAP. {name}',
   'bridge.team': '{team} · POSIÇÃO {rank}',
   'bridge.rank': 'POSIÇÃO {rank}',
-  'bridge.ranked.next': 'TOTAL {total} · {gap} PARA {next}',
+  'bridge.ranked.next': 'TOTAL {total} · A {gap} DE {next}',
   'bridge.ranked.top': 'TOTAL {total} · EQUIPE LÍDER',
   'bridge.unranked': 'SEM PONTOS AINDA · MERGULHE',
   'bridge.noTeam.0': 'SEM EQUIPE',

@@ -56,6 +56,7 @@ describe('createAccountForm', () => {
     await flush();
     expect(views).toEqual(['register', 'login']);
     expect(q('[data-error="email"]').textContent).toBe('That email already has a player. Type its password to log in.');
+    expect(q('.email-field__input').getAttribute('aria-invalid')).not.toBe('true');
     expect(q('.email-field__input').value).toBe('ana.silva');
     expect(q('[type="submit"]').textContent).toBe(ACCOUNT_COPY.logIn);
     expect(q('[data-only="register"]').hidden).toBe(true);

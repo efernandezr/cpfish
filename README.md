@@ -44,17 +44,22 @@ second. The admin page stays English, and so do the quiz questions, news and
 video titles. The Spanish and Portuguese texts are drafts until a native reader
 checks them; Portuguese needs that read before any deploy.
 
-Every string lives in `src/ui/lang/` (`en.js`, `es.js`, `pt-BR.js`) and reaches
-the screens through `src/ui/copy.js`. A new player-facing string goes into all
-three dictionaries.
+All the text a player reads is kept in one folder, `src/ui/lang/`, with one
+file per language (`en.js`, `es.js`, `pt-BR.js`). The screens never hold their
+own wording: they ask `src/ui/copy.js`, which picks the line in the player's
+language. A new line of text goes into all three files. Spanish and Portuguese
+use the informal "you" (tú in Spanish, você in Brazilian Portuguese), the
+friendly form a teammate would use.
 
 A new player meets a guided first run after the loading screen: step 1 Welcome
 (language and Log in), step 2 You (name, email, password), step 3 Team (pick or
 create one) and step 4 How it works, then the first dive. A player who came by
-an invite link skips step 3 and joins the invited team right after the account.
+an invite link skips step 3 and joins the invited team right after the account;
+a full or unknown code lands on step 3 with a note saying so.
 A browser that has already seen a player with a team goes straight to the
 title. The Account card opens on Register for a browser that never held a
-player, and on Log in otherwise.
+player and never finished the first run, and on Log in otherwise (a browser
+that finished the first run opens Log in too).
 
 ## Hosting today
 

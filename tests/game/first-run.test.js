@@ -95,16 +95,16 @@ describe('first-run rules', () => {
   });
 
   it('afterJoin sends a joined player to step 4 unless the browser was marked', () => {
-    expect(afterJoin('joined', { markedAtStart: false })).toEqual({ next: 'howto', note: null, keepCode: false });
-    expect(afterJoin('joined', { markedAtStart: true })).toEqual({ next: 'title', note: null, keepCode: false });
+    expect(afterJoin('joined', { markedAtStart: false })).toEqual({ next: 'howto', note: null });
+    expect(afterJoin('joined', { markedAtStart: true })).toEqual({ next: 'title', note: null });
   });
 
   it("afterJoin sends a refused join to step 3 with the invite card's line", () => {
-    expect(afterJoin('full', { markedAtStart: false })).toEqual({ next: 'team', note: 'full', keepCode: false });
-    expect(afterJoin('unknown', { markedAtStart: false })).toEqual({ next: 'team', note: 'unknown', keepCode: false });
-    expect(afterJoin('in-team', { markedAtStart: false })).toEqual({ next: 'title', note: null, keepCode: false });
-    expect(afterJoin('offline', { markedAtStart: false })).toEqual({ next: 'team', note: null, keepCode: true });
-    expect(afterJoin('full', { markedAtStart: true })).toEqual({ next: 'team', note: 'full', keepCode: false });
+    expect(afterJoin('full', { markedAtStart: false })).toEqual({ next: 'team', note: 'full' });
+    expect(afterJoin('unknown', { markedAtStart: false })).toEqual({ next: 'team', note: 'unknown' });
+    expect(afterJoin('in-team', { markedAtStart: false })).toEqual({ next: 'title', note: null });
+    expect(afterJoin('offline', { markedAtStart: false })).toEqual({ next: 'team', note: null });
+    expect(afterJoin('full', { markedAtStart: true })).toEqual({ next: 'team', note: 'full' });
     expect(() => afterJoin('weird', { markedAtStart: false })).toThrow();
   });
 });
