@@ -23,6 +23,11 @@ describe('first-run rules', () => {
     expect(firstRunStart({ mode: 'out', hasTeam: false, marked: false, heldPlayer: false })).toBe('welcome');
   });
 
+  it('an unknown mode throws', () => {
+    expect(() => firstRunStart({ mode: 'weird', hasTeam: false, marked: false, heldPlayer: false })).toThrow();
+    expect(() => firstRunStart({ hasTeam: false, marked: false, heldPlayer: false })).toThrow();
+  });
+
   it('the server out of reach gives the title', () => {
     for (const f of flags) expect(firstRunStart({ mode: 'offline', hasTeam: false, ...f })).toBe('title');
   });
@@ -37,6 +42,8 @@ describe('first-run rules', () => {
     expect(afterAccount({ hasTeam: true, invite: 'in-team' })).toBe('invite-card');
     expect(afterAccount({ hasTeam: true, invite: 'member' })).toBe('invite-card');
     expect(afterAccount({ hasTeam: false, invite: 'join' })).toBe('join');
+    expect(afterAccount({ hasTeam: true, invite: 'full' })).toBe('invite-card');
+    expect(afterAccount({ hasTeam: true, invite: 'unknown' })).toBe('invite-card');
     for (const invite of ['full', 'unknown', null]) expect(afterAccount({ hasTeam: false, invite })).toBe('team');
   });
 

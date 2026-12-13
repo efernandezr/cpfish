@@ -42,6 +42,8 @@ export function createFirstRunShell(root, { doc = document } = {}) {
 
   function onKeydown(event) {
     if (event.code !== 'Escape' && event.key !== 'Escape') return;
+    // A card opened over the step (the invite card, Create a team) owns Escape while it is up.
+    if (root.querySelector(':scope > .card-backdrop')) return;
     event.stopPropagation();
     event.preventDefault();
     onEscape?.();

@@ -3761,6 +3761,7 @@ body {
   box-sizing: border-box;
   width: min(640px, 100%);
   max-height: 100%;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -3885,6 +3886,11 @@ body {
 .first-run__dot.is-current {
   background: var(--color-accent);
   border-color: var(--color-accent);
+}
+
+/* A card opened while the first run is up (the invite card, Create a team) paints above it. */
+.first-run ~ .card-backdrop {
+  z-index: 7;
 }
 
 @media (max-width: 720px) {

@@ -18,7 +18,7 @@ function open(current = 'en', invited = null) {
   root = document.createElement('div');
   document.body.append(root);
   shell = createFirstRunShell(root, { doc: document });
-  const pending = showWelcome(shell, { current, languages: config.languages.supported, invited, config, doc: document });
+  const pending = showWelcome(shell, { current, languages: config.languages, invited, config, doc: document });
   return pending;
 }
 
@@ -34,6 +34,8 @@ describe('showWelcome', () => {
     expect(buttons.map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'true', 'false']);
     expect(text()).toContain('1 of 4');
     expect(root.querySelector('.team-tile')).toBeNull();
+    expect(root.querySelector('.first-run__logo').getAttribute('src')).toBe(config.brand.gameLogo);
+    expect(root.querySelector('[role=dialog]').getAttribute('aria-labelledby')).toBe(root.querySelector('.first-run__lead').id);
   });
 
   it('Start is focused and resolves start', async () => {
@@ -76,6 +78,7 @@ describe('showWelcome', () => {
     const lead = [...root.querySelectorAll('.first-run__lead')];
     expect(lead[0].textContent).toBe(FIRST_RUN_COPY.welcome.invited(TEAM));
     expect(lead[1].textContent).toBe(FIRST_RUN_COPY.welcome.goal);
+    expect(root.querySelector('[role=dialog]').getAttribute('aria-labelledby')).toBe(`${lead[0].id} ${lead[1].id}`);
     expect(tile.compareDocumentPosition(root.querySelector('.first-run__languages')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 

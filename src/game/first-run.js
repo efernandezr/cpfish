@@ -6,6 +6,7 @@ export const FIRST_RUN_STEPS = { welcome: 1, you: 2, team: 3, howto: 4, total: 4
 // browser's first-run mark; heldPlayer: the browser once held a player (the cached `me`). The
 // session decides before the mark: a logged-in player with no team lands on step 3.
 export function firstRunStart({ mode, hasTeam, marked, heldPlayer }) {
+  if (!['in', 'out', 'offline'].includes(mode)) throw new Error(`Unknown account mode: ${mode}`);
   if (mode === 'offline') return 'title';
   if (mode === 'in') return hasTeam ? 'title' : 'team';
   return marked || heldPlayer ? 'title' : 'welcome';

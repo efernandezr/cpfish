@@ -9,8 +9,9 @@ let welcomeCount = 0;
 // invite (invited: the preview's team) the team's tile and name sit above the goal. Resolves
 // { action: 'start' }, { action: 'login' } or { action: 'language', code } (a different language;
 // the caller switches it, which reloads). The current language resolves nothing. Escape is
-// ignored (the shell gets no handler). logoUrl is the title's logo art, when the caller has it.
-export function showWelcome(shell, { current, languages, invited = null, config, logoUrl = null, doc = document }) {
+// ignored (the shell gets no handler). languages: config.languages (its supported list, in order).
+// logoUrl defaults to the game's name art, the one the title screen shows.
+export function showWelcome(shell, { current, languages, invited = null, config, logoUrl = config.brand.gameLogo, doc = document }) {
   return new Promise((resolve) => {
     welcomeCount += 1;
     const id = `first-run-welcome-${welcomeCount}`;
@@ -50,7 +51,7 @@ export function showWelcome(shell, { current, languages, invited = null, config,
     label.id = `${id}-language`;
     label.textContent = FIRST_RUN_COPY.welcome.language;
     group.setAttribute('aria-labelledby', label.id);
-    for (const code of languages) {
+    for (const code of languages.supported) {
       const button = doc.createElement('button');
       button.type = 'button';
       button.className = 'first-run__language';
@@ -90,6 +91,6 @@ export function showWelcome(shell, { current, languages, invited = null, config,
       resolve(result);
     }
 
-    shell.show({ step: FIRST_RUN_STEPS.welcome, node, focus: start, labelledBy: `${id}-goal`, onEscape: null });
+    shell.show({ step: FIRST_RUN_STEPS.welcome, node, focus: start, labelledBy: invited ? `${id}-lead ${id}-goal` : `${id}-goal`, onEscape: null });
   });
 }

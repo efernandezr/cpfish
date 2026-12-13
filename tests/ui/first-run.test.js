@@ -86,6 +86,20 @@ describe('the first-run shell', () => {
     expect(atWindow).not.toHaveBeenCalled();
   });
 
+  it('a card opened over the step gets Escape first and the step does not go back', async () => {
+    const onEscape = vi.fn();
+    make().show(step({ onEscape }));
+    const { showCard } = await import('../../src/ui/cards.js');
+    const closed = showCard(root, { title: 'Card', lines: ['x'], buttons: [{ id: 'ok', label: 'OK' }] }, { closeOnEscape: true });
+    expect(root.querySelector('.first-run ~ .card-backdrop')).not.toBeNull();
+    press();
+    await expect(closed).resolves.toBe('ok');
+    expect(root.querySelector('.card-backdrop')).toBeNull();
+    expect(onEscape).not.toHaveBeenCalled();
+    press();
+    expect(onEscape).toHaveBeenCalledTimes(1);
+  });
+
   it('close removes the layer and its listener', () => {
     const onEscape = vi.fn();
     const s = make();
