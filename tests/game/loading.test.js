@@ -47,5 +47,6 @@ describe('loadingAfter', () => {
     expect(loadingAfter(loading, true)).toEqual({ ...loading, minSec: 0 });
     expect(loadingAfter(loading, false)).toBe(loading);
     expect(loadingDone(0, true, loadingAfter(loading, true))).toBe(true);
+    expect(Number.isFinite(loadingProgress(0, false, loadingAfter(loading, true)))).toBe(true);
   });
 });

@@ -57,4 +57,50 @@ describe('createLanguagePill', () => {
     expect(list.hidden).toBe(true);
     expect(seen).not.toHaveBeenCalled();
   });
+
+  it('closes on a pointerdown outside, not inside', () => {
+    const { button, list } = make('en');
+    button.click();
+    list.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    expect(list.hidden).toBe(false);
+    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    expect(list.hidden).toBe(true);
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('closes when focus leaves the pill, and removes its listeners on destroy', () => {
+    const { pill, button, list } = make('en');
+    button.click();
+    list.querySelector('[data-code="es"]').dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: document.body }));
+    expect(list.hidden).toBe(true);
+    button.click();
+    const remove = vi.spyOn(document, 'removeEventListener');
+    pill.destroy();
+    expect(remove).toHaveBeenCalledWith('pointerdown', expect.any(Function), true);
+    remove.mockRestore();
+  });
+
+  it('uses aria-expanded with aria-controls and no aria-haspopup', () => {
+    const { button, list } = make('en');
+    expect(button.getAttribute('aria-controls')).toBe(list.id);
+    expect(button.hasAttribute('aria-haspopup')).toBe(false);
+  });
+
+  it('keeps Enter inside the pill, leaves Tab alone, and lets Escape through while closed', () => {
+    const { button, list } = make('en');
+    const seen = vi.fn();
+    document.addEventListener('keydown', seen);
+    button.click();
+    const option = list.querySelector('[data-code="es"]');
+    option.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true, cancelable: true }));
+    expect(seen).not.toHaveBeenCalled();
+    const tab = new KeyboardEvent('keydown', { key: 'Tab', code: 'Tab', bubbles: true, cancelable: true });
+    option.dispatchEvent(tab);
+    expect(tab.defaultPrevented).toBe(false);
+    button.click();
+    expect(list.hidden).toBe(true);
+    button.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true }));
+    expect(seen).toHaveBeenCalledTimes(1);
+    document.removeEventListener('keydown', seen);
+  });
 });

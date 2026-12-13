@@ -20,7 +20,10 @@ describe('switchLanguage', () => {
   it('still reloads when storage refuses', () => {
     const location = where();
     switchLanguage('es', { storage: refusingStorage, session: refusingStorage, location, languages });
-    expect(location.replace).toHaveBeenCalledWith('/?debug#x');
+    expect(location.replace).toHaveBeenCalledWith('/?debug&lang=es#x');
+    const bare = where('', '');
+    switchLanguage('pt-BR', { storage: refusingStorage, session: null, location: bare, languages });
+    expect(bare.replace).toHaveBeenCalledWith('/?lang=pt-BR');
   });
 
   it('leaves the other sessionStorage keys alone', () => {
