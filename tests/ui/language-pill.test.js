@@ -2,9 +2,13 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { config } from '../../shared/config.js';
 import { createLanguagePill } from '../../src/ui/language-pill.js';
+import { setLanguage, DICTIONARIES } from '../../src/ui/lang/index.js';
 
 let host;
-afterEach(() => host?.remove());
+afterEach(() => {
+  host?.remove();
+  setLanguage('en');
+});
 
 function make(current = 'en') {
   host = document.createElement('div');
@@ -36,6 +40,27 @@ describe('createLanguagePill', () => {
     list.querySelector('[data-code="es"]').click();
     expect(onPick).toHaveBeenCalledTimes(1);
     expect(onPick).toHaveBeenCalledWith('es');
+    expect(list.hidden).toBe(true);
+  });
+
+  it('a pick keeps the focus on the pill', () => {
+    const { button, list } = make('en');
+    button.click();
+    list.querySelector('[data-code="es"]').click();
+    expect(document.activeElement).toBe(button);
+  });
+
+  it('update redraws the name, the labels and the current mark for a new language', () => {
+    const { pill, button, list } = make('en');
+    setLanguage('es');
+    pill.update('es');
+    expect(button.textContent).toBe('Español');
+    expect(button.getAttribute('aria-label')).toBe(DICTIONARIES.es['language.pill'].replace('{name}', 'Español'));
+    expect(list.getAttribute('aria-label')).toBe(DICTIONARIES.es['language.label']);
+    const options = [...list.querySelectorAll('.language__option')];
+    expect(options.map((o) => o.hasAttribute('aria-current'))).toEqual([false, true, false]);
+    button.click();
+    list.querySelector('[data-code="es"]').click();
     expect(list.hidden).toBe(true);
   });
 

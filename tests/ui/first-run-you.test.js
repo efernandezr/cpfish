@@ -4,6 +4,7 @@ import { config } from '../../shared/config.js';
 import { createFirstRunShell } from '../../src/ui/first-run.js';
 import { showYou } from '../../src/ui/first-run-you.js';
 import { ACCOUNT_COPY, FIRST_RUN_COPY } from '../../src/ui/copy.js';
+import { setLanguage, DICTIONARIES } from '../../src/ui/lang/index.js';
 
 const domain = config.accounts.allowedDomains[0];
 const PLAYER = { id: 'p1', name: 'Ana Silva', email: `ana.silva@${domain}`, role: 'player', hidden: false };
@@ -13,6 +14,7 @@ let shell;
 afterEach(() => {
   shell?.close();
   root?.remove();
+  setLanguage('en');
 });
 
 function open(options = {}, answer = { status: 201, body: { player: PLAYER } }) {
@@ -78,5 +80,30 @@ describe('showYou', () => {
     expect(q('input[name="name"]').value).toBe('Ana Silva');
     expect(q('.email-field__input').value).toBe('ana.silva');
     expect(q('input[name="password"]').value).toBe('');
+  });
+});
+
+describe('showYou, a language change', () => {
+  it('redraws the words in place and keeps the typed values, the error and the focus', async () => {
+    const { api } = open();
+    fill({ local: 'ana.silva', password: 'short', name: 'Ana Silva' });
+    q('[type="submit"]').click();
+    await Promise.resolve();
+    expect(api.register).not.toHaveBeenCalled();
+    const password = q('input[name="password"]');
+    expect(document.activeElement).toBe(password);
+    setLanguage('es');
+    const es = DICTIONARIES.es;
+    expect(q('.first-run__title').textContent).toBe(es['account.title']);
+    expect(q('[data-action="back"]').textContent).toBe(es['account.back']);
+    expect(q('.first-run__already').textContent).toBe(`${es['firstRun.you.already']} ${es['firstRun.you.logIn']}`);
+    expect(q('label[for$="-name"]').textContent).toBe(es['account.nameLabel']);
+    expect(q('[type="submit"]').textContent).toBe(ACCOUNT_COPY.continue);
+    expect(q('[data-error="password"]').textContent).toBe(DICTIONARIES.es.accountPasswordError.replace('{min}', String(config.accounts.passwordMin)).replace('{max}', String(config.accounts.passwordMax)));
+    expect(q('input[name="name"]').value).toBe('Ana Silva');
+    expect(q('.email-field__input').value).toBe('ana.silva');
+    expect(password.value).toBe('short');
+    expect(document.activeElement).toBe(password);
+    expect(root.textContent).toContain(FIRST_RUN_COPY.progress(2, 4));
   });
 });

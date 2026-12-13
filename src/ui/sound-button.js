@@ -14,7 +14,8 @@ import { ensureCorner } from './corner.js';
 // screen readers. On a browser's first visit a tag under the pill points at it for audio.nudgeMs or
 // until the first change; audio.nudgeKey marks it seen. The choice is kept in localStorage
 // (src/game/sound-mode.js, which also migrates the Plan 2b mute key); a browser that refuses
-// storage just forgets it.
+// storage just forgets it. relabel() redraws the words in the language in force, mode and nudge
+// kept (a language change, Task 11b).
 
 function browserStorage() {
   try {
@@ -125,6 +126,11 @@ export function createSoundButton(
 
   return {
     element: button,
+    relabel() {
+      nudge.textContent = SOUND_COPY.nudge;
+      show();
+      if (chip.classList.contains('is-shown')) chip.textContent = SOUND_COPY.names[mode];
+    },
     mode: () => mode,
     setMode,
     cycle,

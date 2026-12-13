@@ -4,7 +4,9 @@ import { LANGUAGE_COPY } from './copy.js';
 // of the supported languages (config order, the current one marked aria-current). A pick of
 // another language calls onPick(code) once; the current one or Escape just closes the list.
 // Escape stops here, so it never reaches the title's or a card's own key handling. Language names
-// are literal, the same in every language (no flags).
+// are literal, the same in every language (no flags). A pick keeps the focus on the pill's button
+// (the language changes live, Task 11b); update(code) redraws the pill for the language in force,
+// called by the screen that owns it.
 export function createLanguagePill(container, { current, languages, onPick, doc = document }) {
   const listId = `language-list-${(createLanguagePill.count = (createLanguagePill.count ?? 0) + 1)}`;
   const element = doc.createElement('div');
@@ -13,15 +15,12 @@ export function createLanguagePill(container, { current, languages, onPick, doc 
   const button = doc.createElement('button');
   button.type = 'button';
   button.className = 'language__button';
-  button.textContent = LANGUAGE_COPY.names[current] ?? current;
-  button.setAttribute('aria-label', LANGUAGE_COPY.pill(LANGUAGE_COPY.names[current] ?? current));
   button.setAttribute('aria-controls', listId);
   button.setAttribute('aria-expanded', 'false');
 
   const list = doc.createElement('div');
   list.className = 'language__list';
   list.setAttribute('role', 'group');
-  list.setAttribute('aria-label', LANGUAGE_COPY.label);
   list.id = listId;
   list.hidden = true;
   for (const code of languages) {
@@ -30,13 +29,26 @@ export function createLanguagePill(container, { current, languages, onPick, doc 
     option.className = 'language__option';
     option.dataset.code = code;
     option.textContent = LANGUAGE_COPY.names[code] ?? code;
-    if (code === current) option.setAttribute('aria-current', 'true');
     option.addEventListener('click', () => {
-      close();
-      if (code !== current) onPick(code);
+      const other = code !== current;
+      close({ refocus: other });
+      if (other) onPick(code);
     });
     list.append(option);
   }
+
+  function update(code) {
+    current = code;
+    const name = LANGUAGE_COPY.names[current] ?? current;
+    button.textContent = name;
+    button.setAttribute('aria-label', LANGUAGE_COPY.pill(name));
+    list.setAttribute('aria-label', LANGUAGE_COPY.label);
+    for (const option of list.children) {
+      if (option.dataset.code === current) option.setAttribute('aria-current', 'true');
+      else option.removeAttribute('aria-current');
+    }
+  }
+  update(current);
 
   function open() {
     list.hidden = false;
@@ -81,6 +93,7 @@ export function createLanguagePill(container, { current, languages, onPick, doc 
   container.append(element);
   return {
     element,
+    update,
     destroy() {
       close();
       element.remove();

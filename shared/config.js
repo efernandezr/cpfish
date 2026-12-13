@@ -40,7 +40,9 @@ export const config = {
     aliases: { pt: 'pt-BR' },
     englishOnlyPaths: ['/admin.html'],
     storageKey: 'deep-harvest-lang',
-    reloadKey: 'deep-harvest-lang-reload',
+    // A language change redraws in place (Task 11b): the first-run card flips over this long
+    // (none under reduced motion).
+    flipMs: 250,
     numberLocales: { en: 'en-US', es: 'es', 'pt-BR': 'pt-BR' },
     dateLocales: { en: 'en-GB', es: 'es', 'pt-BR': 'pt-BR' },
   },

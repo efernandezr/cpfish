@@ -16,6 +16,9 @@ import { teamDisplayName, teamSubName, teamNameKey } from '../../shared/team-rul
 // puts teams with room first, the fullest first (orderTeams). membersText(members, max) words the
 // members cell. note: a line under the list on the first load. foot is the row a wrapper adds its
 // own buttons to (the card's Back). teams: config.teams; maxMembers: the settings' cap from `me`.
+// relabel(words) redraws every word in the language in force from the rows it has, the search kept
+// and no new request; words: the wrapper's searchPlaceholder, createPrompt and createLabel, read
+// again (a language change, Task 11b). Without them the list's own defaults apply.
 export function createTeamList({
   api,
   teams,
@@ -23,9 +26,9 @@ export function createTeamList({
   finished = true,
   order = 'name',
   membersText = pickMembers,
-  searchPlaceholder = PICK_COPY.searchPlaceholder,
+  searchPlaceholder = null,
   createPrompt = '',
-  createLabel = PICK_COPY.create,
+  createLabel = null,
   showCount = true,
   note = '',
   onJoined,
@@ -46,30 +49,29 @@ export function createTeamList({
       <span class="picker__count"></span>
     </div>`;
   const searchBox = element.querySelector('.picker__search');
-  searchBox.querySelector('span').textContent = PICK_COPY.searchLabel;
   const search = searchBox.querySelector('input');
-  search.placeholder = searchPlaceholder;
   const heads = element.querySelectorAll('.picker__head span');
-  heads[1].textContent = PICK_COPY.team;
-  heads[2].textContent = PICK_COPY.members;
-  if (finished) heads[3].textContent = PICK_COPY.finished;
   const list = element.querySelector('.picker__list');
   const status = element.querySelector('.picker__status');
   const foot = element.querySelector('.picker__foot');
   const count = element.querySelector('.picker__count');
   const prompt = element.querySelector('.picker__prompt');
-  prompt.textContent = createPrompt;
-  prompt.hidden = !createPrompt;
   count.hidden = !showCount;
   const create = element.querySelector('[data-action="create"]');
-  create.textContent = createLabel;
 
   let rows = [];
+  let loaded = false;
   let joining = false;
   let firstNote = note;
+  // What the status line says, as a function that words it, so relabel can say it again.
+  let statusWords = null;
+  let statusRetry = false;
+  let words = { searchPlaceholder, createPrompt, createLabel };
 
-  function message(text, withRetry = false) {
-    status.textContent = text;
+  function message(read, withRetry = false) {
+    statusWords = read;
+    statusRetry = withRetry;
+    status.textContent = read();
     if (withRetry) {
       const retry = doc.createElement('button');
       retry.type = 'button';
@@ -121,24 +123,52 @@ export function createTeamList({
     const shown = query ? rows.filter((entry) => `${teamNameKey(entry.nickname ?? '')} ${teamNameKey(entry.name)}`.includes(query)) : rows;
     list.replaceChildren(...shown.map(row));
     count.textContent = pickCount(rows.length);
-    if (rows.length === 0) message(PICK_COPY.empty);
-    else if (shown.length === 0) message(PICK_COPY.noMatch);
+    if (rows.length === 0) message(() => PICK_COPY.empty);
+    else if (shown.length === 0) message(() => PICK_COPY.noMatch);
   }
 
-  async function load(line = '') {
-    message(PICK_COPY.loading);
+  function clearStatus() {
+    statusWords = null;
+    status.textContent = '';
+  }
+
+  // filled: the line that a team filled up meanwhile (a reload after a refused Join).
+  async function load({ filled = false } = {}) {
+    message(() => PICK_COPY.loading);
     const answer = await api.teams();
     if (!element.isConnected) return;
     if (answer.status !== 200 || !Array.isArray(answer.body?.rows)) {
       list.replaceChildren();
-      return message(PICK_COPY.offline, true);
+      loaded = false;
+      return message(() => PICK_COPY.offline, true);
     }
     rows = order === 'room-first' ? orderTeams(answer.body.rows) : answer.body.rows;
+    loaded = true;
     searchBox.hidden = rows.length <= teams.listSearchFrom;
-    status.textContent = line || firstNote;
+    const noteNow = firstNote;
+    if (filled) message(() => PICK_COPY.filled);
+    else if (noteNow) message(() => noteNow);
+    else clearStatus();
     firstNote = '';
     render();
   }
+
+  function relabel(next = {}) {
+    words = { ...words, ...next };
+    searchBox.querySelector('span').textContent = PICK_COPY.searchLabel;
+    search.placeholder = words.searchPlaceholder ?? PICK_COPY.searchPlaceholder;
+    heads[1].textContent = PICK_COPY.team;
+    heads[2].textContent = PICK_COPY.members;
+    if (finished) heads[3].textContent = PICK_COPY.finished;
+    prompt.textContent = words.createPrompt;
+    prompt.hidden = !words.createPrompt;
+    create.textContent = words.createLabel ?? PICK_COPY.create;
+    const keep = statusWords;
+    const retry = statusRetry;
+    if (loaded) render();
+    if (keep) message(keep, retry);
+  }
+  relabel();
 
   async function choose(entry) {
     if (joining) return;
@@ -148,12 +178,12 @@ export function createTeamList({
     if (!element.isConnected) return;
     if (answer.status === 200 && answer.body?.team) return onJoined({ team: answer.body.team });
     if (answer.body?.error === 'in-team') return onJoined({ team: null });
-    if (answer.body?.error === 'full' || answer.body?.error === 'team') return load(PICK_COPY.filled);
-    return message(PICK_COPY.offline, true);
+    if (answer.body?.error === 'full' || answer.body?.error === 'team') return load({ filled: true });
+    return message(() => PICK_COPY.offline, true);
   }
 
   search.addEventListener('input', () => {
-    status.textContent = '';
+    clearStatus();
     render();
   });
   create.addEventListener('click', () => {
@@ -164,7 +194,8 @@ export function createTeamList({
     element,
     foot,
     create,
-    load,
+    load: () => load(),
+    relabel,
     // The search box when it is shown, else the first Join that works, else Create.
     focus() {
       if (!searchBox.hidden) search.focus();

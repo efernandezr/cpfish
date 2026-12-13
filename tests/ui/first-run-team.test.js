@@ -4,6 +4,7 @@ import { config } from '../../shared/config.js';
 import { createFirstRunShell } from '../../src/ui/first-run.js';
 import { showTeamStep } from '../../src/ui/first-run-team.js';
 import { FIRST_RUN_COPY, INVITE_COPY } from '../../src/ui/copy.js';
+import { setLanguage, DICTIONARIES } from '../../src/ui/lang/index.js';
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 const team = (id, name, nickname, extra = {}) => ({ id, name, nickname, icon: 'compass', color: '#eb8200', members: 7, finishers: 2, full: false, ...extra });
@@ -14,6 +15,7 @@ let shell;
 afterEach(() => {
   shell?.close();
   root?.remove();
+  setLanguage('en');
 });
 
 function open(options = {}, rows = ROWS) {
@@ -130,5 +132,31 @@ describe('showTeamStep', () => {
     await flush();
     document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', key: 'Escape' }));
     await expect(second.pending).resolves.toEqual({ back: true });
+  });
+});
+
+describe('showTeamStep, a language change', () => {
+  it('redraws the words and the rows in place, keeps the search and asks the server nothing new', async () => {
+    const many = Array.from({ length: config.teams.listSearchFrom + 2 }, (_, n) => team(`t${n}`, `Team ${n}`, n === 3 ? 'Basel Gang' : null, { members: n % 5 }));
+    const { api } = open({ note: 'full' }, many);
+    await flush();
+    const search = q('.picker__search input');
+    search.value = 'basel';
+    search.dispatchEvent(new Event('input'));
+    expect(root.querySelectorAll('.picker__row')).toHaveLength(1);
+    setLanguage('es');
+    const es = DICTIONARIES.es;
+    expect(q('.first-run__title').textContent).toBe(es['firstRun.team.title']);
+    expect(q('.first-run__lede').textContent).toBe(es['firstRun.team.lede']);
+    expect(q('.first-run__note').textContent).toBe(es['invite.full']);
+    expect(q('[data-action="create"]').textContent).toBe(es['firstRun.team.create']);
+    expect(q('.picker__prompt').textContent).toBe(es['firstRun.team.notHere']);
+    expect(search.placeholder).toBe(es['firstRun.team.search']);
+    expect(q('.first-run__back').textContent).toBe(es['firstRun.team.back']);
+    expect(search.value).toBe('basel');
+    expect(root.querySelectorAll('.picker__row')).toHaveLength(1);
+    expect(q('.picker__join').textContent).toBe(es['pick.join']);
+    expect(q('.picker__num').textContent).toBe(INVITE_COPY.members(3, 20));
+    expect(api.teams).toHaveBeenCalledTimes(1);
   });
 });

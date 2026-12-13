@@ -100,17 +100,6 @@ export function clearInvite(storage, key) {
   }
 }
 
-// The one-load flag a language change leaves in sessionStorage: true once, then gone.
-export function takeReloadFlag(session, key) {
-  try {
-    const set = session?.getItem(key) != null;
-    if (set) session.removeItem(key);
-    return set;
-  } catch {
-    return false;
-  }
-}
-
 // The first-run mark (onboarding spec section 4.1): written when the first run ends, or when a
 // player with a team is seen, so the guided steps never come back to a browser that has played.
 export function loadFirstRunMark(storage, key) {

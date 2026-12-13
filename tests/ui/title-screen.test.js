@@ -2,7 +2,8 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { config } from '../../shared/config.js';
 import { showTitleScreen } from '../../src/ui/title-screen.js';
-import { TITLE_COPY, BRIDGE, opensOnLine, closedOnLine, SHARE_COPY } from '../../src/ui/copy.js';
+import { TITLE_COPY, BRIDGE, TITLE_BOARD_COPY, opensOnLine, closedOnLine, SHARE_COPY } from '../../src/ui/copy.js';
+import { setLanguage, DICTIONARIES } from '../../src/ui/lang/index.js';
 
 let root;
 
@@ -11,7 +12,10 @@ beforeEach(() => {
   document.body.append(root);
 });
 
-afterEach(() => root.remove());
+afterEach(() => {
+  root.remove();
+  setLanguage('en');
+});
 
 const key = (type, code) => document.dispatchEvent(new KeyboardEvent(type, { code, cancelable: true }));
 const press = (code) => {
@@ -361,5 +365,52 @@ describe('showTitleScreen', () => {
   it('shows no pill without the option', () => {
     open();
     expect(root.querySelector('.language')).toBeNull();
+  });
+
+  it('a language change redraws the words in place and keeps the cursor, the board rows and the focus on the pill', async () => {
+    const es = DICTIONARIES.es;
+    const load = vi.fn(async (view) => ({ status: 200, body: view === 'teams' ? { rows: [{ ...GAUCHOS, rank: 1 }] } : { rows: [{ rank: 1, name: 'Ana Silva', team: GAUCHOS, bestScore: 6450 }], finishedDives: 3, you: null } }));
+    const run = open({
+      account: { mode: 'in', me: ME },
+      now: NOW,
+      notice: () => (TITLE_COPY.start === es['title.start'] ? 'aviso' : 'notice'),
+      greeting: () => TITLE_COPY.menuLabel,
+      board: { load },
+      language: { current: 'en', onPick: (code) => setLanguage(code) },
+    });
+    await flush();
+    press('ArrowRight');
+    expect(current()).toBe('howto');
+    expect(root.querySelector('.title-screen__notice').textContent).toBe('notice');
+    const pill = root.querySelector('.corner > .language');
+    pill.querySelector('.language__button').click();
+    pill.querySelector('[data-code="es"]').click();
+    const labels = [...root.querySelectorAll('.title-screen__label')].map((label) => label.textContent);
+    expect(labels).toEqual([es['title.start'], es['title.howTo'], es['title.leaderboard'], es['title.share']]);
+    expect(current()).toBe('howto');
+    expect(root.querySelector('[role="menu"]').getAttribute('aria-label')).toBe(es['title.menuLabel']);
+    expect(root.querySelector('.title-screen__notice').textContent).toBe('aviso');
+    expect(root.querySelector('.title-screen__greeting').textContent).toBe(es['title.menuLabel']);
+    expect(bridgeText('.bridge__label')).toBe(es['bridge.label']);
+    expect(bridgeText('.bridge__status-word')).toBe(BRIDGE.status.online);
+    expect(root.querySelector('.title-board h2').textContent).toBe(TITLE_BOARD_COPY.title);
+    expect(TITLE_BOARD_COPY.title).toBe(es['titleBoard.title']);
+    // The rows already loaded, drawn again with Spanish numbers.
+    expect(root.querySelector('.title-board').textContent).toContain('25.600');
+    expect(root.querySelector('.title-board').textContent).toContain('6.450');
+    expect(load).toHaveBeenCalledTimes(2);
+    expect(pill.querySelector('.language__button').textContent).toBe('Español');
+    expect(document.activeElement).toBe(pill.querySelector('.language__button'));
+    expect(run.settled()).toBeNull();
+  });
+
+  it('stops listening once it closes', async () => {
+    const greeting = vi.fn(() => 'Hi');
+    const run = open({ greeting, language: { current: 'en', onPick: vi.fn() } });
+    expect(greeting).toHaveBeenCalledTimes(1);
+    item('start').click();
+    await run.promise;
+    setLanguage('es');
+    expect(greeting).toHaveBeenCalledTimes(1);
   });
 });

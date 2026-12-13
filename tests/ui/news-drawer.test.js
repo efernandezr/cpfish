@@ -2,6 +2,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { createNewsDrawer } from '../../src/ui/news-drawer.js';
 import { NEWS_COPY } from '../../src/ui/copy.js';
+import { setLanguage, DICTIONARIES } from '../../src/ui/lang/index.js';
 import { fakeStorage } from '../net/fake-storage.js';
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -17,7 +18,10 @@ beforeEach(() => {
   document.body.append(root);
   window.innerWidth = 1440;
 });
-afterEach(() => root.remove());
+afterEach(() => {
+  root.remove();
+  setLanguage('en');
+});
 
 function drawer({ seen = null, rows = ROWS, reducedMotion = false } = {}) {
   const storage = fakeStorage(seen === null ? {} : { news: String(seen) });
@@ -145,19 +149,34 @@ describe('createNewsDrawer', () => {
   it('shows the in-English line only when the copy has one', () => {
     expect(NEWS_COPY.inEnglish).toBe('');
     drawer();
-    expect(root.querySelector('.news-drawer__english')).toBeNull();
+    expect(root.querySelector('.news-drawer__english').hidden).toBe(true);
     root.replaceChildren();
-    const before = NEWS_COPY.inEnglish;
-    NEWS_COPY.inEnglish = 'Las noticias están en inglés.';
-    try {
-      drawer();
-      const lines = root.querySelectorAll('.news-drawer__english');
-      expect(lines.length).toBe(1);
-      expect(lines[0].textContent).toBe('Las noticias están en inglés.');
-      expect(root.querySelector('.news-drawer__head').nextElementSibling).toBe(lines[0]);
-    } finally {
-      NEWS_COPY.inEnglish = before;
-    }
+    setLanguage('es');
+    drawer();
+    const lines = root.querySelectorAll('.news-drawer__english');
+    expect(lines.length).toBe(1);
+    expect(lines[0].hidden).toBe(false);
+    expect(lines[0].textContent).toBe(DICTIONARIES.es['news.inEnglish']);
+    expect(root.querySelector('.news-drawer__head').nextElementSibling).toBe(lines[0]);
+  });
+
+  it('a language change redraws the tab, the drawer and its open list with no new request', async () => {
+    const { news, load } = drawer({ seen: 1 });
+    news.show('panel', 3);
+    tab().click();
+    await flush();
+    setLanguage('es');
+    news.relabel();
+    const es = DICTIONARIES.es;
+    expect(root.querySelector('.news-tab__word').textContent).toBe(es['news.tab']);
+    expect(root.querySelector('.news-drawer h2').textContent).toBe(es['news.title']);
+    expect(root.querySelector('.news-drawer').getAttribute('aria-label')).toBe(es['news.title']);
+    expect(root.querySelector('.news-drawer__english').hidden).toBe(false);
+    expect(root.querySelector('.news-drawer__new').textContent).toBe(es['news.fresh']);
+    expect(root.querySelector('.news-drawer__meta').textContent).toContain(new Date(ROWS[0].publishedAt).toLocaleDateString('es', { day: 'numeric', month: 'short' }));
+    expect(root.querySelectorAll('.news-drawer__text')).toHaveLength(2);
+    expect(news.isOpen()).toBe(true);
+    expect(load).toHaveBeenCalledTimes(1);
   });
 
   it('marks the news items as English for screen readers', async () => {

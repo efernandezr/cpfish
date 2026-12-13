@@ -1,34 +1,58 @@
-import { describe, it, expect, vi } from 'vitest';
+// @vitest-environment jsdom
+import { afterEach, describe, it, expect, vi } from 'vitest';
 import { config } from '../../shared/config.js';
 import { switchLanguage } from '../../src/ui/language-switch.js';
+import { language, onLanguageChange, setLanguage } from '../../src/ui/lang/index.js';
+import { TITLE_COPY } from '../../src/ui/copy.js';
 import { fakeStorage, refusingStorage } from '../net/fake-storage.js';
 
 const languages = config.languages;
-const where = (search = '?lang=es&debug', hash = '#x') => ({ pathname: '/', search, hash, replace: vi.fn() });
+const where = (search = '?lang=es&debug', hash = '#x') => ({ pathname: '/', search, hash, replace: vi.fn(), reload: vi.fn() });
+const fakeHistory = () => ({ state: { kept: true }, replaceState: vi.fn() });
+
+afterEach(() => {
+  setLanguage('en');
+  document.documentElement.lang = 'en';
+});
 
 describe('switchLanguage', () => {
-  it('stores the choice, flags the reload and drops lang from the address', () => {
+  it('stores the choice, sets <html lang>, switches live and drops lang from the address without a reload', () => {
     const storage = fakeStorage();
-    const session = fakeStorage();
     const location = where();
-    switchLanguage('pt-BR', { storage, session, location, languages });
+    const history = fakeHistory();
+    const heard = vi.fn();
+    const off = onLanguageChange(heard);
+    expect(switchLanguage('pt-BR', { storage, location, history, doc: document, languages })).toBe('pt-BR');
+    off();
     expect(storage.getItem(languages.storageKey)).toBe('pt-BR');
-    expect(session.getItem(languages.reloadKey)).toBe('1');
-    expect(location.replace).toHaveBeenCalledWith('/?debug#x');
+    expect(document.documentElement.lang).toBe('pt-BR');
+    expect(language).toBe('pt-BR');
+    expect(heard).toHaveBeenCalledWith('pt-BR');
+    expect(TITLE_COPY.start).not.toBe('START DIVE');
+    expect(history.replaceState).toHaveBeenCalledWith({ kept: true }, '', '/?debug#x');
+    expect(location.replace).not.toHaveBeenCalled();
+    expect(location.reload).not.toHaveBeenCalled();
   });
 
-  it('still reloads when storage refuses', () => {
+  it('leaves the address alone when it holds no lang', () => {
+    const history = fakeHistory();
+    switchLanguage('es', { storage: fakeStorage(), location: where('?debug', ''), history, doc: document, languages });
+    expect(history.replaceState).not.toHaveBeenCalled();
+    switchLanguage('en', { storage: fakeStorage(), location: where('', ''), history, doc: document, languages });
+    expect(history.replaceState).not.toHaveBeenCalled();
+  });
+
+  it('when storage refuses, puts ?lang= in the address in place, so a later reload keeps the language', () => {
     const location = where();
-    switchLanguage('es', { storage: refusingStorage, session: refusingStorage, location, languages });
-    expect(location.replace).toHaveBeenCalledWith('/?debug&lang=es#x');
+    const history = fakeHistory();
+    switchLanguage('es', { storage: refusingStorage, location, history, doc: document, languages });
+    expect(history.replaceState).toHaveBeenCalledWith({ kept: true }, '', '/?debug&lang=es#x');
+    expect(language).toBe('es');
     const bare = where('', '');
-    switchLanguage('pt-BR', { storage: refusingStorage, session: null, location: bare, languages });
-    expect(bare.replace).toHaveBeenCalledWith('/?lang=pt-BR');
-  });
-
-  it('leaves the other sessionStorage keys alone', () => {
-    const session = fakeStorage({ 'deep-harvest-join': 'K7QM2P' });
-    switchLanguage('es', { storage: fakeStorage(), session, location: where(), languages });
-    expect(session.getItem('deep-harvest-join')).toBe('K7QM2P');
+    const other = fakeHistory();
+    switchLanguage('pt-BR', { storage: refusingStorage, location: bare, history: other, doc: document, languages });
+    expect(other.replaceState).toHaveBeenCalledWith({ kept: true }, '', '/?lang=pt-BR');
+    expect(location.replace).not.toHaveBeenCalled();
+    expect(bare.replace).not.toHaveBeenCalled();
   });
 });

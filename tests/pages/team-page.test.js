@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { config } from '../../shared/config.js';
 import { mountTeamPage } from '../../src/pages/team-page.js';
 import { TEAM_PAGE_COPY, ACCOUNT_COPY, TITLE_COPY, nicknameHint } from '../../src/ui/copy.js';
+import { setLanguage, DICTIONARIES } from '../../src/ui/lang/index.js';
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 const TEAM = { inviteCode: 'K7QM2P', id: 't1', name: 'DM Argentina', nickname: 'Los Gauchos', icon: 'compass', color: '#eb8200', captainId: 'lucia' };
@@ -46,6 +47,7 @@ beforeEach(() => {
 afterEach(() => {
   root.remove();
   document.body.replaceChildren();
+  setLanguage('en');
 });
 const rows = () => [...root.querySelectorAll('.page-table tbody tr')].map((row) => [...row.cells].slice(0, 4).map((cell) => cell.textContent));
 
@@ -222,5 +224,25 @@ describe('mountTeamPage', () => {
     root.querySelector('.page-header__out').click();
     await flush();
     expect(api.logout).toHaveBeenCalled();
+  });
+});
+
+describe('mountTeamPage, a language change', () => {
+  it('redraws the page in place from the answers it has, keeps the typed nickname and the focus on the pill', async () => {
+    const api = fakeApi('lucia');
+    await mountTeamPage(root, { api, config, language: 'en', onPickLanguage: (code) => setLanguage(code) });
+    root.querySelector('#team-nickname').value = 'Pampas';
+    root.querySelector('.page-header .language__button').click();
+    root.querySelector('.page-header [data-code="es"]').click();
+    const es = DICTIONARIES.es;
+    expect(document.title).toBe(es['teamPage.pageTitle']);
+    expect(root.querySelector('.page-panel__head h2').textContent).toBe(es['teamPage.members']);
+    expect(root.querySelector('.page-header__link').textContent).toBe(es['teamPage.back']);
+    expect(root.querySelector('.page-header .language__button').textContent).toBe('Español');
+    expect(document.activeElement).toBe(root.querySelector('.page-header .language__button'));
+    expect(root.querySelector('#team-nickname').value).toBe('Pampas');
+    expect(rows()[0][2]).toBe('7.300');
+    expect(api.me).toHaveBeenCalledTimes(1);
+    expect(api.teamMembers).toHaveBeenCalledTimes(1);
   });
 });

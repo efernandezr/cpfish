@@ -2,6 +2,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { createFirstRunShell } from '../../src/ui/first-run.js';
 import { FIRST_RUN_COPY } from '../../src/ui/copy.js';
+import { setLanguage, DICTIONARIES } from '../../src/ui/lang/index.js';
 
 let root;
 let shell;
@@ -9,12 +10,13 @@ afterEach(() => {
   shell?.close();
   root?.remove();
   shell = null;
+  setLanguage('en');
 });
 
-function make() {
+function make(options = {}) {
   root = document.createElement('div');
   document.body.append(root);
-  shell = createFirstRunShell(root, { doc: document });
+  shell = createFirstRunShell(root, { doc: document, ...options });
   return shell;
 }
 
@@ -112,5 +114,42 @@ describe('the first-run shell', () => {
     window.removeEventListener('keydown', atWindow);
     expect(onEscape).not.toHaveBeenCalled();
     expect(atWindow).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('createFirstRunShell, a language change', () => {
+  it("keeps the open step, calls its relabel, redraws the progress line and flips the card", () => {
+    const timers = [];
+    make({ flipMs: 250, setTimer: (fn, ms) => timers.push({ fn, ms }), clearTimer: () => {} });
+    const relabel = vi.fn();
+    const shown = step({ relabel });
+    shell.show(shown);
+    const node = shown.node;
+    setLanguage('es');
+    expect(relabel).toHaveBeenCalledWith('es');
+    expect(root.querySelector('.first-run__panel').firstElementChild).toBe(node);
+    expect(root.querySelector('.first-run__count').textContent).toBe(DICTIONARIES.es['firstRun.progress'].replace('{step}', '2').replace('{total}', '4'));
+    const panel = root.querySelector('.first-run__panel');
+    expect(panel.classList.contains('is-flipping')).toBe(true);
+    expect(panel.style.getPropertyValue('--flip-ms')).toBe('250ms');
+    expect(timers.at(-1).ms).toBe(250);
+    timers.at(-1).fn();
+    expect(panel.classList.contains('is-flipping')).toBe(false);
+  });
+
+  it('does not flip under reduced motion', () => {
+    make({ flipMs: 250, reducedMotion: true });
+    shell.show(step());
+    setLanguage('es');
+    expect(root.querySelector('.first-run__panel').classList.contains('is-flipping')).toBe(false);
+  });
+
+  it('stops listening once closed', () => {
+    make({ flipMs: 250 });
+    const relabel = vi.fn();
+    shell.show(step({ relabel }));
+    shell.close();
+    setLanguage('es');
+    expect(relabel).not.toHaveBeenCalled();
   });
 });

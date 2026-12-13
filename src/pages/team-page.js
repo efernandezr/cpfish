@@ -18,7 +18,7 @@ import { copyText, showCopied, LINK_ICON } from '../ui/share.js';
 import { showAccountScreen } from '../ui/account-screen.js';
 import { createLanguagePill } from '../ui/language-pill.js';
 import { switchLanguage } from '../ui/language-switch.js';
-import { language as pageLanguage } from '../ui/lang/index.js';
+import { language as pageLanguage, onLanguageChange } from '../ui/lang/index.js';
 import { browserStorage, clearMe } from '../net/session.js';
 import { inviteLink } from '../../shared/invite-code.js';
 import { teamDisplayName, teamSubName, cleanTeamName, validNickname } from '../../shared/team-rules.js';
@@ -30,12 +30,29 @@ import { teamDisplayName, teamSubName, cleanTeamName, validNickname } from '../.
 // player without a team gets a line pointing back to the game. api: src/net/api.js; config: the
 // shared config; copy: the clipboard helper (a fake in tests); storage: the game's localStorage, where
 // a leave clears the kept `me`. Resolves once the first view shows.
+// A language change (the header's pill, Task 11b) redraws the page in place from the answers it
+// has, with no new request: the nickname typed so far and the focus on the pill stay.
 export async function mountTeamPage(
   root,
-  { api, config, copy = copyText, doc = document, origin = doc.defaultView?.location?.origin ?? window.location.origin, navigate = (url) => { doc.defaultView.location.href = url; }, storage = browserStorage(), language = pageLanguage, onPickLanguage = (code) => switchLanguage(code, { storage: browserStorage(), session: null, location: doc.defaultView.location, languages: config.languages }) },
+  {
+    api,
+    config,
+    copy = copyText,
+    doc = document,
+    origin = doc.defaultView?.location?.origin ?? window.location.origin,
+    navigate = (url) => {
+      doc.defaultView.location.href = url;
+    },
+    storage = browserStorage(),
+    language = pageLanguage,
+    onPickLanguage = (code) => switchLanguage(code, { storage: browserStorage(), location: doc.defaultView.location, history: doc.defaultView.history, doc, languages: config.languages }),
+  },
 ) {
   doc.title = TEAM_PAGE_COPY.pageTitle;
   root.className = 'page-shell';
+  // What the page shows, drawn again on a language change: the header's player (or null), a
+  // TEAM_PAGE_COPY key for the note line, and the `me` and members answers for the full view.
+  let view = { player: null, noteKey: null, me: null, data: null };
 
   function header(player) {
     const bar = doc.createElement('header');
@@ -304,26 +321,52 @@ export async function mountTeamPage(
     return aside;
   }
 
+  function draw() {
+    const parts = [header(view.player)];
+    if (view.noteKey) parts.push(note(TEAM_PAGE_COPY[view.noteKey]));
+    if (view.data) {
+      const isCaptain = view.data.team.captainId === view.me.player.id;
+      const split = doc.createElement('div');
+      split.className = 'page-split';
+      split.append(roster(view.me, view.data, isCaptain), side(view.me, view.data, isCaptain));
+      parts.push(split);
+    }
+    root.replaceChildren(...parts);
+  }
+
+  function show(next) {
+    view = { player: null, noteKey: null, me: null, data: null, ...next };
+    draw();
+  }
+
   async function render() {
-    root.replaceChildren(header(null), note(TEAM_PAGE_COPY.loading));
+    show({ noteKey: 'loading' });
     const me = await api.me();
     if (me.status === 401) {
-      root.replaceChildren(header(null));
+      show({});
       const signedIn = await showAccountScreen(doc.body, { api, config, supportEmail: me.body?.support?.email ?? null, doc });
       if (signedIn) return render();
-      root.append(note(TEAM_PAGE_COPY.noTeam));
+      show({ noteKey: 'noTeam' });
       return;
     }
-    if (me.status !== 200 || !me.body?.player) return root.replaceChildren(header(null), note(TEAM_PAGE_COPY.offline));
-    if (!me.body.team) return root.replaceChildren(header(me.body.player), note(TEAM_PAGE_COPY.noTeam));
+    if (me.status !== 200 || !me.body?.player) return show({ noteKey: 'offline' });
+    if (!me.body.team) return show({ player: me.body.player, noteKey: 'noTeam' });
     const data = await api.teamMembers();
-    if (data.status !== 200 || !data.body?.team) return root.replaceChildren(header(me.body.player), note(TEAM_PAGE_COPY.offline));
-    const isCaptain = data.body.team.captainId === me.body.player.id;
-    const split = doc.createElement('div');
-    split.className = 'page-split';
-    split.append(roster(me.body, data.body, isCaptain), side(me.body, data.body, isCaptain));
-    root.replaceChildren(header(me.body.player), split);
+    if (data.status !== 200 || !data.body?.team) return show({ player: me.body.player, noteKey: 'offline' });
+    show({ player: me.body.player, me: me.body, data: data.body });
   }
+
+  onLanguageChange((code) => {
+    language = code;
+    doc.title = TEAM_PAGE_COPY.pageTitle;
+    if (!root.isConnected) return;
+    const pillFocused = Boolean(doc.activeElement?.closest?.('.page-header .language'));
+    const typed = root.querySelector('#team-nickname')?.value;
+    draw();
+    const field = root.querySelector('#team-nickname');
+    if (field && typed !== undefined) field.value = typed;
+    if (pillFocused) root.querySelector('.page-header .language__button')?.focus();
+  });
 
   await render();
 }

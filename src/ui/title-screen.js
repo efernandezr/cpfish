@@ -7,8 +7,12 @@ import { createBridgeConsole } from './bridge-console.js';
 import { copyText, showCopied, LINK_ICON } from './share.js';
 import { createLanguagePill } from './language-pill.js';
 import { ensureCorner } from './corner.js';
+import { onLanguageChange } from './lang/index.js';
 
-const LABELS = { start: TITLE_COPY.start, howto: TITLE_COPY.howTo, leaderboard: TITLE_COPY.leaderboard, share: TITLE_COPY.share };
+// Read when the menu is drawn, so a language change finds the new words.
+const labels = () => ({ start: TITLE_COPY.start, howto: TITLE_COPY.howTo, leaderboard: TITLE_COPY.leaderboard, share: TITLE_COPY.share });
+// A line given as a string, or as a function that words it in the language in force.
+const lineOf = (value) => (typeof value === 'function' ? value() : value);
 
 // The title screen over the live tank (demo design section 4, Plan 4 spec 4.9, the layout of
 // Plan 4i). Resolves with the chosen item id ('start',
@@ -37,6 +41,10 @@ const LABELS = { start: TITLE_COPY.start, howto: TITLE_COPY.howTo, leaderboard: 
 // line as it is.
 // language: { current, onPick } for the language pill at the top right beside the sound pill, or
 // null for none (no pill in the first run); the pill goes with the title.
+// A language change while the title is open (Task 11b) redraws every word in place: the menu with
+// its cursor kept, the status line, the greeting, the console, the docked board from the rows it
+// has (no new request) and the pill, which keeps the focus. notice, greeting and the line
+// noticeReady resolves to may be functions that word the line, so they follow the change too.
 export function showTitleScreen(
   root,
   { artUrl, logoUrl, endorseUrl, reducedMotion = false, notice = null, account = { mode: 'offline', me: null }, greeting = null, accountReady = null, noticeReady = null, board = null, language = null, config, now = () => new Date(), copy = copyText, doc = document, origin = doc.defaultView?.location?.origin ?? window.location.origin } = {},
@@ -68,18 +76,12 @@ export function showTitleScreen(
         </footer>
       </div>`;
     const greetingLine = screen.querySelector('.title-screen__greeting');
-    if (greeting) {
-      greetingLine.textContent = greeting;
-      greetingLine.hidden = false;
-    } else {
-      greetingLine.remove();
-    }
+    if (greeting) greetingLine.hidden = false;
+    else greetingLine.remove();
     const art = screen.querySelector('.title-screen__art');
     art.setAttribute('src', artUrl);
-    art.setAttribute('alt', TITLE_COPY.logoAlt);
     const logo = screen.querySelector('.title-screen__logo');
     logo.setAttribute('src', logoUrl);
-    logo.setAttribute('alt', TITLE_COPY.gdmLogoAlt);
 
     if (endorseUrl) {
       const endorse = doc.createElement('img');
@@ -93,7 +95,6 @@ export function showTitleScreen(
     const bridge = createBridgeConsole(screen.querySelector('.title-screen__bridge'), { variant: 'title', onAction: finish, doc });
 
     const list = screen.querySelector('.title-screen__menu');
-    list.setAttribute('aria-label', TITLE_COPY.menuLabel);
 
     // The pill joins the top right row before the sound pill and leaves with the title.
     const languagePill = language ? createLanguagePill(ensureCorner(root, doc), { current: language.current, languages: config.languages.supported, onPick: language.onPick, doc }) : null;
@@ -124,7 +125,7 @@ export function showTitleScreen(
         row.setAttribute('role', 'menuitem');
         const label = doc.createElement('span');
         label.className = 'title-screen__label';
-        label.textContent = LABELS[item.id];
+        label.textContent = labels()[item.id];
         if (item.id === 'start') {
           row.classList.add('is-start');
           const cursor = doc.createElement('span');
@@ -162,7 +163,7 @@ export function showTitleScreen(
     function apply() {
       const statusLine = screen.querySelector('.title-screen__notice');
       const statusText =
-        view.status === 'offline' ? TITLE_COPY.offline : view.status === 'before' ? opensOnLine(view.windowDate) : view.status === 'after' ? closedOnLine(view.windowDate) : notice;
+        view.status === 'offline' ? TITLE_COPY.offline : view.status === 'before' ? opensOnLine(view.windowDate) : view.status === 'after' ? closedOnLine(view.windowDate) : lineOf(notice);
       statusLine.textContent = statusText ?? '';
       statusLine.hidden = !statusText;
 
@@ -224,9 +225,29 @@ export function showTitleScreen(
       choose(row.dataset.id);
     }
 
+    // The words that do not hang on the account, in the language in force; apply() draws the rest.
+    // The state (cursor, account, board rows, notice) stays as it is.
+    function relabel() {
+      art.setAttribute('alt', TITLE_COPY.logoAlt);
+      logo.setAttribute('alt', TITLE_COPY.gdmLogoAlt);
+      screen.querySelector('img.title-screen__endorse')?.setAttribute('alt', TITLE_COPY.syngentaLogoAlt);
+      list.setAttribute('aria-label', TITLE_COPY.menuLabel);
+      if (greeting) greetingLine.textContent = lineOf(greeting) ?? '';
+      buildMenu();
+      bridge.relabel();
+      panel?.relabel();
+    }
+
+    const offLanguage = onLanguageChange((code) => {
+      relabel();
+      apply();
+      languagePill?.update(code);
+    });
+
     function finish(choice) {
       if (done) return;
       done = true;
+      offLanguage();
       doc.removeEventListener('keydown', onKeydown);
       doc.removeEventListener('keyup', onKeyup);
       win?.removeEventListener('resize', fitPanel);
@@ -240,7 +261,7 @@ export function showTitleScreen(
     doc.addEventListener('keydown', onKeydown);
     doc.addEventListener('keyup', onKeyup);
     win?.addEventListener('resize', fitPanel);
-    buildMenu();
+    relabel();
     root.append(screen);
     fitPanel();
     apply();

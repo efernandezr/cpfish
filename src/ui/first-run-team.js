@@ -13,7 +13,8 @@ let teamStepCount = 0;
 // server says the player is in one already: the caller asks `me` again) or { back: true } for
 // Back and Escape. note: 'full' or 'unknown' puts the invite card's line above the list (an
 // invite that could not be used). done: steps drawn as done on the progress line.
-// teams: config.teams; maxMembers: the settings' cap from `me`.
+// teams: config.teams; maxMembers: the settings' cap from `me`. A language change redraws the words
+// in place through the shell; the list keeps its rows and its search (Task 11b).
 export function showTeamStep(shell, { api, teams, maxMembers, note = null, done = [], doc = document }) {
   return new Promise((resolve) => {
     teamStepCount += 1;
@@ -23,18 +24,16 @@ export function showTeamStep(shell, { api, teams, maxMembers, note = null, done 
     const title = doc.createElement('h2');
     title.className = 'card__title first-run__title';
     title.id = `${id}-title`;
-    title.textContent = FIRST_RUN_COPY.team.title;
     const lede = doc.createElement('p');
     lede.className = 'first-run__lead first-run__lede';
-    lede.textContent = FIRST_RUN_COPY.team.lede;
     node.append(title, lede);
 
+    let noteLine = null;
     if (note === 'full' || note === 'unknown') {
-      const line = doc.createElement('p');
-      line.className = 'first-run__note';
-      line.setAttribute('role', 'status');
-      line.textContent = note === 'full' ? INVITE_COPY.full : INVITE_COPY.unknown;
-      node.append(line);
+      noteLine = doc.createElement('p');
+      noteLine.className = 'first-run__note';
+      noteLine.setAttribute('role', 'status');
+      node.append(noteLine);
     }
 
     let finished = false;
@@ -51,7 +50,7 @@ export function showTeamStep(shell, { api, teams, maxMembers, note = null, done 
       maxMembers,
       finished: false,
       order: 'room-first',
-      membersText: INVITE_COPY.members,
+      membersText: (members, max) => INVITE_COPY.members(members, max),
       searchPlaceholder: FIRST_RUN_COPY.team.search,
       createPrompt: FIRST_RUN_COPY.team.notHere,
       createLabel: FIRST_RUN_COPY.team.create,
@@ -64,14 +63,21 @@ export function showTeamStep(shell, { api, teams, maxMembers, note = null, done 
 
     const later = doc.createElement('p');
     later.className = 'first-run__already';
-    later.textContent = FIRST_RUN_COPY.team.later;
     const back = doc.createElement('button');
     back.type = 'button';
     back.className = 'card__button card__button--secondary first-run__back';
     back.dataset.action = 'back';
-    back.textContent = FIRST_RUN_COPY.team.back;
     back.addEventListener('click', () => finish({ back: true }));
     node.append(list.element, later, back);
+
+    function relabel() {
+      title.textContent = FIRST_RUN_COPY.team.title;
+      lede.textContent = FIRST_RUN_COPY.team.lede;
+      if (noteLine) noteLine.textContent = note === 'full' ? INVITE_COPY.full : INVITE_COPY.unknown;
+      later.textContent = FIRST_RUN_COPY.team.later;
+      back.textContent = FIRST_RUN_COPY.team.back;
+    }
+    relabel();
 
     // The create card is a sibling of the layer in the shell's root; the shell ignores Escape
     // while it is up, and its Back brings the list back.
@@ -84,7 +90,11 @@ export function showTeamStep(shell, { api, teams, maxMembers, note = null, done 
       list.create.focus();
     }
 
-    shell.show({ step: FIRST_RUN_STEPS.team, node, focus: list, labelledBy: title.id, onEscape: () => finish({ back: true }), done });
+    const relabelStep = () => {
+      relabel();
+      list.relabel({ searchPlaceholder: FIRST_RUN_COPY.team.search, createPrompt: FIRST_RUN_COPY.team.notHere, createLabel: FIRST_RUN_COPY.team.create });
+    };
+    shell.show({ step: FIRST_RUN_STEPS.team, node, focus: list, labelledBy: title.id, onEscape: () => finish({ back: true }), done, relabel: relabelStep });
     list.load().then(() => {
       // The rows arrived: the search box or the first Join takes the focus, unless the player
       // already moved to something of their own.

@@ -9,7 +9,8 @@ let youCount = 0;
 // (name, work email, password, Create my player) with "Already played? Log in" under it. Resolves
 // { player } once the server made or found the player, or { back: true, draft } for Back and
 // Escape, where draft is the name and the email's local part (never the password) for the next
-// visit. view: 'register' or 'login'; draft: what a Back kept. config: the shared config.
+// visit. view: 'register' or 'login'; draft: what a Back kept. config: the shared config. A
+// language change redraws the words in place through the shell; the typed values stay (Task 11b).
 export function showYou(shell, { api, config, supportEmail = null, view = 'register', draft = null, doc = document }) {
   return new Promise((resolve) => {
     youCount += 1;
@@ -19,7 +20,6 @@ export function showYou(shell, { api, config, supportEmail = null, view = 'regis
     const title = doc.createElement('h2');
     title.className = 'card__title first-run__title';
     title.id = `${id}-title`;
-    title.textContent = ACCOUNT_COPY.title;
 
     const already = doc.createElement('p');
     already.className = 'first-run__already';
@@ -27,8 +27,6 @@ export function showYou(shell, { api, config, supportEmail = null, view = 'regis
     logIn.type = 'button';
     logIn.className = 'first-run__link';
     logIn.dataset.action = 'login';
-    logIn.textContent = FIRST_RUN_COPY.you.logIn;
-    already.append(`${FIRST_RUN_COPY.you.already} `, logIn);
 
     let done = false;
     function finish(result) {
@@ -54,13 +52,21 @@ export function showYou(shell, { api, config, supportEmail = null, view = 'regis
     back.type = 'button';
     back.className = 'card__button card__button--secondary';
     back.dataset.action = 'back';
-    back.textContent = ACCOUNT_COPY.back;
     form.actions.prepend(back);
     const goBack = () => finish({ back: true, draft: form.values() });
     back.addEventListener('click', goBack);
     logIn.addEventListener('click', () => form.setView('login'));
 
+    function relabel() {
+      title.textContent = ACCOUNT_COPY.title;
+      logIn.textContent = FIRST_RUN_COPY.you.logIn;
+      already.replaceChildren(`${FIRST_RUN_COPY.you.already} `, logIn);
+      back.textContent = ACCOUNT_COPY.back;
+      form.relabel();
+    }
+    relabel();
+
     node.append(title, form.element, already);
-    shell.show({ step: FIRST_RUN_STEPS.you, node, focus: form, labelledBy: title.id, onEscape: goBack });
+    shell.show({ step: FIRST_RUN_STEPS.you, node, focus: form, labelledBy: title.id, onEscape: goBack, relabel });
   });
 }

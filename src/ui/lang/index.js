@@ -65,6 +65,44 @@ function readEnvironment() {
   };
 }
 
-const translator = createTranslator(pickLanguage(readEnvironment(), config.languages));
+// The page's language, live (onboarding Task 11b): these bindings change on setLanguage, so an
+// importer that reads them when it draws gets the language in force then. Never copy one into a
+// module-level constant.
+export let language;
+export let t;
+export let formatNumber;
+export let formatDate;
+export let formatTime;
+export let upper;
 
-export const { language, t, formatNumber, formatDate, formatTime, upper } = translator;
+function use(translator) {
+  ({ language, t, formatNumber, formatDate, formatTime, upper } = translator);
+}
+
+use(createTranslator(pickLanguage(readEnvironment(), config.languages)));
+
+const listeners = new Set();
+
+// Every listener hears the new language code, in the order they were added (src/ui/copy.js adds
+// its rebuild first, as it loads before any screen). Returns the unsubscribe.
+export function onLanguageChange(listener) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+// Swaps the translator behind t(), the formatters and `language`, then tells the listeners. An
+// unsupported code gives the fallback; the language in force already changes nothing. Returns the
+// language now in force. A listener that throws is logged and the others still run.
+export function setLanguage(code) {
+  const next = createTranslator(code);
+  if (next.language === language) return language;
+  use(next);
+  for (const listener of [...listeners]) {
+    try {
+      listener(language);
+    } catch (error) {
+      console.error('language: a listener failed', error);
+    }
+  }
+  return language;
+}

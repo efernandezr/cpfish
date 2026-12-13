@@ -2,6 +2,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { createBridgeConsole } from '../../src/ui/bridge-console.js';
 import { BRIDGE } from '../../src/ui/copy.js';
+import { setLanguage, DICTIONARIES } from '../../src/ui/lang/index.js';
 
 let root;
 
@@ -10,7 +11,10 @@ beforeEach(() => {
   document.body.append(root);
 });
 
-afterEach(() => root.remove());
+afterEach(() => {
+  root.remove();
+  setLanguage('en');
+});
 
 const drupal = { id: 't2', name: 'Drupal', nickname: null, icon: 'wave', color: '#ffaa00' };
 const gauchos = { id: 't1', name: 'DM Argentina', nickname: 'Los Gauchos', icon: 'compass', color: '#eb8200', rank: 4, total: 25600, behind: { team: drupal, points: 180 } };
@@ -253,5 +257,35 @@ describe('createBridgeConsole, dive variant', () => {
     expect(root.querySelector('.bridge').classList.contains('is-collapsed')).toBe(true);
     console.setCollapsed(false);
     expect(root.querySelector('.bridge').classList.contains('is-collapsed')).toBe(false);
+  });
+});
+
+describe('createBridgeConsole, a language change', () => {
+  const es = DICTIONARIES.es;
+
+  it('the title variant redraws its words from the last view', () => {
+    const panel = createBridgeConsole(root, { variant: 'title' });
+    panel.setView(RANKED);
+    setLanguage('es');
+    panel.relabel();
+    expect(text('.bridge__label')).toBe(es['bridge.label']);
+    expect(text('.bridge__status-word')).toBe(es['bridge.status.online']);
+    expect(text('.bridge__detail')).toBe(BRIDGE.ranked(25600, 180, drupal));
+    expect(text('.bridge__detail')).toContain('25.600');
+  });
+
+  it('the dive variant redraws its words and keeps the found pieces and the comms line', () => {
+    const pieces = [1, 2, 3].map((id) => ({ id, color: '#fff', position: { x: id, y: 0, z: 0 } }));
+    const panel = createBridgeConsole(root, { variant: 'dive', pieces, sonar: { sweepSec: 4, pingSec: 1, flashMs: 600, refreshMs: 100, range: 50 }, reducedMotion: true });
+    panel.setView(RANKED);
+    panel.setFound([2]);
+    panel.setComms({ kind: 'top' });
+    setLanguage('es');
+    panel.relabel();
+    expect(text('.bridge__muted')).toBe(es['bridge.pieces']);
+    expect(text('.bridge__count')).toBe(BRIDGE.piecesCount(1, 3));
+    expect(root.querySelector('.sonar__blip[data-piece="2"]').dataset.found).toBe('true');
+    expect(text('.bridge__comms')).toBe(`${BRIDGE.comms.prefix}${es['bridge.comms.top']}`);
+    expect(root.querySelector('.bridge').getAttribute('aria-label')).toBe(es['bridge.diveLabel']);
   });
 });

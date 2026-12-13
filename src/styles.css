@@ -3977,6 +3977,28 @@ body {
   z-index: 7;
 }
 
+/* A language change (Task 11b): the card turns in on its vertical axis with the new words,
+   --flip-ms from config.languages.flipMs. The shell adds no class under reduced motion; the
+   query below holds it still all the same. */
+.first-run__panel.is-flipping {
+  animation: first-run-flip var(--flip-ms, 250ms) ease-out;
+}
+
+@keyframes first-run-flip {
+  from {
+    transform: perspective(1200px) rotateY(-90deg);
+  }
+  to {
+    transform: perspective(1200px) rotateY(0deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .first-run__panel.is-flipping {
+    animation: none;
+  }
+}
+
 @media (max-width: 720px) {
   .first-run__panel {
     padding: 24px 20px 16px;

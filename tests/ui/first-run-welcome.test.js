@@ -4,21 +4,23 @@ import { config } from '../../shared/config.js';
 import { createFirstRunShell } from '../../src/ui/first-run.js';
 import { showWelcome } from '../../src/ui/first-run-welcome.js';
 import { FIRST_RUN_COPY } from '../../src/ui/copy.js';
+import { setLanguage, DICTIONARIES } from '../../src/ui/lang/index.js';
 
 let root;
 let shell;
 afterEach(() => {
   shell?.close();
   root?.remove();
+  setLanguage('en');
 });
 
 const TEAM = { id: 't1', name: 'DM Argentina', nickname: 'Los Gauchos', icon: 'compass', color: '#fce500' };
 
-function open(current = 'en', invited = null) {
+function open(current = 'en', invited = null, onLanguage = undefined) {
   root = document.createElement('div');
   document.body.append(root);
   shell = createFirstRunShell(root, { doc: document });
-  const pending = showWelcome(shell, { current, languages: config.languages, invited, config, doc: document });
+  const pending = showWelcome(shell, { current, languages: config.languages, invited, config, onLanguage, doc: document });
   return pending;
 }
 
@@ -47,10 +49,40 @@ describe('showWelcome', () => {
     await expect(shown).resolves.toEqual({ action: 'start' });
   });
 
-  it('another language resolves language with its code', async () => {
-    const shown = open('en');
+  it('another language calls onLanguage with its code and the step stays open', async () => {
+    const onLanguage = vi.fn();
+    const shown = open('en', null, onLanguage);
+    const settled = vi.fn();
+    shown.then(settled);
     root.querySelector('[data-code="pt-BR"]').click();
-    await expect(shown).resolves.toEqual({ action: 'language', code: 'pt-BR' });
+    await Promise.resolve();
+    expect(onLanguage).toHaveBeenCalledWith('pt-BR');
+    expect(settled).not.toHaveBeenCalled();
+    expect(root.querySelector('.first-run__welcome')).not.toBeNull();
+  });
+
+  it('a live switch redraws the step in place: the words, the pressed button, the progress line, the focus kept', async () => {
+    const shown = open('en', TEAM, (code) => setLanguage(code));
+    const es = DICTIONARIES.es;
+    const spanish = root.querySelector('[data-code="es"]');
+    spanish.focus();
+    spanish.click();
+    expect(root.querySelector('.first-run__welcome')).not.toBeNull();
+    expect(text()).toContain(es['firstRun.welcome.goal']);
+    expect(text()).toContain(es['firstRun.welcome.language']);
+    expect(root.querySelector('[data-action="start"]').textContent).toBe(es['firstRun.welcome.start']);
+    expect(root.querySelector('[data-action="login"]').textContent).toBe(es['firstRun.welcome.logIn']);
+    expect(root.querySelector('.first-run__already').textContent).toContain(es['firstRun.welcome.already']);
+    expect(root.querySelector('.first-run__invited .first-run__lead').textContent).toBe(FIRST_RUN_COPY.welcome.invited(TEAM));
+    const buttons = [...root.querySelectorAll('.first-run__language')];
+    expect(buttons.map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'true', 'false']);
+    expect(root.querySelector('.first-run__count').textContent).toBe(FIRST_RUN_COPY.progress(1, 4));
+    expect(document.activeElement).toBe(spanish);
+    // Spanish is current now: a second click does nothing; English switches back.
+    root.querySelector('[data-code="en"]').click();
+    expect(root.querySelector('[data-action="start"]').textContent).toBe(DICTIONARIES.en['firstRun.welcome.start']);
+    root.querySelector('[data-action="start"]').click();
+    await expect(shown).resolves.toEqual({ action: 'start' });
   });
 
   it('the current language resolves nothing', async () => {

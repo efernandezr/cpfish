@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { createHud } from '../../src/ui/hud.js';
+import { setLanguage, DICTIONARIES } from '../../src/ui/lang/index.js';
+import { CONTROLS_LINE, END_CARD, scoreLabel, piecesFoundLabel, eggsCounter } from '../../src/ui/copy.js';
 
 const PIECES = [
   { id: 1, color: 0x10c0c8 },
@@ -222,5 +224,27 @@ describe('createHud', () => {
     hud.setNetStatus(null);
     expect(tag.hidden).toBe(true);
     expect(tag.textContent).toBe('');
+  });
+});
+
+describe('createHud, a language change', () => {
+  afterEach(() => setLanguage('en'));
+
+  it('redraws the words and keeps the score, the pieces and the eggs', () => {
+    hud.dispose();
+    hud = createHud(root, { pieces: PIECES, eggs: 2, hintText: CONTROLS_LINE, hintSeconds: 20, toastMs: 1800, maxToasts: 3 });
+    hud.setScore(6450);
+    hud.setFound([1, 3]);
+    hud.setEggs(1);
+    setLanguage('es');
+    hud.relabel(CONTROLS_LINE);
+    expect(hint().textContent).toBe(DICTIONARIES.es.controlsLine);
+    expect(root.querySelector('.hud__score').textContent).toBe('6.450');
+    expect(root.querySelector('.hud__score').getAttribute('aria-label')).toBe(scoreLabel(6450));
+    expect(root.querySelector('.hud__pieces').getAttribute('aria-label')).toBe(piecesFoundLabel(2, 5));
+    expect(found()).toEqual(['1', '3']);
+    expect(root.querySelector('.hud__eggs-text').textContent).toBe(eggsCounter(1, 2));
+    expect(root.querySelector('.hud__bonus').textContent).toBe(END_CARD.bonusTag);
+    expect(END_CARD.bonusTag).toBe(DICTIONARIES.es['end.bonusTag']);
   });
 });

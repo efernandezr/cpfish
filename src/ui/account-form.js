@@ -15,7 +15,9 @@ let formCount = 0;
 // to the login view with the email kept and says so (the player made it earlier; type its
 // password). loginOnly pins the login view (the admin page). onViewChange(view) tells a wrapper
 // that owns tabs. The submit sits in .card__actions (`actions`), where a wrapper adds its Back.
-// config: the shared config (accounts, server).
+// config: the shared config (accounts, server). relabel() redraws every word, an error on show
+// too, in the language in force; the typed values, the view and the focus stay (a language
+// change, Task 11b).
 export function createAccountForm({ api, config, supportEmail = null, view = 'register', loginOnly = false, onDone, onViewChange = null, doc = document }) {
   formCount += 1;
   const id = `account-form-${formCount}`;
@@ -46,9 +48,6 @@ export function createAccountForm({ api, config, supportEmail = null, view = 're
   const email = createEmailField({ id: `${id}-email`, accounts, doc });
   form.querySelector('[data-slot="email"]').replaceWith(email.element);
   const [nameLabel, emailLabel, passwordLabel] = form.querySelectorAll('.register__label');
-  nameLabel.textContent = ACCOUNT_COPY.nameLabel;
-  emailLabel.textContent = ACCOUNT_COPY.emailLabel;
-  passwordLabel.textContent = ACCOUNT_COPY.passwordLabel;
   const password = form.elements.password;
   const name = form.elements.name;
   const submit = form.querySelector('[type="submit"]');
@@ -56,21 +55,22 @@ export function createAccountForm({ api, config, supportEmail = null, view = 're
   const errors = Object.fromEntries([...form.querySelectorAll('[data-error]')].map((line) => [line.dataset.error, line]));
 
   const forgot = form.querySelector('.account__forgot');
-  forgot.append(`${ACCOUNT_COPY.forgot} `);
-  if (supportEmail) {
-    const link = doc.createElement('a');
-    link.href = `mailto:${supportEmail}`;
-    link.textContent = ACCOUNT_COPY.forgotLink;
-    forgot.append(link);
-  } else {
-    forgot.append(ACCOUNT_COPY.forgotLink);
-  }
 
   let current = null;
   let busy = false;
+  // Each error on show, as a function that words it, so relabel can say it again.
+  const errorWords = {};
+
+  function say(field, read) {
+    errorWords[field] = read;
+    errors[field].textContent = read();
+  }
 
   function clearErrors() {
-    for (const line of Object.values(errors)) line.textContent = '';
+    for (const field of Object.keys(errors)) {
+      errors[field].textContent = '';
+      delete errorWords[field];
+    }
     email.setInvalid(false);
     password.removeAttribute('aria-invalid');
     name.removeAttribute('aria-invalid');
@@ -79,13 +79,35 @@ export function createAccountForm({ api, config, supportEmail = null, view = 're
   function apply(next) {
     current = loginOnly ? 'login' : next;
     for (const part of form.querySelectorAll('[data-only]')) part.hidden = part.dataset.only !== current;
+    password.autocomplete = current === 'register' ? 'new-password' : 'current-password';
+    words();
+    clearErrors();
+    onViewChange?.(current);
+  }
+
+  // The words of the view on show.
+  function words() {
     const registering = current === 'register';
-    password.autocomplete = registering ? 'new-password' : 'current-password';
+    nameLabel.textContent = ACCOUNT_COPY.nameLabel;
+    emailLabel.textContent = ACCOUNT_COPY.emailLabel;
+    passwordLabel.textContent = ACCOUNT_COPY.passwordLabel;
     form.querySelector('[data-hint="password"]').textContent = registering ? accountPasswordHint(accounts.passwordMin, accounts.passwordMax) : '';
     form.querySelector('[data-hint="name"]').textContent = accountNameHint(server.nameMax);
     submit.textContent = registering ? ACCOUNT_COPY.continue : ACCOUNT_COPY.logIn;
-    clearErrors();
-    onViewChange?.(current);
+    forgot.replaceChildren(`${ACCOUNT_COPY.forgot} `);
+    if (supportEmail) {
+      const link = doc.createElement('a');
+      link.href = `mailto:${supportEmail}`;
+      link.textContent = ACCOUNT_COPY.forgotLink;
+      forgot.append(link);
+    } else {
+      forgot.append(ACCOUNT_COPY.forgotLink);
+    }
+  }
+
+  function relabel() {
+    words();
+    for (const [field, read] of Object.entries(errorWords)) errors[field].textContent = read();
   }
 
   function focus() {
@@ -99,8 +121,9 @@ export function createAccountForm({ api, config, supportEmail = null, view = 're
     focus();
   }
 
-  function refuse(field, message) {
-    errors[field].textContent = message;
+  // read: a function that words the reason.
+  function refuse(field, read) {
+    say(field, read);
     if (field === 'email') {
       email.setInvalid(true);
       email.focus();
@@ -117,10 +140,10 @@ export function createAccountForm({ api, config, supportEmail = null, view = 're
     clearErrors();
     const registering = current === 'register';
     const clean = cleanName(name.value);
-    if (registering && !validName(clean, { server })) return refuse('name', registerNameError(server.nameMax));
-    if (!validLocalPart(email.local())) return refuse('email', emailLocalError(domain));
-    if (registering && !validPassword(password.value, { accounts })) return refuse('password', accountPasswordError(accounts.passwordMin, accounts.passwordMax));
-    if (!registering && password.value.length === 0) return refuse('password', ACCOUNT_COPY.credentials);
+    if (registering && !validName(clean, { server })) return refuse('name', () => registerNameError(server.nameMax));
+    if (!validLocalPart(email.local())) return refuse('email', () => emailLocalError(domain));
+    if (registering && !validPassword(password.value, { accounts })) return refuse('password', () => accountPasswordError(accounts.passwordMin, accounts.passwordMax));
+    if (!registering && password.value.length === 0) return refuse('password', () => ACCOUNT_COPY.credentials);
     busy = true;
     submit.disabled = true;
     const answer = registering
@@ -137,15 +160,15 @@ export function createAccountForm({ api, config, supportEmail = null, view = 're
       password.value = '';
       setView('login', { email: email.email() });
       // Guidance, not an error: the line shows under the email but the field stays valid.
-      errors.email.textContent = ACCOUNT_COPY.emailTaken;
+      say('email', () => ACCOUNT_COPY.emailTaken);
       password.focus();
       return;
     }
-    if (code === 'email') return refuse('email', emailLocalError(domain));
-    if (code === 'password') return refuse('password', accountPasswordError(accounts.passwordMin, accounts.passwordMax));
-    if (code === 'name') return refuse('name', registerNameError(server.nameMax));
-    if (code === 'credentials') return refuse('password', ACCOUNT_COPY.credentials);
-    return refuse('form', ACCOUNT_COPY.offline);
+    if (code === 'email') return refuse('email', () => emailLocalError(domain));
+    if (code === 'password') return refuse('password', () => accountPasswordError(accounts.passwordMin, accounts.passwordMax));
+    if (code === 'name') return refuse('name', () => registerNameError(server.nameMax));
+    if (code === 'credentials') return refuse('password', () => ACCOUNT_COPY.credentials);
+    return refuse('form', () => ACCOUNT_COPY.offline);
   }
 
   form.addEventListener('submit', onSubmit);
@@ -155,6 +178,7 @@ export function createAccountForm({ api, config, supportEmail = null, view = 're
     element: form,
     actions,
     setView,
+    relabel,
     // What a Back keeps for the next visit: the name and the part before the @. Never the password.
     values: () => ({ name: name.value, local: email.local() }),
     restore({ name: savedName = '', local = '' } = {}) {

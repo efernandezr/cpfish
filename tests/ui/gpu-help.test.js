@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { showGpuHelp, showSoftwareBanner } from '../../src/ui/gpu-help.js';
+import { showGpuHelp, showSoftwareBanner, relabelSoftwareBanner } from '../../src/ui/gpu-help.js';
+import { setLanguage, DICTIONARIES } from '../../src/ui/lang/index.js';
 import { createDebugOverlay } from '../../src/ui/debug-overlay.js';
 import { GPU_COPY } from '../../src/ui/copy.js';
 
@@ -11,7 +12,10 @@ beforeEach(() => {
   document.body.append(root);
 });
 
-afterEach(() => root.remove());
+afterEach(() => {
+  root.remove();
+  setLanguage('en');
+});
 
 describe('gpu help', () => {
   it('explains how to turn on acceleration in Chrome and Edge', () => {
@@ -27,6 +31,15 @@ describe('gpu help', () => {
     expect(root.textContent).toContain(GPU_COPY.softwareBanner);
     root.querySelector('.gpu-banner button').click();
     expect(root.querySelector('.gpu-banner')).toBeNull();
+  });
+
+  it('the banner redraws its words in a new language', () => {
+    const banner = showSoftwareBanner(root);
+    setLanguage('es');
+    relabelSoftwareBanner(banner);
+    expect(banner.querySelector('span').textContent).toBe(DICTIONARIES.es['gpu.softwareBanner']);
+    expect(banner.querySelector('button').textContent).toBe(DICTIONARIES.es['gpu.dismiss']);
+    expect(root.contains(banner)).toBe(true);
   });
 });
 

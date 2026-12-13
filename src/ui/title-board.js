@@ -10,6 +10,8 @@ import { teamDisplayName, teamSubName } from '../../shared/team-rules.js';
 // yet"), offline (with Try again). setAccount({ you, teamId, tag }) sets the footer ('rank',
 // 'log-in' or null), the team row to mark, and a tag shown in place of the live line (the closed
 // window's "opens 7 December"). onFull runs when Full leaderboard is clicked. shown: config.teams.
+// relabel() redraws the words in the language in force from the boards already loaded, with no
+// new request (a language change, Task 11b).
 export function createTitleBoard({ load, shown, tileInk, onFull = () => {}, doc = document }) {
   const element = doc.createElement('aside');
   element.className = 'title-board';
@@ -18,12 +20,10 @@ export function createTitleBoard({ load, shown, tileInk, onFull = () => {}, doc 
     <div class="title-board__head"><h2 id="title-board-name"></h2><span class="title-board__live"></span></div>
     <div class="title-board__body"></div>
     <div class="title-board__foot"><span class="title-board__you"></span><a class="title-board__full" href="#"></a></div>`;
-  element.querySelector('h2').textContent = TITLE_BOARD_COPY.title;
   const live = element.querySelector('.title-board__live');
   const body = element.querySelector('.title-board__body');
   const youLine = element.querySelector('.title-board__you');
   const full = element.querySelector('.title-board__full');
-  full.textContent = TITLE_BOARD_COPY.full;
   full.addEventListener('click', (event) => {
     event.preventDefault();
     onFull();
@@ -139,9 +139,18 @@ export function createTitleBoard({ load, shown, tileInk, onFull = () => {}, doc 
     render();
   }
 
+  function relabel() {
+    element.querySelector('h2').textContent = TITLE_BOARD_COPY.title;
+    full.textContent = TITLE_BOARD_COPY.full;
+    if (boards) render();
+    else if (request > 0) message(TITLE_BOARD_COPY.loading);
+  }
+  relabel();
+
   return {
     element,
     refresh,
+    relabel,
     setAccount(next) {
       account = { ...account, ...next };
       render();

@@ -21,6 +21,8 @@ import { sonarBlips, nearestMissing, blipPlace } from '../game/sonar.js';
 // the comms line (aria-live polite). pieces: [{ id, color (a CSS color), position }]; sonar:
 // config.hud.sonar; reducedMotion: no flash on a found piece (the sweep and the ping stop through
 // the CSS media query). setCollapsed(true) folds everything but the portrait row (the H key).
+// relabel() redraws either variant's words in the language in force from its last view, found
+// pieces and comms item (a language change, Task 11b).
 export function createBridgeConsole(
   root,
   { variant, pieces = [], sonar = null, reducedMotion = false, onAction = () => {}, doc = document, setTimer = setTimeout, clearTimer = clearTimeout },
@@ -36,7 +38,6 @@ export function createBridgeConsole(
       <div class="bridge__lines"></div>
     </div>
     <div class="bridge__footer"></div>`;
-  element.querySelector('.bridge__label').textContent = BRIDGE.label;
   const statusWord = element.querySelector('.bridge__status-word');
   const portrait = element.querySelector('.bridge__portrait');
   const lines = element.querySelector('.bridge__lines');
@@ -91,7 +92,10 @@ export function createBridgeConsole(
     }
   }
 
+  let lastView = null;
+
   function setView(view) {
+    lastView = view;
     const guest = view.state === 'guest';
     element.dataset.state = view.state;
     element.dataset.status = view.status;
@@ -113,16 +117,22 @@ export function createBridgeConsole(
     footer.append(button('log-out', BRIDGE.logOut, 'bridge__link'));
   }
 
+  function relabel() {
+    element.querySelector('.bridge__label').textContent = BRIDGE.label;
+    if (lastView) setView(lastView);
+  }
+  relabel();
+
   return {
     element,
     setView,
+    relabel,
     dispose() {
       element.remove();
     },
   };
 
   function diveConsole() {
-    element.setAttribute('aria-label', BRIDGE.diveLabel);
     element.style.setProperty('--sweep-sec', `${sonar.sweepSec}s`);
     element.style.setProperty('--ping-sec', `${sonar.pingSec}s`);
     element.style.setProperty('--flash-ms', `${sonar.flashMs}ms`);
@@ -141,7 +151,6 @@ export function createBridgeConsole(
     const rankTag = element.querySelector('.bridge__rank');
     const count = element.querySelector('.bridge__count');
     const commsLine = element.querySelector('.bridge__comms');
-    element.querySelector('.bridge__muted').textContent = BRIDGE.pieces;
     const blips = new Map();
     for (const piece of pieces) {
       const blip = doc.createElement('span');
@@ -162,6 +171,8 @@ export function createBridgeConsole(
     let lastSonarTime = -Infinity;
     let flashTimer = null;
     let commsText = null;
+    let commsItem = null;
+    let lastView = null;
 
     function setFound(ids) {
       const fresh = ids.some((id) => !foundIds.includes(id));
@@ -218,6 +229,7 @@ export function createBridgeConsole(
 
     // item: { kind: 'event', event } or a defaultComms result (src/game/comms.js); null clears.
     function setComms(item) {
+      commsItem = item;
       const line = item ? commsFor(item) : null;
       const text = line ? `${BRIDGE.comms.prefix}${line}` : '';
       if (text === commsText) return;
@@ -226,6 +238,7 @@ export function createBridgeConsole(
     }
 
     function setView(view) {
+      lastView = view;
       const guest = view.state === 'guest';
       team = view.team;
       element.dataset.state = view.state;
@@ -241,6 +254,19 @@ export function createBridgeConsole(
       rankTag.textContent = view.team?.rank ? BRIDGE.rank(view.team.rank) : '';
     }
 
+    function relabel() {
+      element.setAttribute('aria-label', BRIDGE.diveLabel);
+      element.querySelector('.bridge__muted').textContent = BRIDGE.pieces;
+      count.textContent = BRIDGE.piecesCount(foundIds.length, pieces.length);
+      dial.setAttribute('aria-label', BRIDGE.sonarLabel(foundIds.length, pieces.length));
+      if (lastView) setView(lastView);
+      if (commsItem) {
+        commsText = null;
+        setComms(commsItem);
+      }
+    }
+
+    relabel();
     setFound([]);
     return {
       element,
@@ -248,6 +274,7 @@ export function createBridgeConsole(
       setFound,
       setSonar,
       setComms,
+      relabel,
       setCollapsed(collapsed) {
         element.classList.toggle('is-collapsed', collapsed);
       },

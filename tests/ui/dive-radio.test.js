@@ -3,6 +3,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { config } from '../../shared/config.js';
 import { createDiveRadio } from '../../src/ui/dive-radio.js';
 import { DIVE_NOTES } from '../../src/ui/copy.js';
+import { setLanguage, DICTIONARIES } from '../../src/ui/lang/index.js';
 
 const notes = config.notes;
 const BRAND_MARKS = { virestina: '/brand/stickers/virestina.png' };
@@ -121,5 +122,18 @@ describe('createDiveRadio', () => {
     radio.dispose();
     expect(element()).toBeNull();
     radio = null;
+  });
+});
+
+describe('createDiveRadio, a language change', () => {
+  afterEach(() => setLanguage('en'));
+
+  it('redraws its own labels', () => {
+    make();
+    setLanguage('es');
+    radio.relabel();
+    expect(element().getAttribute('aria-label')).toBe(DICTIONARIES.es['diveRadio.regionLabel']);
+    expect(root.querySelector('.radio__close').textContent).toBe(DICTIONARIES.es['diveRadio.close']);
+    expect(note('bugs').text).toBe(DICTIONARIES.es['notes.bugs']);
   });
 });

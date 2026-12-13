@@ -50,7 +50,7 @@ import { showEndCard } from '../ui/end-card.js';
 import { showQuizCard } from '../ui/quiz-card.js';
 import { showTitleScreen } from '../ui/title-screen.js';
 import { switchLanguage } from '../ui/language-switch.js';
-import { language } from '../ui/lang/index.js';
+import { language, onLanguageChange } from '../ui/lang/index.js';
 import { createKeysFigure } from '../ui/keys-figure.js';
 import { createDiveRadio } from '../ui/dive-radio.js';
 import { createSoundButton } from '../ui/sound-button.js';
@@ -109,9 +109,9 @@ const controlsFigure = () => createKeysFigure(CONTROLS_KEYS, CONTROLS_FIGURE_LAB
 const NO_DRAG = { active: false, deltaX: 0, deltaY: 0 };
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-// The crew radio's two lists: tips and facts on a timer, alerts on their trigger.
-const TIMED_NOTES = DIVE_NOTES.filter((note) => !note.trigger);
-const ALERT_NOTES = DIVE_NOTES.filter((note) => note.trigger);
+// The crew radio's two lists: tips and facts on a timer, alerts on their trigger. Made again on a
+// language change (DIVE_NOTES is rebuilt then); the schedule keys the notes by id.
+const splitNotes = () => ({ timed: DIVE_NOTES.filter((note) => !note.trigger), alerts: DIVE_NOTES.filter((note) => note.trigger) });
 
 // Wires input, rules, scene and UI. The rules live in the pure modules; this file only connects them.
 export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
@@ -183,6 +183,7 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
     brandMarks: { virestina: config.brand.virestinaMark },
     reducedMotion,
   });
+  let diveNotes = splitNotes();
   // The sound (Plan 4i): the song and the water behind one mode, src/audio/sound.js.
   const sound = createSound({ song: SEA_THEME, jingle: JINGLE_THEME }, config.audio);
   // Created as the loading screen fades (start below), with the title screen.
@@ -195,6 +196,19 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
   // is the copy kept from the last answer, or null, and Start plays a practice dive).
   const storage = browserStorage();
   let account = { mode: 'offline', me: loadMe(storage, config.net.storageKeys.me) };
+
+  // A language change, live (Task 11b): from the title's pill or step 1 of the first run. The
+  // switch stores the choice, sets <html lang> and calls setLanguage; copy.js rebuilds first, then
+  // the listener below redraws the screens built at boot, and the title or the first-run shell,
+  // while open, redraw themselves. No reload, no loading screen.
+  const changeLanguage = (code) => switchLanguage(code, { storage, location: window.location, history: window.history, doc: document, languages: config.languages });
+  onLanguageChange(() => {
+    diveNotes = splitNotes();
+    hud.relabel(CONTROLS_LINE);
+    radio.relabel();
+    soundButton?.relabel();
+    news?.relabel();
+  });
 
   // The first run (onboarding spec 4.1): four steps after the loading screen for a browser with no
   // player yet. bootMe: the copy of `me` kept from the last visit, read before any answer;
@@ -247,7 +261,7 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
   // or null between dives. endScreen: the open End card (src/ui/end-card.js), whose status line
   // follows the finish. sentFinish: the breakdown and score the last finish carried, so a bonus
   // dive (Plan 4c) re-sends only when the counts changed. titleNotice: a ranked finish from an
-  // earlier visit, shown once on the title.
+  // earlier visit, shown once on the title (a function that words it in the language in force).
   let dive = null;
   let endScreen = null;
   let sentFinish = null;
@@ -501,8 +515,9 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
     // dive that Restart began.
     // Matched on the counts too: a bonus dive's earlier finish may answer first.
     if (leaving && leaving.dive.runId === item.runId && leaving.key === JSON.stringify(item.event.breakdown) && !(dive && dive.runId === item.runId)) {
-      const line = result.state === 'ranked' && result.rank !== null ? lastDiveNotice(result) : null;
-      if (line && dive) hud.showToast(line, 'notice');
+      // The title's line as a function, so a language change words it again (Task 11b).
+      const line = result.state === 'ranked' && result.rank !== null ? () => lastDiveNotice(result) : null;
+      if (line && dive) hud.showToast(line(), 'notice');
       leaving.resolve(line);
       leaving = null;
       return;
@@ -513,7 +528,7 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
       dive.result = result;
       showEndStatus(dive);
     } else if (result.state === 'ranked' && result.rank !== null && !(dive && dive.runId === item.runId)) {
-      titleNotice = lastDiveNotice(result);
+      titleNotice = () => lastDiveNotice(result);
     }
   }
 
@@ -731,12 +746,9 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
         account,
         accountReady: ready,
         noticeReady,
-        greeting: SEASON_COPY[config.seasonal?.name]?.greeting ?? null,
+        greeting: SEASON_COPY[config.seasonal?.name]?.greeting ? () => SEASON_COPY[config.seasonal.name].greeting : null,
         board: { load: (view) => api.leaderboard(view) },
-        language: {
-          current: language,
-          onPick: (code) => switchLanguage(code, { storage: browserStorage(), session: browserSession(), location: window.location, languages: config.languages }),
-        },
+        language: { current: language, onPick: changeLanguage },
         config,
       });
       titleNotice = null;
@@ -808,19 +820,14 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
       else if (answer.status === 404) inviteGone = true;
       if (preview && inviteState({ account, preview }) === 'login') invited = preview;
     }
-    // Made after the invite card, so no empty panel waits under it.
-    const shell = createFirstRunShell(uiRoot);
+    // Made after the invite card, so no empty panel waits under it. A language change keeps the
+    // shell open on its step and flips the card (Task 11b).
+    const shell = createFirstRunShell(uiRoot, { reducedMotion, flipMs: config.languages.flipMs });
     let view = 'register';
     let draft = null;
     for (;;) {
       if (step === 'welcome') {
-        const picked = await showWelcome(shell, { current: language, languages: config.languages, invited, config });
-        if (picked.action === 'language') {
-          // The page reloads in the new language; the invite code waits in sessionStorage.
-          shell.close();
-          switchLanguage(picked.code, { storage, session: tabStorage, location: window.location, languages: config.languages });
-          return;
-        }
+        const picked = await showWelcome(shell, { current: language, languages: config.languages, invited, config, onLanguage: changeLanguage });
         view = picked.action === 'login' ? 'login' : 'register';
         step = 'you';
         continue;
@@ -1177,8 +1184,8 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
       const noteStep = stepNotes(noteSchedule, worldStep, {
         playing: acceptsInput(flow),
         open: radio.isOpen(),
-        timed: TIMED_NOTES,
-        alerts: ALERT_NOTES,
+        timed: diveNotes.timed,
+        alerts: diveNotes.alerts,
         triggered: acceptsInput(flow)
           ? alertTriggers(sub.position, pests.swarms, run.finished ? [] : unfoundEggPositions(), config, jellyPoses(time, config.jellyfish).map((jelly) => jelly.position))
           : [],

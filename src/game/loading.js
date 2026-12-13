@@ -12,8 +12,3 @@ export function loadingProgress(elapsedSec, ready, loading) {
   const t = loading.minSec > 0 ? Math.min(Math.max(elapsedSec / loading.minSec, 0), 1) : 1;
   return loading.holdAt * (1 - (1 - t) * (1 - t));
 }
-
-// After a language change the page reloads at once: the bar skips its minimum time.
-export function loadingAfter(loading, skipMinimum) {
-  return skipMinimum ? { ...loading, minSec: 0 } : loading;
-}
