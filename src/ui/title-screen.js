@@ -6,6 +6,7 @@ import { createTitleBoard } from './title-board.js';
 import { createBridgeConsole } from './bridge-console.js';
 import { copyText, showCopied, LINK_ICON } from './share.js';
 import { createLanguagePill } from './language-pill.js';
+import { ensureCorner } from './corner.js';
 
 const LABELS = { start: TITLE_COPY.start, howto: TITLE_COPY.howTo, leaderboard: TITLE_COPY.leaderboard, share: TITLE_COPY.share };
 
@@ -94,7 +95,9 @@ export function showTitleScreen(
     const list = screen.querySelector('.title-screen__menu');
     list.setAttribute('aria-label', TITLE_COPY.menuLabel);
 
-    if (language) createLanguagePill(screen, { current: language.current, languages: config.languages.supported, onPick: language.onPick, doc });
+    // The pill joins the top right row before the sound pill and leaves with the title.
+    const languagePill = language ? createLanguagePill(ensureCorner(root, doc), { current: language.current, languages: config.languages.supported, onPick: language.onPick, doc }) : null;
+    if (languagePill) languagePill.element.parentNode.prepend(languagePill.element);
 
     const panel = board
       ? createTitleBoard({
@@ -227,6 +230,7 @@ export function showTitleScreen(
       doc.removeEventListener('keydown', onKeydown);
       doc.removeEventListener('keyup', onKeyup);
       win?.removeEventListener('resize', fitPanel);
+      languagePill?.destroy();
       screen.remove();
       resolve(choice);
     }

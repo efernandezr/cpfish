@@ -1,5 +1,6 @@
 import { SOUND_COPY, soundButtonLabel, soundButtonTitle } from './copy.js';
 import { nextMode, readMode, writeMode } from '../game/sound-mode.js';
+import { ensureCorner } from './corner.js';
 
 // The sound button, the now playing pill (the Plan 4i dial, redrawn on 2026-12-11 so players notice
 // it and know what it does): a pill at the top right, over every other layer of the UI, so it is
@@ -64,7 +65,7 @@ export function createSoundButton(
   const nudge = wrap.querySelector('.sound__nudge');
   const live = wrap.querySelector('.sound__live');
   nudge.textContent = SOUND_COPY.nudge;
-  root.append(wrap);
+  ensureCorner(root, doc).append(wrap);
 
   let mode = readMode(storage, audio);
   let chipTimer = null;

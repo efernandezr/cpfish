@@ -339,11 +339,23 @@ describe('showTitleScreen', () => {
   it('shows the language pill when given one and passes the pick on', () => {
     const onPick = vi.fn();
     open({ language: { current: 'en', onPick } });
-    const pill = root.querySelector('.title-screen > .language');
+    const pill = root.querySelector('.corner > .language');
     expect(pill.querySelector('.language__button').textContent).toBe('English');
     pill.querySelector('.language__button').click();
     pill.querySelector('[data-code="pt-BR"]').click();
     expect(onPick).toHaveBeenCalledWith('pt-BR');
+  });
+
+  it('takes the pill away with the title and leaves the sound pill alone', async () => {
+    const wrap = document.createElement('div');
+    wrap.className = 'sound';
+    const run = open({ language: { current: 'en', onPick: vi.fn() } });
+    root.querySelector('.corner').append(wrap);
+    expect([...root.querySelector('.corner').children]).toEqual([root.querySelector('.language'), wrap]);
+    item('start').click();
+    await run.promise;
+    expect(root.querySelector('.language')).toBeNull();
+    expect(root.querySelector('.corner > .sound')).toBe(wrap);
   });
 
   it('shows no pill without the option', () => {

@@ -1104,11 +1104,23 @@ body {
    bars; is-playing makes the bars dance (only while the sound really plays); off keeps them flat.
    Under 720 px wide the pill folds to a round button with the bars, and the chip to its left names
    a new mode for config.audio.chipMs. The nudge under it shows once per browser. */
-.sound {
+.corner {
   position: fixed;
   top: 20px;
   right: 24px;
   z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.corner > .language {
+  pointer-events: auto;
+}
+
+.sound {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -1333,7 +1345,7 @@ body {
   white-space: nowrap;
 }
 
-.has-gpu-banner .sound {
+.has-gpu-banner .corner {
   top: 60px;
 }
 
@@ -3747,19 +3759,6 @@ body {
 .language__option:focus-visible,
 .language__option[aria-current] {
   background: color-mix(in srgb, var(--color-accent) 25%, transparent);
-}
-
-.title-screen > .language {
-  position: fixed;
-  top: 20px;
-  right: 250px;
-  z-index: 5;
-}
-
-@media (max-width: 720px) {
-  .title-screen > .language {
-    right: 80px;
-  }
 }
 
 /* The first run (src/ui/first-run.js, onboarding spec section 4): one full-screen layer over the
