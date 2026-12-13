@@ -35,7 +35,7 @@ export default {
   'controlsKeys.climb.label': 'Subir e descer',
   'controlsKeys.climb.howToLabel': 'Subir e descer',
   'controlsKeys.look.howToKeys.0': 'Arraste',
-  'controlsKeys.look.label': 'Arraste para olhar',
+  'controlsKeys.look.label': 'Arraste e olhe',
   'controlsKeys.look.howToLabel': 'Olhe em volta com o mouse',
   'controlsKeys.fire.label': 'Atirar (segure)',
   'controlsKeys.fire.howToLabel': 'Atirar (segurar)',

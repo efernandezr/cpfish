@@ -36,6 +36,8 @@ const BUDGETED_KEYS = [
   'pick.join',
   'invite.join',
   'controlsKeys.fire.howToLabel',
+  // The Pause card's key drawing clips past its edge: the drag label stays within the ratio.
+  'controlsKeys.look.label',
   'firstRun.welcome.goal',
   'bridge.offline',
   'bridge.noTeam.0',

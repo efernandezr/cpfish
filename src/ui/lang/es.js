@@ -34,7 +34,7 @@ export default {
   'controlsKeys.climb.label': 'Subir y bajar',
   'controlsKeys.climb.howToLabel': 'Subir y bajar',
   'controlsKeys.look.howToKeys.0': 'Arrastra',
-  'controlsKeys.look.label': 'Arrastra para mirar',
+  'controlsKeys.look.label': 'Arrastra y mira',
   'controlsKeys.look.howToLabel': 'Mira a tu alrededor con el mouse',
   'controlsKeys.fire.label': 'Disparar (mantén)',
   'controlsKeys.fire.howToLabel': 'Disparar (mantener)',
