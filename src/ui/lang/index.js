@@ -21,6 +21,20 @@ export function createTranslator(code, { dictionaries = DICTIONARIES, languages 
   const formatDate = (iso, options) => new Date(iso).toLocaleDateString(languages.dateLocales[language], options);
   const formatTime = (iso, options) => new Date(iso).toLocaleTimeString(languages.dateLocales[language], options);
   const upper = (text) => text.toLocaleUpperCase(language);
+  const relativeFormat = new Intl.RelativeTimeFormat(languages.dateLocales[language], { numeric: 'auto' });
+  // "2 hours ago": `then` and `now` are times (a Date, an ISO string or milliseconds); the unit is the
+  // largest that fits (seconds under a minute, then minutes, hours, days, weeks), and under 10
+  // seconds reads as the language's "now".
+  const formatRelative = (then, now = Date.now()) => {
+    const seconds = Math.round((new Date(then).getTime() - new Date(now).getTime()) / 1000);
+    const size = Math.abs(seconds);
+    if (size < 10) return relativeFormat.format(0, 'second');
+    if (size < 60) return relativeFormat.format(seconds, 'second');
+    if (size < 3600) return relativeFormat.format(Math.round(seconds / 60), 'minute');
+    if (size < 86400) return relativeFormat.format(Math.round(seconds / 3600), 'hour');
+    if (size < 604800) return relativeFormat.format(Math.round(seconds / 86400), 'day');
+    return relativeFormat.format(Math.round(seconds / 604800), 'week');
+  };
 
   function t(key, params = {}) {
     const own = dictionaries[language];
@@ -39,7 +53,7 @@ export function createTranslator(code, { dictionaries = DICTIONARIES, languages 
     return fill(form, { ...params, count: formatNumber(params.count) });
   }
 
-  return { language, t, formatNumber, formatDate, formatTime, upper };
+  return { language, t, formatNumber, formatDate, formatTime, formatRelative, upper };
 }
 
 // Node 22 has a global navigator that follows the machine's locale, so without a window the
@@ -73,10 +87,11 @@ export let t;
 export let formatNumber;
 export let formatDate;
 export let formatTime;
+export let formatRelative;
 export let upper;
 
 function use(translator) {
-  ({ language, t, formatNumber, formatDate, formatTime, upper } = translator);
+  ({ language, t, formatNumber, formatDate, formatTime, formatRelative, upper } = translator);
 }
 
 use(createTranslator(pickLanguage(readEnvironment(), config.languages)));

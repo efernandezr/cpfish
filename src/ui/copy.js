@@ -9,7 +9,7 @@
 // a value when it draws gets the new words. Functions here call t() when they run and need no
 // rebuild. No importer may copy a value from here into a module-level constant of its own.
 import { teamDisplayName } from '../../shared/team-rules.js';
-import { t, formatNumber, formatDate, formatTime, upper, onLanguageChange } from './lang/index.js';
+import { t, formatNumber, formatDate, formatTime, formatRelative, upper, onLanguageChange } from './lang/index.js';
 
 const builders = [];
 function onBuild(build) {
@@ -1025,11 +1025,37 @@ onBuild(() => {
   };
 });
 
-// The thank-you board (Task 3 holds the word on its plank; Task 4 adds the pill and the card).
+// The thank-you board: the word on its plank, the Write pill and the card.
 export let THANKS_COPY;
 onBuild(() => {
-  THANKS_COPY = { board: t('thanks.board') };
+  THANKS_COPY = {
+    board: t('thanks.board'),
+    prompt: t('thanks.prompt'),
+    write: t('thanks.write'),
+    title: t('thanks.title'),
+    label: t('thanks.label'),
+    placeholder: t('thanks.placeholder'),
+    anonymous: t('thanks.anonymous'),
+    send: t('thanks.send'),
+    sending: t('thanks.sending'),
+    sent: t('thanks.sent'),
+    listTitle: t('thanks.listTitle'),
+    author: t('thanks.author'),
+    yours: t('thanks.yours'),
+    more: t('thanks.more'),
+    empty: t('thanks.empty'),
+    loadFailed: t('thanks.loadFailed'),
+    sendFailed: t('thanks.sendFailed'),
+    session: t('thanks.session'),
+    back: t('thanks.back'),
+    escHint: t('thanks.escHint'),
+  };
 });
+export const thanksCounter = (count, max) => t('thanks.counter', { count, max });
+export const thanksTotal = (count) => t('thanks.total', { count });
+export const thanksLimit = (count) => t('thanks.limit', { count });
+// "Anonymous · 2 hours ago": `then` and `now` are times.
+export const thanksMeta = (author, then, now) => t('thanks.meta', { author, ago: formatRelative(then, now) });
 
 // Built once now, and again on every language change. This listener is the first one added (this
 // file loads before any screen), so the screens that redraw on a change read the new words.

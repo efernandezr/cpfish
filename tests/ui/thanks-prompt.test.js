@@ -1,0 +1,47 @@
+// @vitest-environment jsdom
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { createThanksPrompt } from '../../src/ui/thanks-prompt.js';
+import { setLanguage } from '../../src/ui/lang/index.js';
+
+let root;
+beforeEach(() => {
+  root = document.createElement('div');
+  document.body.append(root);
+});
+afterEach(() => {
+  setLanguage('en');
+  document.body.replaceChildren();
+});
+
+describe('createThanksPrompt', () => {
+  it('is hidden until show() and hidden again by hide()', () => {
+    const prompt = createThanksPrompt(root, { onWrite: () => {} });
+    const pill = root.querySelector('.thanks-prompt');
+    expect(prompt.visible()).toBe(false);
+    expect(pill.hidden).toBe(true);
+    prompt.show();
+    expect(prompt.visible()).toBe(true);
+    expect(pill.hidden).toBe(false);
+    prompt.hide();
+    expect(prompt.visible()).toBe(false);
+  });
+
+  it('has a status text and a real Write button that calls onWrite', () => {
+    const onWrite = vi.fn();
+    createThanksPrompt(root, { onWrite });
+    expect(root.querySelector('[role="status"]').textContent).toBe('Leave a thank-you note?');
+    const button = root.querySelector('button.thanks-prompt__button');
+    expect(button.textContent).toContain('Write');
+    expect(root.querySelector('.thanks-prompt__key').textContent).toBe('Enter');
+    button.click();
+    expect(onWrite).toHaveBeenCalledTimes(1);
+  });
+
+  it('relabel() rewrites the words in the language in force', () => {
+    const prompt = createThanksPrompt(root, { onWrite: () => {} });
+    setLanguage('es');
+    prompt.relabel();
+    expect(root.querySelector('[role="status"]').textContent).toBe('¿Dejas una nota de agradecimiento?');
+    expect(root.querySelector('button').textContent).toContain('Escribir');
+  });
+});
