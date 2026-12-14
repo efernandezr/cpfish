@@ -176,6 +176,6 @@ returning id, body, created_at as "createdAt"
 
 ### Task 6: Final review and Stop T1
 
-- [ ] **Step 1: Whole-branch review** (opus) of `plan-2..thank-you-board` against the spec and this plan's Review Focus; fix wave if needed, re-run `pnpm test` and `pnpm build`.
+- [x] **Step 1: Whole-branch review** (opus) of `plan-2..thank-you-board` against the spec and this plan's Review Focus; fix wave if needed, re-run `pnpm test` and `pnpm build`.
 - [ ] **Step 2: Stop T1.** Enrique plays it on the full local stack (the look from the start and the title, writing, reading, the limit, removing and restoring). His changes become Tasks 6b, 6c, ... before anything merges.
 - [ ] **Step 3: On his word,** merge into `plan-2`; deploy only on his go (`pnpm sync:github`, then `vercel deploy --prod --yes`); the build applies migration 007; the Syngenta copy must run `pnpm db:migrate` first. The deploy carries 512939f (placeholders) and 24554b4 (news removal) too.
