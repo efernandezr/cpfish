@@ -48,6 +48,9 @@ import { createHud } from '../ui/hud.js';
 import { showCard } from '../ui/cards.js';
 import { showEndCard } from '../ui/end-card.js';
 import { showQuizCard } from '../ui/quiz-card.js';
+import { createThanksPrompt } from '../ui/thanks-prompt.js';
+import { showThanksCard } from '../ui/thanks-card.js';
+import { createBoardPrompt, stepBoardPrompt, disarmBoardPrompt } from './thank-board.js';
 import { showTitleScreen } from '../ui/title-screen.js';
 import { switchLanguage } from '../ui/language-switch.js';
 import { language, onLanguageChange } from '../ui/lang/index.js';
@@ -101,6 +104,7 @@ import {
   SEASON_COPY,
   opensOnLine,
   closedOnLine,
+  THANKS_COPY,
 } from '../ui/copy.js';
 
 const STILL = { forward: 0, turn: 0, vertical: 0, fire: false };
@@ -177,6 +181,9 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
     // The Bridge console in the dive (Plan 4f): the sonar's numbers and the motion preference.
     bridge: { sonar: config.hud.sonar, reducedMotion },
   });
+  // The Write pill (thank-you board): shown near the board for a signed-in player in the dive.
+  const thanksPrompt = createThanksPrompt(uiRoot, { onWrite: () => openThanks() });
+  let boardPrompt = createBoardPrompt();
   const radio = createDiveRadio(uiRoot, {
     notes: config.notes,
     brandMarks: { virestina: config.brand.virestinaMark },
@@ -203,6 +210,8 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
     hud.relabel(CONTROLS_LINE);
     radio.relabel();
     soundButton?.relabel();
+    environment.thankBoard?.relabel(THANKS_COPY.board);
+    thanksPrompt.relabel();
   });
 
   // The first run (onboarding spec 4.1): four steps after the loading screen for a browser with no
@@ -306,6 +315,8 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
     quiz = createQuiz([], Math.random, config.quiz.balloons);
     balloonTriggers = createBalloonTriggers(config.quiz.balloons);
     quizBalloons.reset();
+    boardPrompt = createBoardPrompt();
+    thanksPrompt.hide();
     subModel.update(sub, STILL, 0);
     schools = config.schools.map((schoolConfig, index) => createSchool(schoolConfig, schoolRngs[index]));
     schools.forEach((school, index) => schoolMeshes[index].update(school, 0));
@@ -398,7 +409,10 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
     input.setEnabled(acceptsInput(flow));
     hud.setVisible(showsHud(flow), hudFadeMs);
     // Notes never show over a card, a video or the title.
-    if (!acceptsInput(flow)) radio.hide();
+    if (!acceptsInput(flow)) {
+      radio.hide();
+      thanksPrompt.hide();
+    }
   }
 
   // Enters the dive: the keys and a leftover focus are cleared, the flow plays, the hint shows.
@@ -453,6 +467,7 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
     balloonTriggers = createBalloonTriggers(config.quiz.balloons);
     quizBalloons.reset();
     syncBalloons();
+    boardPrompt = createBoardPrompt();
   }
 
   // Each balloon's look follows its state: live, empty (a husk) or closed (the bonus dive).
@@ -966,6 +981,18 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
     }
   }
 
+  // The thank-you board (spec 6): the card opens only while the pill shows in a live dive. The
+  // prompt disarms until the sub has left and come back, and the tank is frozen under the card.
+  function openThanks() {
+    if (!acceptsInput(flow) || account.mode !== 'in' || !thanksPrompt.visible()) return Promise.resolve();
+    boardPrompt = disarmBoardPrompt(boardPrompt);
+    thanksPrompt.hide();
+    document.activeElement?.blur?.();
+    return withTankFrozen(() => showThanksCard(uiRoot, { load: api.thanks, send: api.sendThanks }))
+      .catch((error) => console.error('thanks: card failed', error))
+      .finally(() => document.activeElement?.blur?.());
+  }
+
   async function playPiece(id) {
     const piece = config.pieces.find((p) => p.id === id);
     const timing = transitionTiming(config.transition, reducedMotion);
@@ -1144,6 +1171,14 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
         const reached = checkBalloons(balloonTriggers, config.quiz.balloons, husks, sub.position, { radius: config.quiz.triggerRadius, rearmFactor: config.quiz.rearmFactor });
         balloonTriggers = reached.state;
         if (reached.touched !== null) reachBalloon(reached.touched);
+        // The thank-you board: the Write pill shows within reach of it, for a signed-in player.
+        if (account.mode === 'in') {
+          boardPrompt = stepBoardPrompt(boardPrompt, sub.position, config.thankBoard);
+          if (boardPrompt.showing) thanksPrompt.show();
+          else thanksPrompt.hide();
+        } else {
+          thanksPrompt.hide();
+        }
         // A Golden Egg counts the moment the sub reaches it.
         const egg = checkEggs(run.foundEggs, config.eggs, sub.position, config.eggTrigger);
         const withEgg = egg !== null ? completeEgg(run, egg) : run;
@@ -1314,6 +1349,15 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
       )).catch((error) => console.error('pause: surface failed', error));
     }
   });
+  // Enter opens the thank-you card while the pill shows (ruling R2): preventDefault keeps the
+  // opening keypress out of the card's text box. input.onPress hands its callback the event.
+  const onEnter = (event) => {
+    if (!acceptsInput(flow) || !thanksPrompt.visible()) return;
+    event.preventDefault();
+    openThanks();
+  };
+  input.onPress('Enter', onEnter);
+  input.onPress('NumpadEnter', onEnter);
   input.onPress('KeyH', () => { if (acceptsInput(flow)) hud.toggleHint(); });
   // M moves the sound to its next mode on every screen, once the button is there (Plan 4i).
   input.onPress('KeyM', () => soundButton?.cycle());
