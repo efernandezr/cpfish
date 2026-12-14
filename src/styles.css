@@ -2971,7 +2971,10 @@ body {
   background: transparent;
 }
 
+/* z-index 3 as the End card and How to play: the HUD and console sit under it, the sound corner
+   (z-index 5) stays above, so the X is set below the sound pill. */
 .card-backdrop--thanks-wall {
+  z-index: 3;
   display: block;
   background: rgba(2, 18, 32, 0.78);
 }
@@ -3011,6 +3014,7 @@ body {
 
 .thanks-wall__close {
   flex: none;
+  margin-top: 52px;
   width: 44px;
   height: 44px;
   border: 1px solid var(--glass-outline);
@@ -3077,6 +3081,10 @@ body {
 .thanks-wall__more {
   display: block;
   margin: 18px auto 0;
+}
+
+.thanks-wall__more[hidden] {
+  display: none;
 }
 
 .thanks-wall__hint {
