@@ -677,6 +677,10 @@ describe('config', () => {
     expect(field.logoPlants.origin.z).toBeGreaterThan(field.board.thickness / 2 + field.screenGap + 1);
   });
 
+  it('has the thank-you board numbers', () => {
+    expect(config.thanks).toEqual({ maxChars: 200, perDay: 5, pageSize: 50 });
+  });
+
   it('has the dive note timings from the design', () => {
     expect(config.notes).toEqual({
       firstDelaySec: 12,

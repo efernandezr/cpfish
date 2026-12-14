@@ -61,7 +61,7 @@ export async function useTestDatabase(name) {
 
   beforeEach(async () => {
     // Every table the tests write, the news ids from 1 again.
-    await pool.query('truncate answer_events, questions, video_events, runs, sessions, news, settings, players, teams restart identity cascade');
+    await pool.query('truncate thank_notes, answer_events, questions, video_events, runs, sessions, news, settings, players, teams restart identity cascade');
   });
 
   afterAll(async () => {

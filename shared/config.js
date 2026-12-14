@@ -1152,6 +1152,9 @@ export const config = {
   // within eggZoneRadius of a Golden Egg not yet found, 'jellyfish' within jellyRadius of a jellyfish
   // (Plan 4b).
   notes: { firstDelaySec: 12, intervalSec: 25, minGapSec: 8, showSec: 6, typeCharsPerSec: 40, swarmAlertExtra: 4, eggZoneRadius: 16, jellyRadius: 12 },
+  // The thank-you board (spec 2026-12-14): a note is one line of at most maxChars characters, a player
+  // sends at most perDay in 24 hours, the list loads pageSize notes at a time.
+  thanks: { maxChars: 200, perDay: 5, pageSize: 50 },
   // Sound (Plan 2b, Task 3; Plan 4i). src/audio/sound.js runs two sources on the same player
   // shell (src/audio/player.js): the song, src/audio/music.js playing src/audio/sea-theme.js, and
   // the water, src/audio/water.js. Gains run 0 to 1: masterGain normally, duckGain while a team
