@@ -371,4 +371,14 @@ describe('mountAdminPage: Notes', () => {
     expect(api.adminUpdate).toHaveBeenLastCalledWith('thanks', { id: 2, removed: false });
     expect(root.querySelector('.admin-table tbody tr').classList.contains('is-removed')).toBe(false);
   });
+
+  it('says so when Remove fails, and leaves the row as it was', async () => {
+    const api = await open();
+    api.adminUpdate.mockImplementationOnce(async () => ({ status: 500, body: null }));
+    await goTo('thanks');
+    root.querySelector('.admin-table tbody tr button').click();
+    await flush();
+    expect(root.querySelector('.page-panel [role="alert"]').textContent).toBe("That did not work. Try again in a moment.");
+    expect(root.querySelector('.admin-table tbody tr').classList.contains('is-removed')).toBe(false);
+  });
 });

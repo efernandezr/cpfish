@@ -331,14 +331,16 @@ const thanks = {
   },
   async PATCH(db, body, _request, admin) {
     if (typeof body.removed !== 'boolean') throw new HttpError(400, 'removed');
-    const { rowCount } = Number.isInteger(body.id)
-      ? await db.query(
-        'update thank_notes set removed_at = case when $2 then now() end, removed_by = case when $2 then $3::uuid end where id = $1',
-        [body.id, body.removed, admin.id],
-      )
-      : { rowCount: 0 };
-    if (rowCount === 0) throw new HttpError(404, 'note');
+    // thank_notes.id is an int4: a larger id cannot exist.
+    if (!Number.isInteger(body.id) || body.id < 1 || body.id > 2147483647) throw new HttpError(404, 'note');
+    // Only a row whose state changes is touched, so removing twice keeps the first stamp.
+    await db.query(
+      `update thank_notes set removed_at = case when $2 then now() end, removed_by = case when $2 then $3::uuid end
+       where id = $1 and (removed_at is null) = $2`,
+      [body.id, body.removed, admin.id],
+    );
     const { rows } = await db.query(`${THANK_ROWS} where n.id = $1`, [body.id]);
+    if (rows.length === 0) throw new HttpError(404, 'note');
     return json({ row: rows[0] });
   },
 };

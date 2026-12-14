@@ -1,9 +1,10 @@
 // The thank-you board's text rules (spec 2026-12-14), shared by the card and the function.
 // A note is one line of at most config.thanks.maxChars characters (code points).
 
-// Trimmed, every run of whitespace (line breaks too) one space.
+// Control characters (NUL, which Postgres rejects, and the rest) become spaces; then trimmed, every
+// run of whitespace (line breaks too) one space.
 export function cleanThanks(text) {
-  return String(text).replace(/\s+/g, ' ').trim();
+  return String(text).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
 // Code points of the cleaned text, so an emoji counts as one.

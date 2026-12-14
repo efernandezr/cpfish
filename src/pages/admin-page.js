@@ -29,8 +29,8 @@ import { windowState } from '../../shared/game-window.js';
 const TABS = ['teams', 'players', 'questions', 'thanks', 'settings', 'report'];
 
 // The admin page, admin.html (Plan 4 spec 4.6, mockups 15 to 18): a header with the game logo and
-// pill tabs (Teams, Players, Questions, Notes, Settings, Report), and on the first four a list on
-// the left and a form panel on the right. Only an admin session gets in: without one the Log in card
+// pill tabs (Teams, Players, Questions, Notes, Settings, Report), and on the first three a list on
+// the left and a form panel on the right (Notes is a list only). Only an admin session gets in: without one the Log in card
 // opens, and a player who is not an admin gets a line saying so. api: src/net/api.js; config:
 // the shared config; fetchFn: for the CSV download (the report is not JSON); now: the clock.
 export async function mountAdminPage(root, { api, config, fetchFn = (...args) => globalThis.fetch(...args), now = () => new Date(), doc = document, origin = doc.defaultView?.location?.origin ?? window.location.origin }) {
@@ -564,6 +564,7 @@ export async function mountAdminPage(root, { api, config, fetchFn = (...args) =>
     const head = el('div', 'page-panel__head');
     const count = el('span', 'page-muted');
     head.append(el('h1', '', ADMIN_COPY.thanksTitle), count);
+    const problem = errorLine();
     const { node, body } = table([ADMIN_COPY.thanksNoteHead, ADMIN_COPY.thanksAuthor, ADMIN_COPY.thanksSent, ADMIN_COPY.thanksAction]);
 
     // Every text goes in as textContent; a note body is never read as markup.
@@ -577,7 +578,11 @@ export async function mountAdminPage(root, { api, config, fetchFn = (...args) =>
         action.append(
           button(row.removedAt ? ADMIN_COPY.restore : ADMIN_COPY.remove, 'page-action', async () => {
             const done = await api.adminUpdate('thanks', { id: row.id, removed: !row.removedAt });
-            if (done.status !== 200) return;
+            if (done.status !== 200) {
+              problem.textContent = ADMIN_COPY.failed;
+              return;
+            }
+            problem.textContent = '';
             Object.assign(row, done.body.row);
             draw();
           }),
@@ -585,11 +590,12 @@ export async function mountAdminPage(root, { api, config, fetchFn = (...args) =>
         const author = row.author.team ? `${row.author.name} · ${row.author.team}` : row.author.name;
         const line = cells(body.insertRow(), [row.body, author, shortDate(row.createdAt), action]);
         line.dataset.note = String(row.id);
+        line.cells[0].dataset.noteBody = '';
         if (row.removedAt) line.className = 'is-removed';
       }
     }
 
-    main.append(head, el('p', 'page-muted', ADMIN_COPY.thanksNote), node);
+    main.append(head, el('p', 'page-muted', ADMIN_COPY.thanksNote), problem, node);
     split.replaceChildren(main);
     draw();
   }

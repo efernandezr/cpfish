@@ -17,4 +17,9 @@ describe('thanks rules', () => {
     expect(validThanks('a'.repeat(201), 200)).toBe(false);
     expect(validThanks('🌱'.repeat(200), 200)).toBe(true);
   });
+
+  it('turns control characters, NUL included, into spaces', () => {
+    expect(cleanThanks('a\u0000b\u0007c\u007fd')).toBe('a b c d');
+    expect(cleanThanks('\u0000')).toBe('');
+  });
 });

@@ -34,10 +34,10 @@ export function createThanksPrompt(root, { onWrite }, { doc = document } = {}) {
 
   return {
     show() {
-      pill.hidden = false;
+      if (pill.hidden) pill.hidden = false;
     },
     hide() {
-      pill.hidden = true;
+      if (!pill.hidden) pill.hidden = true;
     },
     relabel,
     visible() {

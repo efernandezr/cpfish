@@ -2,7 +2,7 @@
 //   GET  /api/thanks?before=<id>  200 { notes: [{ id, body, createdAt }], total }
 //                                 newest first, config.thanks.pageSize a page, the notes below `before`
 //                                 when it is given; removed notes are left out of the list and the total;
-//                                 never the author. 400 { error: 'before' } unless `before` is a positive integer.
+//                                 never the author; createdAt is cut to the minute. 400 { error: 'before' } unless `before` is a positive integer.
 //   POST /api/thanks { body }     201 { note: { id, body, createdAt } }; 400 { error: 'text' } unless the
 //                                 cleaned body is 1 to config.thanks.maxChars characters; 429 { error: 'limit' }
 //                                 at config.thanks.perDay notes in 24 hours (removed notes still count).
@@ -22,7 +22,7 @@ export const GET = handle(async (request) => {
     before = Number(raw);
   }
   const { rows } = await db.query(
-    `select id, body, created_at as "createdAt" from thank_notes
+    `select id, body, date_trunc('minute', created_at) as "createdAt" from thank_notes
      where removed_at is null and ($1::int is null or id < $1)
      order by id desc limit $2`,
     [before, config.thanks.pageSize],
@@ -40,7 +40,7 @@ export const POST = handle(async (request) => {
     `insert into thank_notes (player_id, body)
      select $1, $2
      where (select count(*) from thank_notes where player_id = $1 and created_at > now() - interval '24 hours') < $3
-     returning id, body, created_at as "createdAt"`,
+     returning id, body, date_trunc('minute', created_at) as "createdAt"`,
     [player.id, cleanThanks(body), config.thanks.perDay],
   );
   if (rows.length === 0) throw new HttpError(429, 'limit');

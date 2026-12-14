@@ -44,4 +44,18 @@ describe('createThanksPrompt', () => {
     expect(root.querySelector('[role="status"]').textContent).toBe('¿Dejas una nota de agradecimiento?');
     expect(root.querySelector('button').textContent).toContain('Escribir');
   });
+
+  it('writes hidden only when it changes, since the game calls show and hide every frame', () => {
+    const prompt = createThanksPrompt(root, { onWrite: () => {} });
+    const pill = root.querySelector('.thanks-prompt');
+    let writes = 0;
+    let value = pill.hidden;
+    Object.defineProperty(pill, 'hidden', { get: () => value, set: (next) => { writes += 1; value = next; } });
+    prompt.hide();
+    prompt.hide();
+    prompt.show();
+    prompt.show();
+    prompt.hide();
+    expect(writes).toBe(2);
+  });
 });

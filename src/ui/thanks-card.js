@@ -70,7 +70,9 @@ export function showThanksCard(root, { load, send, now = () => Date.now() }, { d
 
     let sending = false;
     let closed = false;
-    let total = 0;
+    // null until a load succeeds: the count is unknown, so it is neither shown nor incremented.
+    let total = null;
+    const shown = new Set();
     let lastId = null;
     let loading = false;
 
@@ -88,10 +90,12 @@ export function showThanksCard(root, { load, send, now = () => Date.now() }, { d
     }
 
     function renderTotal() {
-      totalEl.textContent = thanksTotal(total);
+      totalEl.textContent = total === null ? '' : thanksTotal(total);
     }
 
     function addNote(entry, { mine = false, first = false } = {}) {
+      if (shown.has(entry.id)) return;
+      shown.add(entry.id);
       const item = doc.createElement('li');
       item.className = mine ? 'thanks__note is-mine' : 'thanks__note';
       const text = doc.createElement('p');
@@ -118,9 +122,14 @@ export function showThanksCard(root, { load, send, now = () => Date.now() }, { d
       if (closed) return;
       const ok = answer && answer.status === 200 && answer.body && Array.isArray(answer.body.notes);
       if (!ok) {
+        const text = answer && answer.status === 401 ? THANKS_COPY.session : THANKS_COPY.loadFailed;
         if (before === null) {
-          empty.textContent = THANKS_COPY.loadFailed;
-          empty.hidden = false;
+          if (list.children.length === 0) {
+            empty.textContent = text;
+            empty.hidden = false;
+          }
+        } else if (answer && answer.status === 401) {
+          setStatus(text, 'error');
         }
         more.disabled = false;
         return;
@@ -152,7 +161,7 @@ export function showThanksCard(root, { load, send, now = () => Date.now() }, { d
       if (answer && answer.status === 201 && answer.body?.note) {
         box.value = '';
         addNote(answer.body.note, { mine: true, first: true });
-        total += 1;
+        if (total !== null) total += 1;
         renderTotal();
         empty.hidden = true;
         setStatus(THANKS_COPY.sent, 'ok');
@@ -175,6 +184,8 @@ export function showThanksCard(root, { load, send, now = () => Date.now() }, { d
     }
 
     function onKeydown(event) {
+      // An IME composition owns Enter (commit) and Escape (cancel); neither is ours.
+      if (event.isComposing || event.keyCode === 229) return;
       if (event.code === 'Escape') {
         // Stops the same key reaching input.js on window (the Pause card would open).
         event.stopPropagation();

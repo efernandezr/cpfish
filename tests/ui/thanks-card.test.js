@@ -194,4 +194,46 @@ describe('showThanksCard', () => {
     await done;
     expect(root.querySelector('.card-backdrop--thanks')).toBeNull();
   });
+
+  it('ignores Enter and Escape while an IME composition is going on', async () => {
+    const { send } = open();
+    await flush();
+    type('half');
+    key('Enter', { isComposing: true }, box());
+    key('Enter', { keyCode: 229 }, box());
+    expect(send).not.toHaveBeenCalled();
+    key('Escape', { isComposing: true });
+    key('Escape', { keyCode: 229 });
+    expect(root.querySelector('.card-backdrop--thanks')).not.toBeNull();
+  });
+
+  it('keeps the count unknown after a failed load, and a sent note does not make it "1 note"', async () => {
+    open({ load: vi.fn(async () => ({ status: 500, body: null })) });
+    await flush();
+    type('still works');
+    sendButton().click();
+    await flush();
+    expect(root.querySelector('.thanks__total').textContent).toBe('');
+    expect(items()).toHaveLength(1);
+  });
+
+  it('shows a note once when it was sent before the first page came back', async () => {
+    let resolveLoad;
+    const load = vi.fn(() => new Promise((resolve) => { resolveLoad = resolve; }));
+    open({ load });
+    await flush();
+    type('early bird');
+    sendButton().click();
+    await flush();
+    resolveLoad({ status: 200, body: { notes: [{ id: 99, body: 'early bird', createdAt: ago(0) }, note(3)], total: 2 } });
+    await flush();
+    expect(items().map((li) => li.querySelector('.thanks__text').textContent)).toEqual(['early bird', 'note 3']);
+    expect(root.querySelector('.thanks__total').textContent).toBe('2 notes');
+  });
+
+  it('says to log in again when the notes load answers 401', async () => {
+    open({ load: vi.fn(async () => ({ status: 401, body: null })) });
+    await flush();
+    expect(root.querySelector('.thanks__empty').textContent).toBe('Your session ended. Log in again from the menu to send a note.');
+  });
 });

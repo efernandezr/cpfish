@@ -339,6 +339,19 @@ describe.skipIf(!db)('admin thanks (the thank-you board)', () => {
     expect(await call('PATCH', 'thanks', { id: 'abc', removed: true }, boss.cookie)).toMatchObject({ status: 404, body: { error: 'note' } });
   });
 
+  it('does not re-stamp a note that is already removed, and answers 404 for an id past int4', async () => {
+    const boss = await admin();
+    const other = await seedPlayer(db.pool, { name: 'Second Admin', role: 'admin' });
+    const ana = await seedPlayer(db.pool, { name: 'Ana Silva' });
+    const id = await note(ana.id, 'Thank you all');
+    const first = await call('PATCH', 'thanks', { id, removed: true }, boss.cookie);
+    const again = await call('PATCH', 'thanks', { id, removed: true }, other.cookie);
+    expect(again.status).toBe(200);
+    expect(again.body.row.removedAt).toBe(first.body.row.removedAt);
+    expect(again.body.row.removedBy).toBe(first.body.row.removedBy);
+    expect(await call('PATCH', 'thanks', { id: 2147483648, removed: true }, boss.cookie)).toMatchObject({ status: 404, body: { error: 'note' } });
+  });
+
   it('keeps players out and takes neither POST nor DELETE', async () => {
     const boss = await admin();
     const ana = await seedPlayer(db.pool, { name: 'Ana Silva' });

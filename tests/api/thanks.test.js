@@ -75,4 +75,21 @@ describe.skipIf(!db)('/api/thanks', () => {
     expect(await list('?before=abc', ana.cookie)).toMatchObject({ status: 400, body: { error: 'before' } });
     expect((await list('?before=0', ana.cookie)).status).toBe(400);
   });
+
+  it('stores a body with a NUL or other control characters cleaned, not as a 500', async () => {
+    const ana = await seedPlayer(db.pool, { name: 'Ana Silva' });
+    const answer = await send('Thanks\u0000 team\u0007!', ana.cookie);
+    expect(answer.status).toBe(201);
+    expect(answer.body.note.body).toBe('Thanks team !');
+  });
+
+  it('gives players the time to the minute only', async () => {
+    const ana = await seedPlayer(db.pool, { name: 'Ana Silva' });
+    const sent = await send('Hello', ana.cookie);
+    const listed = await list('', ana.cookie);
+    for (const stamp of [sent.body.note.createdAt, listed.body.notes[0].createdAt]) {
+      expect(new Date(stamp).getUTCSeconds()).toBe(0);
+      expect(new Date(stamp).getUTCMilliseconds()).toBe(0);
+    }
+  });
 });

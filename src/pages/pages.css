@@ -521,6 +521,10 @@ html.page body {
   white-space: nowrap;
 }
 
+.admin-table td[data-note-body] {
+  overflow-wrap: anywhere;
+}
+
 .admin-table tr.is-removed td:first-child {
   text-decoration: line-through;
   opacity: 0.6;
