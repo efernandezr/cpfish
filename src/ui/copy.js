@@ -1049,12 +1049,18 @@ onBuild(() => {
     session: t('thanks.session'),
     back: t('thanks.back'),
     escHint: t('thanks.escHint'),
+    read: t('thanks.read'),
+    wallHint: t('thanks.wallHint'),
+    close: t('thanks.close'),
   };
 });
 export const thanksCounter = (count, max) => t('thanks.counter', { count, max });
 export const thanksTotal = (count) => t('thanks.total', { count });
+export const thanksWallTotal = (count) => t('thanks.wallTotal', { count });
 export const thanksLimit = (count) => t('thanks.limit', { count });
 // "Anonymous · 2 hours ago": `then` and `now` are times.
+// "2 hours ago" alone, for a slip on the wall.
+export const thanksAgo = (then, now) => formatRelative(then, now);
 export const thanksMeta = (author, then, now) => t('thanks.meta', { author, ago: formatRelative(then, now) });
 
 // Built once now, and again on every language change. This listener is the first one added (this

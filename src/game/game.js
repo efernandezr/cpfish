@@ -50,6 +50,7 @@ import { showEndCard } from '../ui/end-card.js';
 import { showQuizCard } from '../ui/quiz-card.js';
 import { createThanksPrompt } from '../ui/thanks-prompt.js';
 import { showThanksCard } from '../ui/thanks-card.js';
+import { showThanksWall } from '../ui/thanks-wall.js';
 import { createBoardPrompt, stepBoardPrompt, disarmBoardPrompt, boardPromptVisible } from './thank-board.js';
 import { showTitleScreen } from '../ui/title-screen.js';
 import { switchLanguage } from '../ui/language-switch.js';
@@ -182,7 +183,7 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
     bridge: { sonar: config.hud.sonar, reducedMotion },
   });
   // The Write pill (thank-you board): shown near the board for a signed-in player in the dive.
-  const thanksPrompt = createThanksPrompt(uiRoot, { onWrite: () => openThanks() });
+  const thanksPrompt = createThanksPrompt(uiRoot, { onWrite: () => openThanks(), onRead: () => openThanksWall() });
   let boardPrompt = createBoardPrompt();
   const radio = createDiveRadio(uiRoot, {
     notes: config.notes,
@@ -993,6 +994,17 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
       .finally(() => document.activeElement?.blur?.());
   }
 
+  // The wall (Task 6b): every note full screen. It does not disarm the prompt (ruling R6), so the
+  // pill is back beside the board the moment the wall closes and the player can write after reading.
+  function openThanksWall() {
+    if (!boardPromptVisible({ flow, mode: account.mode, showing: thanksPrompt.visible() })) return Promise.resolve();
+    thanksPrompt.hide();
+    document.activeElement?.blur?.();
+    return withTankFrozen(() => showThanksWall(uiRoot, { load: api.thanks }))
+      .catch((error) => console.error('thanks: wall failed', error))
+      .finally(() => document.activeElement?.blur?.());
+  }
+
   async function playPiece(id) {
     const piece = config.pieces.find((p) => p.id === id);
     const timing = transitionTiming(config.transition, reducedMotion);
@@ -1355,6 +1367,11 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
   };
   input.onPress('Enter', onEnter);
   input.onPress('NumpadEnter', onEnter);
+  input.onPress('KeyR', (event) => {
+    if (!acceptsInput(flow) || !thanksPrompt.visible()) return;
+    event.preventDefault();
+    openThanksWall();
+  });
   input.onPress('KeyH', () => { if (acceptsInput(flow)) hud.toggleHint(); });
   // M moves the sound to its next mode on every screen, once the button is there (Plan 4i).
   input.onPress('KeyM', () => soundButton?.cycle());

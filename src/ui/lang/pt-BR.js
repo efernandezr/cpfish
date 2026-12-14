@@ -529,5 +529,9 @@ export default {
   'thanks.session': 'Sua sessão terminou. Entre de novo pelo menu para enviar uma nota.',
   'thanks.back': 'Voltar ao mergulho',
   'thanks.escHint': 'Esc também volta',
+  'thanks.read': 'Ler todas',
+  'thanks.wallTotal': { '=0': '{count} notas dos seus colegas', one: '{count} nota dos seus colegas', many: '{count} de notas dos seus colegas', other: '{count} notas dos seus colegas' },
+  'thanks.wallHint': 'Esc fecha',
+  'thanks.close': 'Fechar',
   'thanks.meta': '{author} · {ago}',
 };

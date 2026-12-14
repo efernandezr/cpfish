@@ -1154,7 +1154,7 @@ export const config = {
   notes: { firstDelaySec: 12, intervalSec: 25, minGapSec: 8, showSec: 6, typeCharsPerSec: 40, swarmAlertExtra: 4, eggZoneRadius: 16, jellyRadius: 12 },
   // The thank-you board (spec 2026-12-14): a note is one line of at most maxChars characters, a player
   // sends at most perDay in 24 hours, the list loads pageSize notes at a time.
-  thanks: { maxChars: 200, perDay: 5, pageSize: 50 },
+  thanks: { maxChars: 200, perDay: 5, pageSize: 50, wallMaxTiltDeg: 2 },
   // The corkboard in the tank (spec 2026-12-14, look A): two posts, a cork face in a wooden frame,
   // paper slips pinned at small angles and a plank with the word on top. position and faces are floor
   // coordinates; the front turns toward faces. promptRadius is measured on the floor plane and

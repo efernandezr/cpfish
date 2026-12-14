@@ -37,12 +37,24 @@ describe('createThanksPrompt', () => {
     expect(onWrite).toHaveBeenCalledTimes(1);
   });
 
+  it('has a second Read all button with the R key cap that calls onRead', () => {
+    const onRead = vi.fn();
+    createThanksPrompt(root, { onWrite: () => {}, onRead });
+    const buttons = root.querySelectorAll('button.thanks-prompt__button');
+    expect(buttons.length).toBe(2);
+    expect(buttons[1].textContent).toContain('Read all');
+    expect(buttons[1].querySelector('.thanks-prompt__key').textContent).toBe('R');
+    buttons[1].click();
+    expect(onRead).toHaveBeenCalledTimes(1);
+  });
+
   it('relabel() rewrites the words in the language in force', () => {
     const prompt = createThanksPrompt(root, { onWrite: () => {} });
     setLanguage('es');
     prompt.relabel();
     expect(root.querySelector('[role="status"]').textContent).toBe('¿Dejas una nota de agradecimiento?');
     expect(root.querySelector('button').textContent).toContain('Escribir');
+    expect(root.querySelectorAll('button')[1].textContent).toContain('Leer todas');
   });
 
   it('writes hidden only when it changes, since the game calls show and hide every frame', () => {

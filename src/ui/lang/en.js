@@ -528,5 +528,9 @@ export default {
   'thanks.session': 'Your session ended. Log in again from the menu to send a note.',
   'thanks.back': 'Back to the dive',
   'thanks.escHint': 'Esc also goes back',
+  'thanks.read': 'Read all',
+  'thanks.wallTotal': { one: '{count} note from your colleagues', other: '{count} notes from your colleagues' },
+  'thanks.wallHint': 'Esc closes',
+  'thanks.close': 'Close',
   'thanks.meta': '{author} · {ago}',
 };

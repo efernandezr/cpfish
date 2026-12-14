@@ -678,7 +678,7 @@ describe('config', () => {
   });
 
   it('has the thank-you board numbers', () => {
-    expect(config.thanks).toEqual({ maxChars: 200, perDay: 5, pageSize: 50 });
+    expect(config.thanks).toEqual({ maxChars: 200, perDay: 5, pageSize: 50, wallMaxTiltDeg: 2 });
   });
 
   it('has the dive note timings from the design', () => {
