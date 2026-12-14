@@ -104,6 +104,29 @@ describe('createBridgeConsole, title variant', () => {
     expect(onAction).toHaveBeenLastCalledWith('log-out');
   });
 
+  it('links a player with a team to the team page, and nobody else', () => {
+    const console = createBridgeConsole(root, { variant: 'title' });
+    console.setView(RANKED);
+    const link = root.querySelector('.bridge__footer a');
+    expect(link.textContent).toBe(BRIDGE.teamPage);
+    expect(link.getAttribute('href')).toBe('/team.html');
+    expect([...root.querySelector('.bridge__footer').children].map((node) => node.tagName)).toEqual(['A', 'BUTTON']);
+    console.setView({ state: 'no-team', status: 'online', player: ana, team: null, detail: { kind: 'no-team' } });
+    expect(root.querySelector('.bridge__footer a')).toBeNull();
+    console.setView({ state: 'offline', status: 'offline', player: ana, team: gauchos, detail: { kind: 'offline' } });
+    expect(root.querySelector('.bridge__footer a')).toBeNull();
+    console.setView({ state: 'standby', status: 'standby', player: ana, team: gauchos, detail: { kind: 'before', date: '2026-12-07T09:00:00.000Z' } });
+    expect(root.querySelector('.bridge__footer a')).not.toBeNull();
+    console.setView(GUEST);
+    expect(root.querySelector('.bridge__footer a')).toBeNull();
+  });
+
+  it('names the team page link in every language', () => {
+    for (const code of Object.keys(DICTIONARIES)) {
+      expect(DICTIONARIES[code]['bridge.teamPage'], code).toBeTruthy();
+    }
+  });
+
   it('removes itself on dispose', () => {
     const console = createBridgeConsole(root, { variant: 'title' });
     console.dispose();

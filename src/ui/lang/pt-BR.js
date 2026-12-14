@@ -308,6 +308,7 @@ export default {
   'bridge.closedAfter': 'O AQUÁRIO FECHOU EM {date}',
   'bridge.offline': 'SÓ TREINO · NÃO VALE PONTOS',
   'bridge.logOut': 'Não é você? Sair',
+  'bridge.teamPage': 'Página da equipe',
   'bridge.guest.name': 'MERGULHADOR CONVIDADO',
   'bridge.guest.text': 'Entre para assumir o comando. Como convidado, não vale pontos.',
   'bridge.guest.logIn': 'Entrar',

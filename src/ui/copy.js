@@ -565,6 +565,7 @@ onBuild(() => {
     closedAfter: (iso) => t('bridge.closedAfter', { date: upper(formatDay(iso)) }),
     offline: t('bridge.offline'),
     logOut: t('bridge.logOut'),
+    teamPage: t('bridge.teamPage'),
     guest: { name: t('bridge.guest.name'), text: t('bridge.guest.text'), logIn: t('bridge.guest.logIn'), register: t('bridge.guest.register') },
     pieces: t('bridge.pieces'),
     piecesCount: (found, total) => t('bridge.piecesCount', { found, total }),

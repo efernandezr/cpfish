@@ -3610,9 +3610,16 @@ body {
 }
 
 .bridge__footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
   padding: 0 12px 10px;
   font-size: 12px;
-  text-align: right;
+}
+
+/* Log out keeps the right edge when the team page link is not there. */
+.bridge__footer > [data-action='log-out'] {
+  margin-left: auto;
 }
 
 .bridge__footer:empty {

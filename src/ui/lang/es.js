@@ -307,6 +307,7 @@ export default {
   'bridge.closedAfter': 'EL ACUARIO CERRÓ EL {date}',
   'bridge.offline': 'SOLO PRÁCTICA · NO CUENTA',
   'bridge.logOut': '¿No eres tú? Cierra sesión',
+  'bridge.teamPage': 'Página del equipo',
   'bridge.guest.name': 'BUZO INVITADO',
   'bridge.guest.text': 'Inicia sesión y toma el mando. Como invitado no sumas puntos.',
   'bridge.guest.logIn': 'Iniciar sesión',

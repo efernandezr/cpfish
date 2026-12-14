@@ -8,7 +8,8 @@ import { sonarBlips, nearestMissing, blipPlace } from '../game/sonar.js';
 //
 // variant 'title' (spec 4.1): the header strip (BRIDGE, the status dot and word), the 64 px
 // portrait on the team color under scanlines, three lines (the captain's name, the team with its
-// icon and rank, the detail) and the footer link "Not you? Log out". A guest sees the guest
+// icon and rank, the detail) and the footer: a "Team page" link to /team.html for a player with a
+// team (not offline), then "Not you? Log out". A guest sees the guest
 // portrait, the log-in prompt, Log in (a pill) and Register (a link). The buttons call
 // onAction('log-out' | 'login' | 'register'); the owner decides what each means. Names are set as
 // text, never as markup. The group's label names the card for screen readers; the uppercase is in
@@ -114,6 +115,14 @@ export function createBridgeConsole(
       return;
     }
     lines.append(line('bridge__name', BRIDGE.captain(view.player.name)), teamLine(view.team), detailLine(view.detail));
+    // The team page (team.html) is where a player leaves or switches teams; offline it has nothing to load.
+    if (view.team && view.state !== 'offline') {
+      const teamPage = doc.createElement('a');
+      teamPage.className = 'bridge__link bridge__team-page';
+      teamPage.href = '/team.html';
+      teamPage.textContent = BRIDGE.teamPage;
+      footer.append(teamPage);
+    }
     footer.append(button('log-out', BRIDGE.logOut, 'bridge__link'));
   }
 

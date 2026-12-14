@@ -307,6 +307,7 @@ export default {
   'bridge.closedAfter': 'TANK CLOSED {date}',
   'bridge.offline': 'PRACTICE ONLY · NOT RANKED',
   'bridge.logOut': 'Not you? Log out',
+  'bridge.teamPage': 'Team page',
   'bridge.guest.name': 'GUEST DIVER',
   'bridge.guest.text': "Log in to take command. Guest dives don't count.",
   'bridge.guest.logIn': 'Log in',
