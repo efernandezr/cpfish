@@ -50,7 +50,7 @@ import { showEndCard } from '../ui/end-card.js';
 import { showQuizCard } from '../ui/quiz-card.js';
 import { createThanksPrompt } from '../ui/thanks-prompt.js';
 import { showThanksCard } from '../ui/thanks-card.js';
-import { createBoardPrompt, stepBoardPrompt, disarmBoardPrompt } from './thank-board.js';
+import { createBoardPrompt, stepBoardPrompt, disarmBoardPrompt, boardPromptVisible } from './thank-board.js';
 import { showTitleScreen } from '../ui/title-screen.js';
 import { switchLanguage } from '../ui/language-switch.js';
 import { language, onLanguageChange } from '../ui/lang/index.js';
@@ -984,7 +984,7 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
   // The thank-you board (spec 6): the card opens only while the pill shows in a live dive. The
   // prompt disarms until the sub has left and come back, and the tank is frozen under the card.
   function openThanks() {
-    if (!acceptsInput(flow) || account.mode !== 'in' || !thanksPrompt.visible()) return Promise.resolve();
+    if (!boardPromptVisible({ flow, mode: account.mode, showing: thanksPrompt.visible() })) return Promise.resolve();
     boardPrompt = disarmBoardPrompt(boardPrompt);
     thanksPrompt.hide();
     document.activeElement?.blur?.();
@@ -1172,13 +1172,10 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
         balloonTriggers = reached.state;
         if (reached.touched !== null) reachBalloon(reached.touched);
         // The thank-you board: the Write pill shows within reach of it, for a signed-in player.
-        if (account.mode === 'in') {
-          boardPrompt = stepBoardPrompt(boardPrompt, sub.position, config.thankBoard);
-          if (boardPrompt.showing) thanksPrompt.show();
-          else thanksPrompt.hide();
-        } else {
-          thanksPrompt.hide();
-        }
+        // The flow is read here, after any piece or balloon freeze earlier in this frame.
+        if (account.mode === 'in') boardPrompt = stepBoardPrompt(boardPrompt, sub.position, config.thankBoard);
+        if (boardPromptVisible({ flow, mode: account.mode, showing: boardPrompt.showing })) thanksPrompt.show();
+        else thanksPrompt.hide();
         // A Golden Egg counts the moment the sub reaches it.
         const egg = checkEggs(run.foundEggs, config.eggs, sub.position, config.eggTrigger);
         const withEgg = egg !== null ? completeEgg(run, egg) : run;
