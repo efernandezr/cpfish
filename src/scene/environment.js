@@ -97,8 +97,8 @@ export function createEnvironment(scene, config, { doc = globalThis.document } =
     avoid,
   };
   // The board is not in the rocks' avoid list on purpose: an extra rejection would re-deal the
-  // seeded layout of every rock after it (and the egg and piece clearances); the collider test
-  // "keeps every rock off its footprint" fails if a rock ever lands on it.
+  // seeded layout of every rock after it (and the egg and piece clearances). Instead createRocks
+  // draws for every spot as before and hides and un-collides any rock on the board's footprint.
   // A rock's own scatter point can end up well inside its collider (see createRocks()), so rocks
   // get a wider piece-avoidance radius than kelp and the reef: config.collision.rockPieceAvoidRadius
   // keeps even the biggest solid rock's surface collision.pieceClearance clear of a piece.
@@ -112,7 +112,8 @@ export function createEnvironment(scene, config, { doc = globalThis.document } =
     ],
   };
 
-  const rocks = createRocks(scatter(environment.rocks, rng, rockBounds), rng, floor, config.collision, materials, environment.rockShade, config.seasonal?.rockCap);
+  const onBoard = (spot) => Math.hypot(spot.x - boardAvoid.x, spot.z - boardAvoid.z) <= boardAvoid.radius;
+  const rocks = createRocks(scatter(environment.rocks, rng, rockBounds), rng, floor, config.collision, materials, environment.rockShade, config.seasonal?.rockCap, onBoard);
   scene.add(rocks.mesh);
   colliders.push(...rocks.colliders);
 
@@ -120,10 +121,10 @@ export function createEnvironment(scene, config, { doc = globalThis.document } =
     cluster(environment.kelpPerZone, rng, { x: zone.x, z: zone.z, radius: environment.kelpZoneRadius }, avoid),
   );
   kelpSpots.push(...scatter(Math.max(environment.kelp - kelpSpots.length, 0), rng, bounds));
-  // Kelp leaves the board's footprint after the scatter, not through its avoid list: a rejection
-  // there would re-deal every later clump (the barn mark's kelp-clear test pins that layout).
-  const clearOfBoard = (spot) => Math.hypot(spot.x - boardAvoid.x, spot.z - boardAvoid.z) > boardAvoid.radius;
-  const kelp = createKelp(kelpSpots.filter(clearOfBoard), rng, floor, kelpConfig);
+  // Kelp leaves the board's footprint after the scatter, not through its avoid list, and every
+  // clump still draws its random numbers (a clump on the board is only hidden), so the layout
+  // never depends on the board (the barn mark's kelp-clear test pins that layout).
+  const kelp = createKelp(kelpSpots, rng, floor, kelpConfig, onBoard);
   scene.add(kelp.mesh);
   const kelpCount = kelp.mesh.count;
 
@@ -294,7 +295,7 @@ export function createFloorMesh(tank, floor, material) {
 // have, so the rocks themselves land exactly where they did before collision existed: three calls
 // for the rotation, though only the second (the yaw) is used now, so the placement stays repeatable
 // and the same rng continues on to the kelp and the reef in the same order.
-function createRocks(spots, rng, floor, collision, materials, rockShade, rockCap = null) {
+function createRocks(spots, rng, floor, collision, materials, rockShade, rockCap = null, skip = () => false) {
   const geometry = new THREE.IcosahedronGeometry(1, 1);
   shadeFromHeight(geometry, rockShade);
   if (rockCap) addSnowBand(geometry, rockCap);
@@ -319,7 +320,8 @@ function createRocks(spots, rng, floor, collision, materials, rockShade, rockCap
     const scaleX = size * (0.8 + rng() * 0.5);
     const scaleY = size * (0.5 + rng() * 0.4);
     const scaleZ = size * (0.8 + rng() * 0.5);
-    scale.set(scaleX, scaleY, scaleZ);
+    if (skip(spot)) scale.set(0, 0, 0);
+    else scale.set(scaleX, scaleY, scaleZ);
     rng(); // was the x Euler angle; the rock no longer tilts off its base
     const yaw = rng();
     rng(); // was the z Euler angle; the rock no longer tilts off its base
@@ -330,7 +332,7 @@ function createRocks(spots, rng, floor, collision, materials, rockShade, rockCap
 
     const horizontal = Math.max(scaleX, scaleZ);
     if (caps && horizontal >= rockCap.minSize) caps[i] = 1;
-    if (horizontal >= collision.minRockSize) {
+    if (horizontal >= collision.minRockSize && !skip(spot)) {
       colliders.push({ type: 'sphere', x: spot.x, y, z: spot.z, radius: horizontal * collision.rockRadiusFactor });
     }
   });

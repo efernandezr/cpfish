@@ -97,6 +97,15 @@ export function createThankYouBoard(cfg, word, { doc = globalThis.document, floo
     0,
   );
   plankMesh.name = 'thank-you-plank';
+  // The first paint can come before Rubik has loaded: paint the current word again once fonts are ready.
+  let currentWord = word;
+  const fonts = doc?.fonts;
+  if (canvas && fonts?.ready?.then) {
+    fonts.ready.then(() => {
+      paintPlank(canvas, plank, colors, currentWord);
+      texture.needsUpdate = true;
+    });
+  }
 
   group.position.set(cfg.position.x, floorY, cfg.position.z);
   group.rotation.y = boardYaw(cfg.position, cfg.faces);
@@ -116,6 +125,7 @@ export function createThankYouBoard(cfg, word, { doc = globalThis.document, floo
     group,
     collider,
     relabel(next) {
+      currentWord = next;
       if (!canvas) return;
       paintPlank(canvas, plank, colors, next);
       texture.needsUpdate = true;
