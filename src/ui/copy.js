@@ -1025,6 +1025,12 @@ onBuild(() => {
   };
 });
 
+// The thank-you board (Task 3 holds the word on its plank; Task 4 adds the pill and the card).
+export let THANKS_COPY;
+onBuild(() => {
+  THANKS_COPY = { board: t('thanks.board') };
+});
+
 // Built once now, and again on every language change. This listener is the first one added (this
 // file loads before any screen), so the screens that redraw on a change read the new words.
 buildCopy();

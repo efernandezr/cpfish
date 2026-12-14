@@ -926,3 +926,14 @@ describe('config languages', () => {
     expect(Object.keys(languages.dateLocales).sort()).toEqual([...languages.supported].sort());
   });
 });
+
+describe('config thankBoard', () => {
+  it('stands at least 9 from the spawn on the floor and its prompt circle misses the spawn', () => {
+    const { position, promptRadius, rearmFactor } = config.thankBoard;
+    const { spawn } = config.sub;
+    const distance = Math.hypot(position.x - spawn.x, position.z - spawn.z);
+    expect(distance).toBeGreaterThanOrEqual(9);
+    expect(distance).toBeGreaterThan(promptRadius);
+    expect(rearmFactor).toBeGreaterThan(1);
+  });
+});

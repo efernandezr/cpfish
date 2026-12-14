@@ -505,4 +505,5 @@ export default {
   'firstRun.team.create': '+ Crear un equipo nuevo',
   'firstRun.team.later': 'Puedes cambiar de equipo más tarde desde la página del equipo.',
   'firstRun.team.back': 'Volver',
+  'thanks.board': 'GRACIAS',
 };

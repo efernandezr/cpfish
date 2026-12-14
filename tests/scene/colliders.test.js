@@ -152,3 +152,55 @@ describe('the turtle loop and the colliders', () => {
     expect(nearest, `${nearest.toFixed(2)} at ${JSON.stringify(worst)}`).toBeGreaterThanOrEqual(turtle.size);
   });
 });
+
+// The thank-you board: a solid corkboard near the start, clear of the spawn, the grove and the pieces.
+describe('the thank-you board collider', () => {
+  let warn;
+  beforeEach(() => {
+    warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  });
+  afterEach(() => {
+    warn.mockRestore();
+  });
+
+  const boardCollider = (colliders) =>
+    colliders.find((c) => c.type === 'box' && Math.hypot(c.x - config.thankBoard.position.x, c.z - config.thankBoard.position.z) < 0.5);
+  const gapFrom = (collider, point) => {
+    const closest = closestPointOnCollider(point, collider);
+    return Math.hypot(point.x - closest.x, point.y - closest.y, point.z - closest.z);
+  };
+
+  it('is among the environment colliders', () => {
+    const { colliders } = createEnvironment(new THREE.Scene(), config);
+    expect(boardCollider(colliders)).toBeDefined();
+  });
+
+  it('leaves the spawn outside every collider', () => {
+    const { colliders } = createEnvironment(new THREE.Scene(), config);
+    const spheres = subSpheres({ position: { ...config.sub.spawn }, velocity: { x: 0, y: 0, z: 0 }, yaw: config.sub.spawnYaw }, config.collision);
+    for (const sphere of spheres) for (const collider of colliders) expect(gapFrom(collider, sphere)).toBeGreaterThan(sphere.radius);
+  });
+
+  it('does not touch the Christmas grove or any piece', () => {
+    const { colliders } = createEnvironment(new THREE.Scene(), config);
+    const collider = boardCollider(colliders);
+    const floorY = collider.yMin;
+    for (const tree of config.christmas.trees) {
+      const closest = closestPointOnCollider({ x: tree.at.x, y: floorY + 1, z: tree.at.z }, collider);
+      expect(Math.hypot(tree.at.x - closest.x, tree.at.z - closest.z)).toBeGreaterThan(tree.baseRadius);
+    }
+    for (const piece of config.pieces) {
+      expect(gapFrom(collider, piece.position)).toBeGreaterThan(config.collision.pieceClearance);
+    }
+  });
+
+  it('keeps every rock off its footprint', () => {
+    const { colliders } = createEnvironment(new THREE.Scene(), config);
+    const board = boardCollider(colliders);
+    for (const other of colliders) {
+      if (other === board || other.type !== 'sphere') continue;
+      const closest = closestPointOnCollider(other, board);
+      expect(Math.hypot(other.x - closest.x, other.y - closest.y, other.z - closest.z), JSON.stringify(other)).toBeGreaterThan(other.radius);
+    }
+  });
+});

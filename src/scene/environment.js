@@ -13,6 +13,8 @@ import { createLogoPlants } from './logo-plants.js';
 import { createKelp } from './kelp.js';
 import { createChristmasTree } from './christmas-tree.js';
 import { createReef } from './reef.js';
+import { createThankYouBoard } from './thank-you-board.js';
+import { THANKS_COPY } from '../ui/copy.js';
 import { createLandmarkShadows } from './landmark-shadows.js';
 import { createMarineSnow } from './marine-snow.js';
 
@@ -80,12 +82,23 @@ export function createEnvironment(scene, config, { doc = globalThis.document } =
   const zoneModelAvoid = zones.flatMap((zone) =>
     (config.zoneModels[zone.landmark]?.avoid ?? []).map((area) => ({ x: zone.x + area.x, z: zone.z + area.z, radius: area.radius })),
   );
+  // The thank-you board (spec 2026-12-14): kept clear like a landmark, by its footprint's half
+  // diagonal plus the sub's radius.
+  const boardCfg = config.thankBoard;
+  const boardAvoid = {
+    x: boardCfg.position.x,
+    z: boardCfg.position.z,
+    radius: Math.hypot(boardCfg.size.width / 2 + boardCfg.size.plankOverhang, boardCfg.size.depth / 2) + config.collision.subSphereRadius,
+  };
   const avoid = [spawnAvoid, ...pieceAvoid, ...zoneAvoid, ...zoneModelAvoid];
   const bounds = {
     halfWidth: tank.halfWidth - tank.wallMargin,
     halfDepth: tank.halfDepth - tank.wallMargin,
     avoid,
   };
+  // The board is not in the rocks' avoid list on purpose: an extra rejection would re-deal the
+  // seeded layout of every rock after it (and the egg and piece clearances); the collider test
+  // "keeps every rock off its footprint" fails if a rock ever lands on it.
   // A rock's own scatter point can end up well inside its collider (see createRocks()), so rocks
   // get a wider piece-avoidance radius than kelp and the reef: config.collision.rockPieceAvoidRadius
   // keeps even the biggest solid rock's surface collision.pieceClearance clear of a piece.
@@ -107,13 +120,25 @@ export function createEnvironment(scene, config, { doc = globalThis.document } =
     cluster(environment.kelpPerZone, rng, { x: zone.x, z: zone.z, radius: environment.kelpZoneRadius }, avoid),
   );
   kelpSpots.push(...scatter(Math.max(environment.kelp - kelpSpots.length, 0), rng, bounds));
-  const kelp = createKelp(kelpSpots, rng, floor, kelpConfig);
+  // Kelp leaves the board's footprint after the scatter, not through its avoid list: a rejection
+  // there would re-deal every later clump (the barn mark's kelp-clear test pins that layout).
+  const clearOfBoard = (spot) => Math.hypot(spot.x - boardAvoid.x, spot.z - boardAvoid.z) > boardAvoid.radius;
+  const kelp = createKelp(kelpSpots.filter(clearOfBoard), rng, floor, kelpConfig);
   scene.add(kelp.mesh);
   const kelpCount = kelp.mesh.count;
 
   // Coral, kelp, crops and fish are soft (spec 4.3): the reef adds no colliders.
-  const reef = createReef(rng, config, zoneModelAvoid);
+  const reef = createReef(rng, config, [...zoneModelAvoid, boardAvoid]);
   scene.add(reef);
+
+  // The corkboard stands on the sand, turned toward the start; the game relabels its plank when the
+  // language changes.
+  const thankBoard = createThankYouBoard(boardCfg, THANKS_COPY.board, {
+    doc,
+    floorY: floorHeight(boardCfg.position.x, boardCfg.position.z, floor) - 0.3,
+  });
+  scene.add(thankBoard.group);
+  colliders.push(thankBoard.collider);
 
   const bubbles = createBubbles(environment.bubbles, rng, tank, materials);
   scene.add(bubbles.mesh);
@@ -228,6 +253,8 @@ export function createEnvironment(scene, config, { doc = globalThis.document } =
       still = value;
     },
     colliders,
+    // { group, collider, relabel(word) } for the thank-you board.
+    thankBoard,
     // { load(), setReducedMotion(still), position } for zone 5's screen, or null.
     projector,
     // Low detail (Plan 4b spec 7): config.detail.instanceFactor of the kelp and the marine snow and

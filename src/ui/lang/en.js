@@ -505,4 +505,5 @@ export default {
   'firstRun.team.create': '+ Create a new team',
   'firstRun.team.later': 'You can change team later from the team page.',
   'firstRun.team.back': 'Back',
+  'thanks.board': 'THANK YOU',
 };
