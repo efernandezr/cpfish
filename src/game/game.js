@@ -66,7 +66,6 @@ import { showWelcome } from '../ui/first-run-welcome.js';
 import { showYou } from '../ui/first-run-you.js';
 import { showTeamStep } from '../ui/first-run-team.js';
 import { FIRST_RUN_STEPS, firstRunStart, afterAccount, teamNote, afterTeam, accountTab, howToPlayFirst, opensTitleAtOnce, joinOutcome, afterJoin } from './first-run.js';
-import { createNewsDrawer } from '../ui/news-drawer.js';
 import { teamTile, teamTileSvg } from '../ui/team-icons.js';
 import { copyText, showCopied, LINK_ICON } from '../ui/share.js';
 import { titleView } from './title-state.js';
@@ -188,11 +187,8 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
   const sound = createSound({ song: SEA_THEME, jingle: JINGLE_THEME }, config.audio);
   // Created as the loading screen fades (start below), with the title screen.
   let soundButton = null;
-  // The News tab and drawer (Plan 4 spec 4.5): on the title, the pause card and the End card only.
-  let news = null;
-  const latestNewsId = () => account.me?.news?.latestId ?? null;
   // The account (Plan 4 spec 4.9). mode: 'in' (a session: me is the server's `me` answer), 'out'
-  // (no session: me has only the settings and news), or 'offline' (the server is out of reach: me
+  // (no session: me has only the settings), or 'offline' (the server is out of reach: me
   // is the copy kept from the last answer, or null, and Start plays a practice dive).
   const storage = browserStorage();
   let account = { mode: 'offline', me: loadMe(storage, config.net.storageKeys.me) };
@@ -207,7 +203,6 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
     hud.relabel(CONTROLS_LINE);
     radio.relabel();
     soundButton?.relabel();
-    news?.relabel();
   });
 
   // The first run (onboarding spec 4.1): four steps after the loading screen for a browser with no
@@ -582,7 +577,7 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
       heldPlayer = true;
       if (answer.body.team) markFirstRun();
     } else if (answer.status === 401 && answer.body?.error === 'auth') {
-      account = { mode: 'out', me: { player: null, team: null, settings: answer.body.settings, news: answer.body.news, support: answer.body.support, quiz: answer.body.quiz } };
+      account = { mode: 'out', me: { player: null, team: null, settings: answer.body.settings, support: answer.body.support, quiz: answer.body.quiz } };
       clearMe(storage, key);
     } else {
       account = { mode: 'offline', me: loadMe(storage, key) };
@@ -735,8 +730,6 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
     for (;;) {
       const ready = firstReady ?? refreshAccount();
       firstReady = null;
-      news?.show('panel', latestNewsId());
-      ready.then(() => news?.setLatest(latestNewsId()));
       const choice = await showTitleScreen(uiRoot, {
         artUrl: config.brand.gameLogo,
         logoUrl: config.brand.gdmLogoWhite,
@@ -753,7 +746,6 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
       });
       titleNotice = null;
       noticeReady = null;
-      news?.hide();
       await ready;
       if (choice === 'leaderboard') {
         await openLeaderboard();
@@ -1055,7 +1047,7 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
     sendFinish();
     if (!fromBonus) await delay(config.bloom.durationSec * 1000);
     applyFlow(sendFlow(flow, 'end'));
-    // The celebration covers the whole screen: no HUD and no News tab under it (spec 4.1).
+    // The celebration covers the whole screen: no HUD under it (spec 4.1).
     hud.setVisible(false);
     const logos = [
       { src: config.brand.syngentaLogo, alt: TITLE_COPY.syngentaLogoAlt },
@@ -1285,7 +1277,6 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
       const pauseCard = run.bonus ? BONUS_PAUSE_CARD : PAUSE_CARD;
       withTankFrozen(async () => {
         let choice;
-        news?.show('edge', latestNewsId());
         do {
           choice = await showCard(uiRoot, { ...pauseCard, buttons: [...pauseCard.buttons, detailButton(detail)], figure: controlsFigure() }, { closeOnEscape: true });
           // Plan 4b: the toggle flips the level, remembers it (the sampler no longer decides) and
@@ -1304,7 +1295,6 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
             if (sure !== 'stop') choice = null;
           }
         } while (choice === null);
-        news?.hide();
         if (choice === 'restart') {
           leaveDive();
           reset();
@@ -1382,13 +1372,6 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
             sound.setMode(mode);
             introHandle?.setMuted(isSilent(mode));
           },
-        });
-        news = createNewsDrawer(uiRoot, {
-          load: () => api.news(),
-          storage,
-          seenKey: config.net.storageKeys.news,
-          minWidthPx: config.teams.titlePanel.minWidthPx,
-          reducedMotion,
         });
         sound.setMode(soundButton.mode());
         sound.start();

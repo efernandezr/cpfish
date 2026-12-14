@@ -29,7 +29,7 @@ const item = (id) => root.querySelector(`.title-screen__item[data-id="${id}"]`);
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 const GAUCHOS = { id: 't1', name: 'DM Argentina', nickname: 'Los Gauchos', icon: 'compass', color: '#eb8200', rank: 4, total: 25600, behind: { team: { name: 'Drupal', nickname: null }, points: 180 } };
 const OPEN = { opensAt: null, closesAt: null, maxTeamMembers: 20 };
-const ME = { player: { id: 'p1', name: 'Ana Silva', role: 'player' }, team: GAUCHOS, settings: OPEN, news: { latestId: 1 } };
+const ME = { player: { id: 'p1', name: 'Ana Silva', role: 'player' }, team: GAUCHOS, settings: OPEN };
 const NOW = () => new Date('2026-12-01T12:00:00Z');
 
 function open(options = {}) {
@@ -193,7 +193,7 @@ describe('showTitleScreen', () => {
   });
 
   it('resolves register from the guest console', async () => {
-    const { promise } = open({ account: { mode: 'out', me: { player: null, team: null, settings: OPEN, news: { latestId: null } } } });
+    const { promise } = open({ account: { mode: 'out', me: { player: null, team: null, settings: OPEN } } });
     bridge().querySelector('[data-action="register"]').click();
     await expect(promise).resolves.toBe('register');
   });
@@ -253,7 +253,7 @@ describe('showTitleScreen', () => {
   });
 
   it('shows no share hint, no pitch and no separate player or team line any more (Plans 4f, 4i)', () => {
-    open({ account: { mode: 'out', me: { player: null, team: null, settings: OPEN, news: { latestId: null } } } });
+    open({ account: { mode: 'out', me: { player: null, team: null, settings: OPEN } } });
     expect(root.querySelector('.title-screen__hint')).toBeNull();
     expect(root.querySelector('.title-screen__pitch')).toBeNull();
     expect(root.querySelector('.title-screen__player')).toBeNull();

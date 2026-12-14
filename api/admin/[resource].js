@@ -7,8 +7,6 @@
 //                        400 not-member, 404 team; DELETE { id } 204, 400 not-empty, 404 team
 //   /api/admin/players   GET ?q=; PATCH { id, name?, email?, teamId?, role?, hidden?, password? } 200 { player },
 //                        400 name | email | team | role | hidden | password, 409 email-taken, 404 player | team
-//   /api/admin/news      GET; POST { body, published? } 201 { row }, 400 text; PATCH { id, published } 200 { row };
-//                        DELETE { id } 204; 404 news
 //   /api/admin/settings  GET; PATCH { opensAt?, closesAt?, maxTeamMembers? } 200 { settings }, 400 settings,
 //                        400 window (the game would open after it closes, the stored date counting
 //                        for the one not sent)
@@ -254,42 +252,6 @@ const players = {
   },
 };
 
-// --- news ----------------------------------------------------------------------------------------
-
-const NEWS_ROW = 'id, body, published, created_at as "createdAt"';
-
-async function oneNews(db, id) {
-  const { rows } = Number.isInteger(id) ? await db.query(`select ${NEWS_ROW} from news where id = $1`, [id]) : { rows: [] };
-  if (rows.length === 0) throw new HttpError(404, 'news');
-  return rows[0];
-}
-
-const news = {
-  async GET(db) {
-    const { rows } = await db.query(`select ${NEWS_ROW} from news order by id desc`);
-    return json({ rows });
-  },
-  async POST(db, body, _request, admin) {
-    const text = typeof body.body === 'string' ? body.body.trim() : '';
-    if (text.length === 0 || [...text].length > config.news.maxChars) throw new HttpError(400, 'text');
-    const published = body.published ?? true;
-    if (typeof published !== 'boolean') throw new HttpError(400, 'text');
-    const { rows } = await db.query(`insert into news (body, published, author_id) values ($1, $2, $3) returning ${NEWS_ROW}`, [text, published, admin.id]);
-    return json({ row: rows[0] }, 201);
-  },
-  async PATCH(db, body) {
-    await oneNews(db, body.id);
-    if (typeof body.published !== 'boolean') throw new HttpError(400, 'text');
-    const { rows } = await db.query(`update news set published = $2 where id = $1 returning ${NEWS_ROW}`, [body.id, body.published]);
-    return json({ row: rows[0] });
-  },
-  async DELETE(db, body) {
-    await oneNews(db, body.id);
-    await db.query('delete from news where id = $1', [body.id]);
-    return noContent();
-  },
-};
-
 // --- questions (Plan 4d spec 8) ------------------------------------------------------------------
 
 const QUESTION_ROW = 'id, balloon, body, options, correct, published, position, created_at as "createdAt"';
@@ -385,7 +347,6 @@ const settings = {
 const RESOURCES = new Map([
   ['teams', teams],
   ['players', players],
-  ['news', news],
   ['questions', questions],
   ['settings', settings],
 ]);

@@ -16,14 +16,14 @@ Eggs, rings, chain rings and quiz right answers are the most of each in one
 finished run (Plan 4b added the two ring columns, Plan 4d the quiz column; a
 run from before them counts 0).
 
-## Teams, players and news
+## Teams, players and settings
 
 All on `/admin.html`. Teams: Create team (functional name, nickname,
 icon, color, captain email of a registered player, who moves in), Edit,
 Set captain, Delete (only an empty team). Players: search, Edit (name,
 email, team, role, Hidden from the boards). A lost password: open the
 player, type a new password, Save, and tell them in Teams; their sessions
-end. News: Publish, or Save as draft and switch it on later. Settings: the
+end. Settings: the
 open window (outside it only admins dive) and the team size cap.
 
 ## The quiz questions

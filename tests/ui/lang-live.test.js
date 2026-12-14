@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DICTIONARIES, setLanguage, onLanguageChange, language, t, formatNumber, upper } from '../../src/ui/lang/index.js';
-import { TITLE_COPY, NEWS_COPY, FIRST_RUN_COPY, CONTROLS_KEYS, formatScore, buildCopy } from '../../src/ui/copy.js';
+import { TITLE_COPY, FIRST_RUN_COPY, CONTROLS_KEYS, formatScore, buildCopy } from '../../src/ui/copy.js';
 
 const es = DICTIONARIES.es;
 
@@ -63,7 +63,6 @@ describe('copy after a language change', () => {
     expect(TITLE_COPY.start).toBe(DICTIONARIES.en['title.start']);
     setLanguage('es');
     expect(TITLE_COPY.start).toBe(es['title.start']);
-    expect(NEWS_COPY.tab).toBe(es['news.tab']);
     expect(FIRST_RUN_COPY.welcome.goal).toBe(es['firstRun.welcome.goal']);
     expect(CONTROLS_KEYS[0].label).toBe(es['controlsKeys.move.label']);
     expect(formatScore(6450)).toBe('6.450');

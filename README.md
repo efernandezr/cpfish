@@ -40,7 +40,7 @@ The game speaks English, Spanish (tú) and Portuguese (Brazil, você). The
 language comes from `?lang=es` (or `en`, `pt-BR`) in the address, then the
 player's last choice, then the browser's languages, then English. A language
 pill on the title and the team page changes it and reloads the page in about a
-second. The admin page stays English, and so do the quiz questions, news and
+second. The admin page stays English, and so do the quiz questions and
 video titles. The Spanish and Portuguese texts are drafts until a native reader
 checks them; Portuguese needs that read before any deploy.
 

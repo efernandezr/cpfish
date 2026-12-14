@@ -21,11 +21,10 @@ export function browserSession() {
   }
 }
 
-// Only a copy of the last `me` answer, for the title while the server is down, and the id of the
-// newest news item the player has seen. The session itself is the HttpOnly cookie, which
-// JavaScript never reads.
+// Only a copy of the last `me` answer, for the title while the server is down. The session itself
+// is the HttpOnly cookie, which JavaScript never reads.
 
-// A `me` answer that has at least a player: { player, team, settings, news }.
+// A `me` answer that has at least a player: { player, team, settings }.
 export function loadMe(storage, key) {
   try {
     const value = JSON.parse(storage?.getItem(key) ?? 'null');
@@ -50,29 +49,6 @@ export function clearMe(storage, key) {
   } catch {
     // Storage refused: nothing was kept.
   }
-}
-
-// The newest news id the player has seen, or 0.
-export function lastNewsSeen(storage, key) {
-  try {
-    const value = Number(storage?.getItem(key));
-    return Number.isInteger(value) && value > 0 ? value : 0;
-  } catch {
-    return 0;
-  }
-}
-
-export function markNewsSeen(storage, key, id) {
-  try {
-    if (Number.isInteger(id) && id > lastNewsSeen(storage, key)) storage?.setItem(key, String(id));
-  } catch {
-    // Storage refused: the dot shows again next time.
-  }
-}
-
-// The News tab's dot: a published item newer than the one last seen.
-export function newsUnread(latestId, seenId) {
-  return Number.isInteger(latestId) && latestId > (seenId || 0);
 }
 
 // A ?join= code waiting for the invite card, or null.

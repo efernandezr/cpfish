@@ -4,8 +4,8 @@
 //   POST /api/auth/login     { email, password }        200 { player } + the session cookie
 //                            401 { error: 'credentials' }, after config.accounts.failDelayMs
 //   POST /api/auth/logout    {}                         204, the cookie cleared, the session deleted
-//   GET  /api/auth/me                                   200 { player, team, settings, news: { latestId }, quiz }
-//                            401 { error: 'auth', settings, news, quiz } without a valid session
+//   GET  /api/auth/me                                   200 { player, team, settings, quiz }
+//                            401 { error: 'auth', settings, quiz } without a valid session
 // player: { id, name, email, role, hidden }. team: { id, name, nickname, icon, color, captainId,
 // members, finishers, total, rank, behind } or null (api/_lib/ranking.js, teamStanding).
 // settings: { opensAt, closesAt, maxTeamMembers }. support: { email }, the first admin address
@@ -102,13 +102,11 @@ async function me(request) {
   const db = getPool();
   await cleanSessions(db, config);
   const settings = await readSettings(db, config);
-  const { rows } = await db.query('select max(id) as "latestId" from news where published');
-  const news = { latestId: rows[0].latestId };
   const support = { email: supportEmail() };
   const { rows: quiz } = await db.query('select id, balloon, body, options from questions where published order by balloon, position, id');
   const player = await sessionPlayer(db, request);
-  if (!player) return json({ error: 'auth', settings, news, support, quiz }, 401);
-  return json({ player: publicPlayer(player), team: await teamOf(db, player.teamId), settings, news, support, quiz });
+  if (!player) return json({ error: 'auth', settings, support, quiz }, 401);
+  return json({ player: publicPlayer(player), team: await teamOf(db, player.teamId), settings, support, quiz });
 }
 
 // A Map, so an action named like an object's own property (constructor) finds nothing.

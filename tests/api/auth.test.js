@@ -113,24 +113,21 @@ describe.skipIf(!db)('POST /api/auth/login and logout', () => {
 });
 
 describe.skipIf(!db)('GET /api/auth/me', () => {
-  it('answers 401 with the settings and the latest news id without a session', async () => {
-    await db.pool.query("insert into news (body) values ('one'), ('two')");
-    await db.pool.query("insert into news (body, published) values ('draft', false)");
+  it('answers 401 with the settings and no news field without a session', async () => {
     await setSettings(db.pool, { opens_at: '2026-11-24T09:00:00.000Z', max_team_members: '12' });
     expect(await me(null)).toEqual({
       status: 401,
       cache: 'no-store',
-      body: { error: 'auth', settings: { opensAt: '2026-11-24T09:00:00.000Z', closesAt: null, maxTeamMembers: 12 }, news: { latestId: 2 }, support: { email: config.accounts.ownerEmails[0] }, quiz: [] },
+      body: { error: 'auth', settings: { opensAt: '2026-11-24T09:00:00.000Z', closesAt: null, maxTeamMembers: 12 }, support: { email: config.accounts.ownerEmails[0] }, quiz: [] },
     });
   });
 
-  it('answers the player without a team, the default settings and no news', async () => {
+  it('answers the player without a team, the default settings', async () => {
     const seeded = await seedPlayer(db.pool, { name: 'Ana Silva' });
     expect((await me(seeded.cookie)).body).toEqual({
       player: { id: seeded.id, name: 'Ana Silva', email: seeded.email, role: 'player', hidden: false },
       team: null,
       settings: { opensAt: null, closesAt: null, maxTeamMembers: config.teams.maxMembers },
-      news: { latestId: null },
       support: { email: config.accounts.ownerEmails[0] },
       quiz: [],
     });

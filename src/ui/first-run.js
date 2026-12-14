@@ -27,8 +27,8 @@ export function progressLine(step, total, { done = [], doc = document } = {}) {
   return line;
 }
 
-// The first run's shell: one full-screen layer over the live tank, no menu, console, board or
-// news around it. show() swaps the step's content in; one keydown listener hands Escape to the
+// The first run's shell: one full-screen layer over the live tank, no menu, console or board
+// around it. show() swaps the step's content in; one keydown listener hands Escape to the
 // current step's handler (none: ignored) and never lets it reach the window, where the dive's
 // own Escape (pause) listens.
 // A language change while the shell is open (Task 11b) keeps the open step: the step's own

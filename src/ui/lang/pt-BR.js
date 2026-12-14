@@ -118,7 +118,7 @@ export default {
   'video.watched': 'Assistido',
   'video.reward': '+{points} no fim',
   'video.found': '+{points} peça encontrada',
-  // The quiz, the news and the team videos stay in English (spec decision 8). In another language
+  // The quiz and the team videos stay in English (spec decision 8). In another language
   // one line under the title says so; English leaves it empty and the screens show nothing.
   'video.inEnglish': 'Vídeo em inglês.',
 
@@ -431,16 +431,6 @@ export default {
   liveLine: { '=0': 'ao vivo, {count} mergulhos concluídos', one: 'ao vivo, {count} mergulho concluído', many: 'ao vivo, {count} mergulhos concluídos', other: 'ao vivo, {count} mergulhos concluídos' },
   noRankedTeams: 'Nenhuma equipe tem pontos ainda.',
 
-  // The News drawer (Plan 4 spec 4.5).
-  'news.tab': 'Notícias',
-  'news.tabUnread': 'Notícias, há novidades',
-  'news.title': 'Notícias',
-  'news.close': 'Esc ou N para fechar',
-  'news.fresh': 'Novo',
-  'news.empty': 'Ainda não há notícias.',
-  'news.loading': 'Carregando as notícias...',
-  'news.offline': 'Não foi possível carregar as notícias.',
-  'news.inEnglish': 'As notícias estão em inglês.',
 
   // The team page (Plan 4 spec 4.3).
   'teamPage.pageTitle': 'Equipe do Deep Harvest',

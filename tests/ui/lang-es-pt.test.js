@@ -40,6 +40,6 @@ describe('copy.js in Spanish and Portuguese', () => {
     const copy = await copyAt('?lang=xx');
     expect(copy.TITLE_COPY.start).toBe(en['title.start']);
     expect(copy.formatScore(25600)).toBe('25,600');
-    expect(copy.NEWS_COPY.inEnglish).toBe('');
+    expect(copy.VIDEO_COPY.inEnglish).toBe('');
   });
 });

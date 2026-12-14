@@ -1,4 +1,4 @@
-// admin.html (Plan 4 spec 4.6): teams, players, news, settings and the report, for admins only.
+// admin.html (Plan 4 spec 4.6): teams, players, questions, settings and the report, for admins only.
 import '../styles.css';
 import './pages.css';
 import { config } from '../../shared/config.js';

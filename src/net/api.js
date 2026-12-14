@@ -62,10 +62,9 @@ export function createApi({ timeoutMs, fetchFn = (...args) => globalThis.fetch(.
     // A dive (Plans 3 and 4): the run comes from the session cookie, so the body is always {}.
     startRun: () => call('POST', '/api/runs', {}),
     sendEvent: (runId, event) => call('POST', `/api/runs/${encodeURIComponent(runId)}/events`, event, { keepalive: true }),
-    // Boards and news; "you" on the players board comes from the session.
+    // The boards; "you" on the players board comes from the session.
     leaderboard: (view) => call('GET', `/api/leaderboard?view=${encodeURIComponent(view)}`),
-    news: () => call('GET', '/api/news'),
-    // The admin page (spec 4.6): resource is teams, players, news or settings.
+    // The admin page (spec 4.6): resource is teams, players, questions or settings.
     adminList: (resource, q = '') => call('GET', `/api/admin/${encodeURIComponent(resource)}${query(q)}`),
     adminCreate: (resource, body) => call('POST', `/api/admin/${encodeURIComponent(resource)}`, body),
     adminUpdate: (resource, body) => call('PATCH', `/api/admin/${encodeURIComponent(resource)}`, body),

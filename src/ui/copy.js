@@ -777,23 +777,6 @@ onBuild(() => {
   noRankedTeams = t('noRankedTeams');
 });
 
-// The News drawer (Plan 4 spec 4.5, src/ui/news-drawer.js).
-export let NEWS_COPY;
-onBuild(() => {
-  NEWS_COPY = {
-    tab: t('news.tab'),
-    tabUnread: t('news.tabUnread'),
-    title: t('news.title'),
-    close: t('news.close'),
-    fresh: t('news.fresh'),
-    empty: t('news.empty'),
-    loading: t('news.loading'),
-    offline: t('news.offline'),
-    inEnglish: t('news.inEnglish'),
-  };
-});
-export const newsDate = (iso) => formatDate(iso, { day: 'numeric', month: 'short' });
-
 // The team page (Plan 4 spec 4.3, team.html, src/pages/team-page.js; mockups 13 and 14).
 export let TEAM_PAGE_COPY;
 onBuild(() => {
@@ -868,7 +851,7 @@ onBuild(() => {
 // The admin page (Plan 4 spec 4.6, admin.html, src/pages/admin-page.js; mockups 15 to 18).
 export const ADMIN_COPY = {
   pageTitle: 'Deep Harvest admin',
-  tabs: { teams: 'Teams', players: 'Players', news: 'News', questions: 'Questions', settings: 'Settings', report: 'Report' },
+  tabs: { teams: 'Teams', players: 'Players', questions: 'Questions', settings: 'Settings', report: 'Report' },
   tabsLabel: 'Admin sections',
   adminTag: 'admin',
   logOut: 'Log out',
@@ -938,17 +921,9 @@ export const ADMIN_COPY = {
   passwordHint: "Ends this player's sessions. Tell them the new one in Teams.",
   emailTaken: 'Another player already has that email.',
   badPassword: 'Use 8 to 72 characters for the password.',
-  // News
-  newsTitle: 'News',
-  newsNote: 'newest first · the drawer shows the latest 10 published',
   draft: 'Draft',
   published: 'Published',
-  notPublished: 'Not published',
-  writeNews: 'Write news',
-  text: 'Text',
   publish: 'Publish',
-  saveDraft: 'Save as draft',
-  badText: 'Write 1 to 280 characters.',
   // Questions (Plan 4d spec 8)
   questionsTitle: 'Questions',
   question: 'Question',
@@ -981,7 +956,6 @@ export const ADMIN_COPY = {
   downloaded: 'Downloaded.',
   flagNote: 'A gamed run is flagged in Neon with the SQL in docs/organizer-playbook.md.',
 };
-export const newsMeta = (dateText, length, max) => `${dateText} · ${length} / ${max}`;
 // The Questions tab (Plan 4d): the four corners by balloon id, the note under the title, a balloon's
 // count, a question's line ("3 · Published · answer 2") and the line a full balloon answers Add with.
 export const QUIZ_BALLOON_CORNERS = { 1: 'back left, by the jellyfish', 2: 'back right', 3: 'front left', 4: 'front right' };
@@ -990,6 +964,8 @@ export const questionsCount = (count, max) => `${count} of ${max}`;
 export const questionMeta = (number, published, correct) => `${number} · ${published ? ADMIN_COPY.published : ADMIN_COPY.draft} · answer ${correct + 1}`;
 export const balloonFull = (id, max) => `Challenge ${id} has its ${max} questions.`;
 export const charCount = (length, max) => `${length} / ${max}`;
+// A short date, for example 2 Dec (the admin's Players tab, last dive).
+export const shortDate = (iso) => formatDate(iso, { day: 'numeric', month: 'short' });
 export const teamsCount = (teams, players) => `${teams} team${teams === 1 ? '' : 's'} · ${players} player${players === 1 ? '' : 's'}`;
 export const playersCount = (count) => `${count} player${count === 1 ? '' : 's'}`;
 export const whoLine = (name, role) => (role === 'admin' ? `${name} · ${ADMIN_COPY.adminTag}` : name);

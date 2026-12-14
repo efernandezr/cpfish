@@ -32,7 +32,7 @@ describe('createApi', () => {
     ]);
   });
 
-  it('has a call for every account, team and news route of the spec', async () => {
+  it('has a call for every account and team route of the spec', async () => {
     const fetchFn = vi.fn(async () => answer(200, {}));
     const api = createApi({ timeoutMs: 8000, fetchFn });
     await api.register({ email: 'e', password: 'p', name: 'n', extra: 'dropped' });
@@ -50,7 +50,6 @@ describe('createApi', () => {
     await api.removeMember('p1');
     await api.makeCaptain('p2');
     await api.setNickname('Los Gauchos');
-    await api.news();
     expect(recorded(fetchFn)).toEqual([
       ['/api/auth/register', 'POST', { email: 'e', password: 'p', name: 'n' }],
       ['/api/auth/login', 'POST', { email: 'e', password: 'p' }],
@@ -67,7 +66,6 @@ describe('createApi', () => {
       ['/api/team/remove', 'POST', { playerId: 'p1' }],
       ['/api/team/captain', 'POST', { playerId: 'p2' }],
       ['/api/team/nickname', 'POST', { nickname: 'Los Gauchos' }],
-      ['/api/news', 'GET', undefined],
     ]);
   });
 
@@ -76,13 +74,13 @@ describe('createApi', () => {
     const api = createApi({ timeoutMs: 8000, fetchFn });
     await api.adminList('players', 'ana silva');
     await api.adminList('teams');
-    await api.adminCreate('news', { body: 'Hi' });
+    await api.adminCreate('questions', { body: 'Hi' });
     await api.adminUpdate('settings', { maxTeamMembers: 12 });
     await api.adminDelete('teams', { id: 't1' });
     expect(recorded(fetchFn)).toEqual([
       ['/api/admin/players?q=ana%20silva', 'GET', undefined],
       ['/api/admin/teams', 'GET', undefined],
-      ['/api/admin/news', 'POST', { body: 'Hi' }],
+      ['/api/admin/questions', 'POST', { body: 'Hi' }],
       ['/api/admin/settings', 'PATCH', { maxTeamMembers: 12 }],
       ['/api/admin/teams', 'DELETE', { id: 't1' }],
     ]);

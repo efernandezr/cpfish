@@ -493,63 +493,6 @@ html.page body {
   border-top: 1px solid rgba(255, 255, 255, 0.18);
 }
 
-.admin-news {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 18px;
-  align-items: center;
-  padding: 16px 8px;
-  border-top: 1px solid var(--color-line);
-}
-
-.admin-news__text p {
-  margin: 6px 0 0;
-  font-size: 16px;
-  line-height: 1.45;
-}
-
-.admin-news__controls {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  font-size: 13px;
-}
-
-.admin-news__state {
-  width: 92px;
-  text-align: right;
-}
-
-.admin-toggle {
-  position: relative;
-  width: 44px;
-  height: 26px;
-  padding: 0;
-  border: 0;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.2);
-  cursor: pointer;
-}
-
-.admin-toggle::after {
-  content: '';
-  position: absolute;
-  top: 3px;
-  left: 2px;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: #ffffff;
-}
-
-.admin-toggle[aria-checked='true'] {
-  background: var(--color-success);
-}
-
-.admin-toggle[aria-checked='true']::after {
-  left: 20px;
-}
-
 .admin-textarea {
   min-height: 150px;
   line-height: 1.45;

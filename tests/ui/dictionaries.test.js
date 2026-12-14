@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { DICTIONARIES } from '../../src/ui/lang/index.js';
 
 // Keys whose value may be empty in a language because the line is written in English there.
-const EMPTY_ALLOWED = ['quiz.inEnglish', 'news.inEnglish', 'video.inEnglish'];
+const EMPTY_ALLOWED = ['quiz.inEnglish', 'video.inEnglish'];
 
 // The tight spots (P23, PF13): each line in Spanish and Portuguese stays within its English
 // length times BUDGET_RATIO, rounded up. BUDGET_OVERRIDES holds a pixel-checked maximum in

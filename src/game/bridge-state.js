@@ -1,6 +1,6 @@
 // What the Bridge console shows for an account (Plan 4f spec 4.2). Pure: no DOM, no copy.
 // account: { mode: 'in' | 'out' | 'offline', me } as game.js keeps it (me: the `me` answer; for
-// 'out' only its settings and news; for 'offline' the copy from the last visit, or null).
+// 'out' only its settings; for 'offline' the copy from the last visit, or null).
 // Returns { state, status, player, team, detail }:
 //   state: 'ranked', 'unranked', 'no-team', 'standby', 'offline' or 'guest';
 //   status: the header word's key, 'online', 'standby', 'offline' or 'guest';

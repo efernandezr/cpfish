@@ -5,7 +5,7 @@ const now = new Date('2026-12-01T12:00:00Z');
 const open = { opensAt: '2026-11-24T09:00:00.000Z', closesAt: '2026-12-07T18:00:00.000Z', maxTeamMembers: 20 };
 const later = { ...open, opensAt: '2026-12-07T09:00:00.000Z' };
 const gauchos = { id: 't1', name: 'DM Argentina', nickname: 'Los Gauchos', rank: 4 };
-const me = (role = 'player', team = gauchos, settings = open) => ({ player: { id: 'p1', name: 'Ana Silva', role }, team, settings, news: { latestId: 2 } });
+const me = (role = 'player', team = gauchos, settings = open) => ({ player: { id: 'p1', name: 'Ana Silva', role }, team, settings });
 
 describe('titleView', () => {
   it('shows a logged-in player their rank in the panel (the console has its own view, Plan 4f)', () => {
@@ -20,7 +20,7 @@ describe('titleView', () => {
   });
 
   it('shows a visitor without a session "Log in to see your rank."', () => {
-    const view = titleView({ mode: 'out', me: { player: null, team: null, settings: open, news: { latestId: 1 } } }, now);
+    const view = titleView({ mode: 'out', me: { player: null, team: null, settings: open } }, now);
     expect(view).toEqual({ window: 'open', windowDate: null, startEnabled: true, status: null, you: 'log-in', teamId: null });
   });
 

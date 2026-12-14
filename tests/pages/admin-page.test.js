@@ -9,7 +9,7 @@ const flush = async () => {
   for (let i = 0; i < 4; i += 1) await new Promise((resolve) => setTimeout(resolve, 0));
 };
 const domain = config.accounts.allowedDomains[0];
-const ADMIN = { player: { id: 'boss', name: 'Org Admin', email: `org.admin@${domain}`, role: 'admin', hidden: false }, team: null, settings: {}, news: {} };
+const ADMIN = { player: { id: 'boss', name: 'Org Admin', email: `org.admin@${domain}`, role: 'admin', hidden: false }, team: null, settings: {} };
 const GAUCHOS = { id: 't1', name: 'DM Argentina', nickname: 'Los Gauchos', icon: 'compass', color: '#eb8200', captain: { id: 'lucia', name: 'Lucia Romero' }, inviteCode: 'K7QM2P', madeByPlayer: true, members: 2, finishers: 1, total: 5120 };
 const EMPTY = { id: 't2', name: 'Drupal', nickname: null, icon: 'wave', color: '#ffaa00', captain: null, inviteCode: 'ZZ2222', madeByPlayer: false, members: 0, finishers: 0, total: 0 };
 const ANA = { id: 'ana', name: 'Ana Silva', email: `ana.silva@${domain}`, team: { id: 't1', name: 'DM Argentina', nickname: 'Los Gauchos', icon: 'compass', color: '#eb8200' }, role: 'player', hidden: false, runs: 4, bestScore: 6450, lastDiveAt: '2026-12-04T09:40:00.000Z' };
@@ -19,7 +19,6 @@ function fakeApi(overrides = {}) {
   const lists = {
     teams: { rows: [GAUCHOS, EMPTY] },
     players: { rows: [ANA, LUCIA] },
-    news: { rows: [{ id: 2, body: 'A draft.', published: false, createdAt: '2026-12-02T10:00:00.000Z' }, { id: 1, body: 'The tank is open.', published: true, createdAt: '2026-11-24T10:00:00.000Z' }] },
     questions: {
       rows: [
         { id: 11, balloon: 1, body: 'In which year was Syngenta formed?', options: ['1996', '2000', '2004', '2010'], correct: 1, published: true, position: 1, createdAt: '2026-12-01T10:00:00.000Z' },
@@ -84,9 +83,9 @@ describe('mountAdminPage: who gets in', () => {
     expect(root.querySelector('.page-nav')).toBeNull();
   });
 
-  it('shows the six pill tabs and the admin line for an admin', async () => {
+  it('shows the five pill tabs and the admin line for an admin', async () => {
     await open();
-    expect([...root.querySelectorAll('.page-nav .board__tab')].map((pill) => pill.textContent)).toEqual(['Teams', 'Players', 'News', 'Questions', 'Settings', 'Report']);
+    expect([...root.querySelectorAll('.page-nav .board__tab')].map((pill) => pill.textContent)).toEqual(['Teams', 'Players', 'Questions', 'Settings', 'Report']);
     expect(root.querySelector('.page-header__who').textContent).toContain('Org Admin · admin');
   });
 });
@@ -169,7 +168,7 @@ describe('mountAdminPage: Teams', () => {
   });
 });
 
-describe('mountAdminPage: Players, News, Settings, Report', () => {
+describe('mountAdminPage: Players, Settings, Report', () => {
   it('searches players and edits one, a new password included', async () => {
     const api = await open();
     await goTo('players');
@@ -189,25 +188,6 @@ describe('mountAdminPage: Players, News, Settings, Report', () => {
     form.querySelector('.card__button').click();
     await flush();
     expect(api.adminUpdate).toHaveBeenCalledWith('players', { id: 'ana', name: 'Ana Silva', email: `ana.silva@${domain}`, teamId: null, role: 'admin', hidden: true, password: 'brand-new-password' });
-  });
-
-  it('lists news with the published switch, and writes a draft or a published item', async () => {
-    const api = await open();
-    await goTo('news');
-    const [draft, published] = root.querySelectorAll('.admin-news');
-    expect(draft.querySelector('.page-muted').textContent).toBe('Draft · 8 / 280');
-    expect(draft.querySelector('[role="switch"]').getAttribute('aria-checked')).toBe('false');
-    expect(published.querySelector('.admin-news__state').textContent).toBe(ADMIN_COPY.published);
-    draft.querySelector('[role="switch"]').click();
-    await flush();
-    expect(api.adminUpdate).toHaveBeenCalledWith('news', { id: 2, published: true });
-    const text = root.querySelector('#admin-news-text');
-    text.value = 'Last day to dive is Monday.';
-    text.dispatchEvent(new Event('input'));
-    expect(root.querySelector('.admin-counter').textContent).toBe('27 / 280');
-    root.querySelector('.admin-form .card__button--secondary').click();
-    await flush();
-    expect(api.adminCreate).toHaveBeenCalledWith('news', { body: 'Last day to dive is Monday.', published: false });
   });
 
   it('lists the questions by balloon with their corners, order, state and right answer; Up, Publish and Delete call the resource (Plan 4d)', async () => {

@@ -4,7 +4,6 @@ import { useTestDatabase } from './helpers/db.js';
 import { sendJson, getAs, read } from './helpers/requests.js';
 import { email, seedTeam, seedPlayer, seedRun, seedQuestion, setCaptain, TEST_PASSWORD } from './helpers/seed.js';
 import { GET, POST, PATCH, DELETE } from '../../api/admin/[resource].js';
-import { GET as newsGet } from '../../api/news.js';
 import { POST as authPost, GET as authGet } from '../../api/auth/[action].js';
 
 const db = await useTestDatabase('admin');
@@ -17,7 +16,7 @@ const newTeam = { name: 'Data and Analytics', nickname: 'Sonar Squad', icon: 'co
 describe.skipIf(!db)('admin routes: who may call them', () => {
   it('answers 401 without a session and 403 to a player, for every resource and method', async () => {
     const ana = await seedPlayer(db.pool, { name: 'Ana Silva' });
-    for (const resource of ['teams', 'players', 'news', 'questions', 'settings']) {
+    for (const resource of ['teams', 'players', 'questions', 'settings']) {
       expect(await call('GET', resource, '', null)).toMatchObject({ status: 401, body: { error: 'auth' } });
       expect(await call('GET', resource, '', ana.cookie)).toMatchObject({ status: 403, body: { error: 'role' } });
     }
@@ -28,6 +27,7 @@ describe.skipIf(!db)('admin routes: who may call them', () => {
   it('answers 404 for an unknown resource and 405 for a method a resource does not take', async () => {
     const boss = await admin();
     expect(await call('GET', 'secrets', '', boss.cookie)).toMatchObject({ status: 404, body: { error: 'resource' } });
+    expect(await call('GET', 'news', '', boss.cookie)).toMatchObject({ status: 404, body: { error: 'resource' } });
     expect(await call('GET', 'constructor', '', boss.cookie)).toMatchObject({ status: 404, body: { error: 'resource' } });
     expect(await call('DELETE', 'players', { id: boss.id }, boss.cookie)).toMatchObject({ status: 405, body: { error: 'method' } });
     expect(await call('POST', 'settings', {}, boss.cookie)).toMatchObject({ status: 405, body: { error: 'method' } });
@@ -198,42 +198,6 @@ describe.skipIf(!db)('admin players', () => {
     const login = (password) => authPost(sendJson('POST', '/api/auth/login', { email: ana.email, password }));
     expect((await login('brand-new-password')).status).toBe(200);
     expect((await login(TEST_PASSWORD)).status).toBe(401);
-  });
-});
-
-describe.skipIf(!db)('admin news and GET /api/news', () => {
-  it('publishes and drafts news; the drawer shows the latest published only, newest first', async () => {
-    const boss = await admin();
-    const first = await call('POST', 'news', { body: '  The tank is open. ' }, boss.cookie);
-    expect(first).toMatchObject({ status: 201, body: { row: { id: 1, body: 'The tank is open.', published: true, createdAt: expect.any(String) } } });
-    await call('POST', 'news', { body: 'A draft.', published: false }, boss.cookie);
-    await call('POST', 'news', { body: 'Golden Eggs are hiding.' }, boss.cookie);
-    expect((await call('GET', 'news', '', boss.cookie)).body.rows.map((row) => [row.id, row.published])).toEqual([[3, true], [2, false], [1, true]]);
-    const drawer = await read(await newsGet(getAs('/api/news', null)));
-    expect(drawer).toMatchObject({ status: 200, cache: 'no-store' });
-    expect(drawer.body.rows).toEqual([
-      { id: 3, body: 'Golden Eggs are hiding.', publishedAt: expect.any(String) },
-      { id: 1, body: 'The tank is open.', publishedAt: expect.any(String) },
-    ]);
-  });
-
-  it('shows at most the latest 10 in the drawer', async () => {
-    const boss = await admin();
-    for (let i = 1; i <= 12; i += 1) await call('POST', 'news', { body: `News ${i}` }, boss.cookie);
-    const rows = (await read(await newsGet(getAs('/api/news', null)))).body.rows;
-    expect(rows).toHaveLength(config.news.show);
-    expect(rows[0].body).toBe('News 12');
-  });
-
-  it('refuses an empty text or one over 280 characters; unpublishes and deletes', async () => {
-    const boss = await admin();
-    expect(await call('POST', 'news', { body: '   ' }, boss.cookie)).toMatchObject({ status: 400, body: { error: 'text' } });
-    expect(await call('POST', 'news', { body: 'x'.repeat(281) }, boss.cookie)).toMatchObject({ status: 400, body: { error: 'text' } });
-    const { body } = await call('POST', 'news', { body: 'x'.repeat(280) }, boss.cookie);
-    expect((await call('PATCH', 'news', { id: body.row.id, published: false }, boss.cookie)).body.row.published).toBe(false);
-    expect((await read(await newsGet(getAs('/api/news', null)))).body.rows).toEqual([]);
-    expect(await call('DELETE', 'news', { id: body.row.id }, boss.cookie)).toMatchObject({ status: 204 });
-    expect(await call('DELETE', 'news', { id: body.row.id }, boss.cookie)).toMatchObject({ status: 404, body: { error: 'news' } });
   });
 });
 

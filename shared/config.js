@@ -1116,8 +1116,6 @@ export const config = {
     frameHeight: 288,
     leafUrl: '/brand/syngenta-leaf-white.png',
   },
-  // News (Plan 4 spec 4.5): a text of at most maxChars; the drawer shows the latest `show` published.
-  news: { maxChars: 280, show: 10 },
   // The organizers' CSV (Plans 3 and 4): the file name GET /api/report.csv sends and the admin
   // page's Download saves (Plan 4b spec 8: one value for both).
   report: { fileName: 'deep-harvest-report.csv' },
@@ -1135,9 +1133,9 @@ export const config = {
     pingSec: 60,
     retryDelaysSec: [5, 15, 30, 60],
     maxQueue: 60,
-    // me: the last `me` answer (Plan 4); news: the newest news id seen; queue: the events waiting
+    // me: the last `me` answer (Plan 4); queue: the events waiting
     // to be sent; invite: a ?join= code not answered yet (team invites, kept in sessionStorage).
-    storageKeys: { me: 'deep-harvest-me', news: 'deep-harvest-news', queue: 'deep-harvest-queue', checkpoint: 'deep-harvest-checkpoint', invite: 'deep-harvest-invite', firstRun: 'deep-harvest-first-run' },
+    storageKeys: { me: 'deep-harvest-me', queue: 'deep-harvest-queue', checkpoint: 'deep-harvest-checkpoint', invite: 'deep-harvest-invite', firstRun: 'deep-harvest-first-run' },
     // Partial dives (2026-12-11, src/net/checkpoint.js): the open dive's counts are kept under
     // storageKeys.checkpoint and refreshed every pingSec; one not refreshed for checkpointStaleSec
     // belongs to a dive that ended with no exit, and goes to the server as its finish.

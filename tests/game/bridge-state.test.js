@@ -8,7 +8,7 @@ const drupal = { id: 't2', name: 'Drupal', nickname: null, icon: 'wave', color: 
 const gauchos = { id: 't1', name: 'DM Argentina', nickname: 'Los Gauchos', icon: 'compass', color: '#eb8200', rank: 4, total: 25600, behind: { team: drupal, points: 180 } };
 const top = { ...gauchos, rank: 1, total: 6020, behind: null };
 const unranked = { ...gauchos, rank: null, total: 0, behind: null };
-const me = (team = gauchos, settings = open, role = 'player') => ({ player: { id: 'p1', name: 'Ana Silva', role }, team, settings, news: { latestId: 2 } });
+const me = (team = gauchos, settings = open, role = 'player') => ({ player: { id: 'p1', name: 'Ana Silva', role }, team, settings });
 
 describe('bridgeView', () => {
   it('shows a ranked team online with the average and the points to the team above', () => {
@@ -54,7 +54,7 @@ describe('bridgeView', () => {
 
   it('shows a guest to a visitor without a session, and offline without a cached copy', () => {
     const guest = { state: 'guest', status: 'guest', player: null, team: null, detail: null };
-    expect(bridgeView({ mode: 'out', me: { player: null, team: null, settings: open, news: { latestId: 1 } } }, now)).toEqual(guest);
+    expect(bridgeView({ mode: 'out', me: { player: null, team: null, settings: open } }, now)).toEqual(guest);
     expect(bridgeView({ mode: 'offline', me: null }, now)).toEqual(guest);
     expect(bridgeView({ mode: 'out', me: me() }, now)).toEqual(guest);
   });

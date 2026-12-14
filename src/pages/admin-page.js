@@ -2,8 +2,7 @@ import {
   ADMIN_COPY,
   TITLE_COPY,
   formatScore,
-  newsDate,
-  newsMeta,
+  shortDate,
   charCount,
   teamsCount,
   playersCount,
@@ -27,10 +26,10 @@ import { inviteLink } from '../../shared/invite-code.js';
 import { teamDisplayName, teamNameKey } from '../../shared/team-rules.js';
 import { windowState } from '../../shared/game-window.js';
 
-const TABS = ['teams', 'players', 'news', 'questions', 'settings', 'report'];
+const TABS = ['teams', 'players', 'questions', 'settings', 'report'];
 
 // The admin page, admin.html (Plan 4 spec 4.6, mockups 15 to 18): a header with the game logo and
-// pill tabs (Teams, Players, News, Questions, Settings, Report), and on the first four a list on
+// pill tabs (Teams, Players, Questions, Settings, Report), and on the first four a list on
 // the left and a form panel on the right. Only an admin session gets in: without one the Log in card
 // opens, and a player who is not an admin gets a line saying so. api: src/net/api.js; config:
 // the shared config; fetchFn: for the CSV download (the report is not JSON); now: the clock.
@@ -332,7 +331,7 @@ export async function mountAdminPage(root, { api, config, fetchFn = (...args) =>
           player.hidden ? el('span', 'admin-hidden', ADMIN_COPY.hiddenTag) : '',
           String(player.runs),
           player.bestScore === null ? '' : formatScore(player.bestScore),
-          player.lastDiveAt ? newsDate(player.lastDiveAt) : '',
+          player.lastDiveAt ? shortDate(player.lastDiveAt) : '',
         ]);
         row.dataset.player = player.id;
         row.className = 'is-pickable';
@@ -410,61 +409,6 @@ export async function mountAdminPage(root, { api, config, fetchFn = (...args) =>
     main.append(head, search, node);
     split.replaceChildren(main, side);
     await list();
-  }
-
-  // --- News --------------------------------------------------------------------------------------
-
-  async function newsTab(split) {
-    const answer = await api.adminList('news');
-    if (answer.status !== 200) return split.replaceWith(el('p', 'page-note', ADMIN_COPY.offline));
-    const max = config.news.maxChars;
-    const main = el('main', 'page-panel page-panel--list');
-    const head = el('div', 'page-panel__head');
-    head.append(el('h1', '', ADMIN_COPY.newsTitle), el('span', 'page-muted', ADMIN_COPY.newsNote));
-    main.append(head);
-    for (const item of answer.body.rows) {
-      const row = el('div', 'admin-news');
-      row.dataset.news = item.id;
-      const text = el('div', 'admin-news__text');
-      text.append(el('span', 'page-muted', newsMeta(item.published ? newsDate(item.createdAt) : ADMIN_COPY.draft, [...item.body].length, max)), el('p', '', item.body));
-      const controls = el('div', 'admin-news__controls');
-      const toggle = button('', 'admin-toggle', async () => {
-        const done = await api.adminUpdate('news', { id: item.id, published: !item.published });
-        if (done.status === 200) show();
-      });
-      toggle.setAttribute('role', 'switch');
-      toggle.setAttribute('aria-checked', String(item.published));
-      toggle.setAttribute('aria-label', ADMIN_COPY.published);
-      controls.append(
-        el('span', 'page-muted admin-news__state', item.published ? ADMIN_COPY.published : ADMIN_COPY.notPublished),
-        toggle,
-        confirmed(ADMIN_COPY.delete, 'page-action--remove', async () => {
-          const done = await api.adminDelete('news', { id: item.id });
-          if (done.status === 204) show();
-        }),
-      );
-      row.append(text, controls);
-      main.append(row);
-    }
-    const side = el('aside', 'page-panel page-panel--side admin-form');
-    const body = el('textarea', 'register__field admin-textarea');
-    body.id = 'admin-news-text';
-    body.maxLength = max;
-    const counter = el('p', 'account__hint admin-counter', charCount(0, max));
-    body.addEventListener('input', () => {
-      counter.textContent = charCount([...body.value].length, max);
-    });
-    const error = errorLine();
-    const send = (published) => async () => {
-      error.textContent = '';
-      const done = await api.adminCreate('news', { body: body.value, published });
-      if (done.status === 201) return show();
-      error.textContent = done.body?.error === 'text' ? ADMIN_COPY.badText : ADMIN_COPY.failed;
-    };
-    const actions = el('div', 'card__actions');
-    actions.append(button(ADMIN_COPY.publish, 'card__button', send(true)), button(ADMIN_COPY.saveDraft, 'card__button card__button--secondary', send(false)));
-    side.append(el('h2', '', ADMIN_COPY.writeNews), field(ADMIN_COPY.text, body), counter, error, actions);
-    split.replaceChildren(main, side);
   }
 
   // --- Questions (Plan 4d spec 8) ----------------------------------------------------------------
@@ -673,7 +617,7 @@ export async function mountAdminPage(root, { api, config, fetchFn = (...args) =>
     split.replaceChildren(main);
   }
 
-  const RENDER = { teams: teamsTab, players: playersTab, news: newsTab, questions: questionsTab, settings: settingsTab, report: reportTab };
+  const RENDER = { teams: teamsTab, players: playersTab, questions: questionsTab, settings: settingsTab, report: reportTab };
 
   async function show() {
     const split = el('div', 'page-split page-split--admin');

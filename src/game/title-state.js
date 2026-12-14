@@ -1,7 +1,7 @@
 // What the title screen shows for an account (Plan 4 spec 4.4, 4.5 and 4.9). Pure: no DOM. The
 // Bridge console under the menu has its own view (bridgeView, src/game/bridge-state.js, Plan 4f).
 // account: { mode: 'in' | 'out' | 'offline', me } as game.js keeps it (me: the `me` answer; for
-// 'out' only its settings and news; for 'offline' the copy from the last visit, or null).
+// 'out' only its settings; for 'offline' the copy from the last visit, or null).
 import { windowState } from '../../shared/game-window.js';
 
 export function titleView({ mode, me }, now = new Date()) {
