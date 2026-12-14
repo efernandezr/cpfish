@@ -851,7 +851,7 @@ onBuild(() => {
 // The admin page (Plan 4 spec 4.6, admin.html, src/pages/admin-page.js; mockups 15 to 18).
 export const ADMIN_COPY = {
   pageTitle: 'Deep Harvest admin',
-  tabs: { teams: 'Teams', players: 'Players', questions: 'Questions', settings: 'Settings', report: 'Report' },
+  tabs: { teams: 'Teams', players: 'Players', questions: 'Questions', thanks: 'Notes', settings: 'Settings', report: 'Report' },
   tabsLabel: 'Admin sections',
   adminTag: 'admin',
   logOut: 'Log out',
@@ -925,6 +925,16 @@ export const ADMIN_COPY = {
   published: 'Published',
   publish: 'Publish',
   // Questions (Plan 4d spec 8)
+  thanksTitle: 'Thank-you notes',
+  thanksNote: 'Notes appear in the game as soon as they are sent. Players see them as Anonymous; only admins see who wrote them.',
+  thanksNoteHead: 'Note',
+  thanksAuthor: 'Written by',
+  thanksSent: 'Sent',
+  thanksAction: 'Action',
+  remove: 'Remove',
+  restore: 'Restore',
+  thanksCounts: (shown, removed) => `${shown} shown in the game · ${removed} removed`,
+  removedBy: (name) => `Removed by ${name}`,
   questionsTitle: 'Questions',
   question: 'Question',
   answers: 'Answers',

@@ -27,6 +27,12 @@ function fakeApi(overrides = {}) {
         { id: 22, balloon: 2, body: 'Which of these is a Syngenta seeds brand?', options: ['Pioneer', 'NK', 'DEKALB', 'Asgrow'], correct: 1, published: true, position: 5, createdAt: '2026-12-01T10:00:00.000Z' },
       ],
     },
+    thanks: {
+      rows: [
+        { id: 2, body: '<b>hi</b> and thanks', createdAt: '2026-12-10T10:00:00.000Z', removedAt: null, author: { name: 'Lucia Romero', team: 'DM Argentina' }, removedBy: null },
+        { id: 1, body: 'Old note', createdAt: '2026-12-09T10:00:00.000Z', removedAt: '2026-12-10T11:00:00.000Z', author: { name: 'Ana Silva', team: null }, removedBy: 'Ana Silva' },
+      ],
+    },
     settings: { settings: { opensAt: '2026-11-24T09:00:00.000Z', closesAt: '2026-12-07T18:00:00.000Z', maxTeamMembers: 20 } },
   };
   return {
@@ -35,7 +41,7 @@ function fakeApi(overrides = {}) {
     login: vi.fn(),
     adminList: vi.fn(async (resource) => ({ status: 200, body: lists[resource] })),
     adminCreate: vi.fn(async () => ({ status: 201, body: {} })),
-    adminUpdate: vi.fn(async (resource, body) => ({ status: 200, body: resource === 'players' ? { player: { ...ANA, ...body } } : resource === 'settings' ? { settings: { ...lists.settings.settings, ...body } } : {} })),
+    adminUpdate: vi.fn(async (resource, body) => ({ status: 200, body: resource === 'players' ? { player: { ...ANA, ...body } } : resource === 'settings' ? { settings: { ...lists.settings.settings, ...body } } : resource === 'thanks' ? { row: { ...lists.thanks.rows.find((row) => row.id === body.id), removedAt: body.removed ? '2026-12-11T09:00:00.000Z' : null, removedBy: body.removed ? 'Org Admin' : null } } : {} })),
     adminDelete: vi.fn(async () => ({ status: 204, body: null })),
     ...overrides,
   };
@@ -83,9 +89,9 @@ describe('mountAdminPage: who gets in', () => {
     expect(root.querySelector('.page-nav')).toBeNull();
   });
 
-  it('shows the five pill tabs and the admin line for an admin', async () => {
+  it('shows the six pill tabs and the admin line for an admin', async () => {
     await open();
-    expect([...root.querySelectorAll('.page-nav .board__tab')].map((pill) => pill.textContent)).toEqual(['Teams', 'Players', 'Questions', 'Settings', 'Report']);
+    expect([...root.querySelectorAll('.page-nav .board__tab')].map((pill) => pill.textContent)).toEqual(['Teams', 'Players', 'Questions', 'Notes', 'Settings', 'Report']);
     expect(root.querySelector('.page-header__who').textContent).toContain('Org Admin · admin');
   });
 });
@@ -324,5 +330,45 @@ describe('mountAdminPage: Players, Settings, Report', () => {
     expect(clicks.mock.contexts[0].download).toBe(config.report.fileName);
     expect(root.querySelector('.admin-status').textContent).toBe(ADMIN_COPY.downloaded);
     clicks.mockRestore();
+  });
+});
+
+describe('mountAdminPage: Notes', () => {
+  it('shows the title, the counts, and a row each with Remove or Restore', async () => {
+    await open();
+    await goTo('thanks');
+    expect(root.querySelector('h1').textContent).toBe('Thank-you notes');
+    expect(root.querySelector('.page-panel').textContent).toContain('1 shown in the game · 1 removed');
+    const rows = [...root.querySelectorAll('.admin-table tbody tr')];
+    expect(rows).toHaveLength(2);
+    expect([...rows[0].cells].slice(0, 2).map((cell) => cell.textContent)).toEqual(['<b>hi</b> and thanks', 'Lucia Romero · DM Argentina']);
+    expect(rows[0].cells[3].textContent).toBe('Remove');
+    expect(rows[1].classList.contains('is-removed')).toBe(true);
+    expect(rows[1].cells[3].textContent).toContain('Removed by Ana Silva');
+    expect(rows[1].cells[3].textContent).toContain('Restore');
+  });
+
+  it('sets a note body as text, never as markup', async () => {
+    await open();
+    await goTo('thanks');
+    const cell = root.querySelector('.admin-table tbody tr').cells[0];
+    expect(cell.querySelector('b')).toBeNull();
+    expect(cell.textContent).toBe('<b>hi</b> and thanks');
+  });
+
+  it('removes a note with Remove and redraws its row, then restores it', async () => {
+    const api = await open();
+    await goTo('thanks');
+    root.querySelector('.admin-table tbody tr button').click();
+    await flush();
+    expect(api.adminUpdate).toHaveBeenCalledWith('thanks', { id: 2, removed: true });
+    const row = root.querySelector('.admin-table tbody tr');
+    expect(row.classList.contains('is-removed')).toBe(true);
+    expect(row.cells[3].textContent).toContain('Removed by Org Admin');
+    expect(root.querySelector('.page-panel').textContent).toContain('0 shown in the game · 2 removed');
+    row.querySelector('button').click();
+    await flush();
+    expect(api.adminUpdate).toHaveBeenLastCalledWith('thanks', { id: 2, removed: false });
+    expect(root.querySelector('.admin-table tbody tr').classList.contains('is-removed')).toBe(false);
   });
 });

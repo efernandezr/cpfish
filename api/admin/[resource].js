@@ -15,6 +15,10 @@
 //                        409 full (the balloon holds config.quiz.maxPerBalloon already); PATCH { id, body?,
 //                        options?, correct?, published?, position? } 200 { row }, 400 text; DELETE { id }
 //                        204 (its answer events stay, so a dive still running keeps its right answers); 404 question
+//   /api/admin/thanks    GET (every thank-you note newest first, removed ones too: { rows: [{ id, body, createdAt,
+//                        removedAt, author: { name, team }, removedBy }] }, team the team's name or null,
+//                        removedBy the admin's name or null); PATCH { id, removed } 200 { row }, 400 removed
+//                        (not a boolean), 404 note. A removed note leaves the game, never the table; no POST or DELETE.
 // Any other resource answers 404 { error: 'resource' }, any other method 405 { error: 'method' }.
 // The admin moves players freely: a move ignores the team size cap and the one-team rule, and a
 // captain moved out of a team stops being its captain. A new password ends that player's sessions.
@@ -310,6 +314,35 @@ const questions = {
   },
 };
 
+// --- thank-you notes (the thank-you board) -------------------------------------------------------
+
+const THANK_ROWS = `
+  select n.id, n.body, n.created_at as "createdAt", n.removed_at as "removedAt",
+    json_build_object('name', a.name, 'team', t.name) as author, r.name as "removedBy"
+  from thank_notes n
+  join players a on a.id = n.player_id
+  left join teams t on t.id = a.team_id
+  left join players r on r.id = n.removed_by`;
+
+const thanks = {
+  async GET(db) {
+    const { rows } = await db.query(`${THANK_ROWS} order by n.id desc`);
+    return json({ rows });
+  },
+  async PATCH(db, body, _request, admin) {
+    if (typeof body.removed !== 'boolean') throw new HttpError(400, 'removed');
+    const { rowCount } = Number.isInteger(body.id)
+      ? await db.query(
+        'update thank_notes set removed_at = case when $2 then now() end, removed_by = case when $2 then $3::uuid end where id = $1',
+        [body.id, body.removed, admin.id],
+      )
+      : { rowCount: 0 };
+    if (rowCount === 0) throw new HttpError(404, 'note');
+    const { rows } = await db.query(`${THANK_ROWS} where n.id = $1`, [body.id]);
+    return json({ row: rows[0] });
+  },
+};
+
 // --- settings ------------------------------------------------------------------------------------
 
 // A date for opens_at or closes_at as stored (ISO), '' to clear it, or 400 settings.
@@ -348,6 +381,7 @@ const RESOURCES = new Map([
   ['teams', teams],
   ['players', players],
   ['questions', questions],
+  ['thanks', thanks],
   ['settings', settings],
 ]);
 
