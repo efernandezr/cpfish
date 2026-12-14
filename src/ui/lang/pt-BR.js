@@ -397,6 +397,7 @@ export default {
 
   // The Share buttons and the lines they copy.
   'share.copied': 'Copiado',
+  'share.linkCopied': 'Link copiado',
   'share.button': 'Compartilhar',
   'share.failed': 'Não foi possível copiar. Selecione o texto abaixo e copie.',
   shareFallbackLine: '{failed} {text}',

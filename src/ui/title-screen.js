@@ -1,10 +1,10 @@
 import { createTitleMenu, pointAt, selectedItem, titleMenuKey, titleItems } from '../game/title-menu.js';
 import { titleView } from '../game/title-state.js';
 import { bridgeView } from '../game/bridge-state.js';
-import { TITLE_COPY, opensOnLine, closedOnLine, windowTag, windowBarTag } from './copy.js';
+import { SHARE_COPY, TITLE_COPY, opensOnLine, closedOnLine, windowTag, windowBarTag } from './copy.js';
 import { createTitleBoard } from './title-board.js';
 import { createBridgeConsole } from './bridge-console.js';
-import { copyText, showCopied, LINK_ICON } from './share.js';
+import { copyText, flashCopied, LINK_ICON } from './share.js';
 import { createLanguagePill } from './language-pill.js';
 import { ensureCorner } from './corner.js';
 import { onLanguageChange } from './lang/index.js';
@@ -17,7 +17,8 @@ const lineOf = (value) => (typeof value === 'function' ? value() : value);
 // The title screen over the live tank (demo design section 4, Plan 4 spec 4.9, the layout of
 // Plan 4i). Resolves with the chosen item id ('start',
 // 'howto' or 'leaderboard'; 'log-out', 'login' or 'register' from the Bridge console's buttons)
-// and removes itself. Share copies the page's own address (origin) and shows the Copied toast; the title stays.
+// and removes itself. Share copies the page's own address (origin); the Share item itself turns
+// green and reads Link copied, with the address in a tag above it; the title stays.
 // The logo (artUrl, the game's name as an image inside the h1) sits top left. The bottom-left
 // stack holds the status line, the Bridge console, the menu bar and the footer marks: the menu
 // comes before the console in the document so Tab reaches the console's buttons after it, and the
@@ -181,7 +182,9 @@ export function showTitleScreen(
     }
 
     async function share() {
-      if (await copy(origin, { doc })) showCopied(root, { ms: config.hud.toastMs, doc });
+      if (!(await copy(origin, { doc }))) return;
+      const row = list.querySelector('[data-id="share"]');
+      if (row) flashCopied(row, { label: SHARE_COPY.linkCopied, detail: origin.replace(/^https?:\/\//, ''), ms: config.hud.toastMs, doc });
     }
 
     function choose(id) {

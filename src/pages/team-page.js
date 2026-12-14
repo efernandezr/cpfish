@@ -10,11 +10,12 @@ import {
   membersCount,
   teamBehindLine,
   shareCopiesLine,
+  SHARE_COPY,
   inviteText,
   diveTime,
 } from '../ui/copy.js';
 import { teamTile } from '../ui/team-icons.js';
-import { copyText, showCopied, LINK_ICON } from '../ui/share.js';
+import { copyText, flashCopied, LINK_ICON } from '../ui/share.js';
 import { showAccountScreen } from '../ui/account-screen.js';
 import { createLanguagePill } from '../ui/language-pill.js';
 import { switchLanguage } from '../ui/language-switch.js';
@@ -283,7 +284,7 @@ export async function mountTeamPage(
     copies.className = 'page-muted page-share__text';
     copies.textContent = shareCopiesLine(text);
     button.addEventListener('click', async () => {
-      if (await copy(text, { doc })) showCopied(doc.body, { ms: config.hud.toastMs, doc });
+      if (await copy(text, { doc })) flashCopied(button, { label: SHARE_COPY.linkCopied, ms: config.hud.toastMs, doc });
       else copies.textContent = shareFallbackLine(text);
     });
     share.append(button, copies);

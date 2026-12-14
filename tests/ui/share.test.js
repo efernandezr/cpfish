@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi } from 'vitest';
-import { copyText, showCopied } from '../../src/ui/share.js';
-import { SHARE_COPY } from '../../src/ui/copy.js';
+import { copyText, flashCopied } from '../../src/ui/share.js';
+import { DICTIONARIES } from '../../src/ui/lang/index.js';
 
 describe('copyText', () => {
   it('uses the clipboard when there is one', async () => {
@@ -28,15 +28,62 @@ describe('copyText', () => {
   });
 });
 
-describe('showCopied', () => {
-  it('shows the Copied toast and removes it after the toast time', () => {
-    const root = document.createElement('div');
-    let later;
-    const toast = showCopied(root, { ms: 1800, setTimer: (fn, ms) => (later = { fn, ms }) });
-    expect(toast.textContent).toBe(SHARE_COPY.copied);
-    expect(toast.getAttribute('role')).toBe('status');
-    expect(later.ms).toBe(1800);
-    later.fn();
-    expect(root.querySelector('.copied-toast')).toBeNull();
+describe('flashCopied', () => {
+  function setup() {
+    const button = document.createElement('button');
+    button.textContent = 'Share';
+    const timers = [];
+    const cleared = [];
+    const options = {
+      ms: 1800,
+      setTimer: (fn, ms) => timers.push({ fn, ms }) && timers.length,
+      clearTimer: (id) => cleared.push(id),
+    };
+    return { button, timers, cleared, options };
+  }
+
+  it('lays a green status reading the label over the button and takes it away after ms', () => {
+    const { button, timers, options } = setup();
+    const flash = flashCopied(button, { label: 'Link copied', ...options });
+    expect(flash.className).toBe('copied-flash');
+    expect(flash.getAttribute('role')).toBe('status');
+    expect(flash.textContent).toBe('Link copied');
+    expect(flash.querySelector('svg')).not.toBeNull();
+    expect(button.classList.contains('is-copied')).toBe(true);
+    expect(button.firstChild.textContent).toBe('Share');
+    expect(button.querySelector('.copied-flash__detail')).toBeNull();
+    expect(timers[0].ms).toBe(1800);
+    timers[0].fn();
+    expect(button.classList.contains('is-copied')).toBe(false);
+    expect(button.querySelector('.copied-flash')).toBeNull();
+    expect(button.textContent).toBe('Share');
+  });
+
+  it('shows the detail as text in a tag above, and drops it with the layer', () => {
+    const { button, timers, options } = setup();
+    flashCopied(button, { label: 'Link copied', detail: '<b>deep-harvest.example</b>', ...options });
+    const tag = button.querySelector('.copied-flash__detail');
+    expect(tag.textContent).toBe('<b>deep-harvest.example</b>');
+    expect(tag.querySelector('b')).toBeNull();
+    expect(tag.getAttribute('aria-hidden')).toBe('true');
+    timers[0].fn();
+    expect(button.querySelector('.copied-flash__detail')).toBeNull();
+  });
+
+  it('restarts on a second press with one layer, not two', () => {
+    const { button, timers, cleared, options } = setup();
+    flashCopied(button, { label: 'Copied', detail: 'x', ...options });
+    flashCopied(button, { label: 'Copied', detail: 'x', ...options });
+    expect(button.querySelectorAll('.copied-flash')).toHaveLength(1);
+    expect(button.querySelectorAll('.copied-flash__detail')).toHaveLength(1);
+    expect(cleared).toEqual([undefined, 1]);
+    timers[1].fn();
+    expect(button.querySelector('.copied-flash')).toBeNull();
+  });
+
+  it('has the label in every language', () => {
+    for (const code of Object.keys(DICTIONARIES)) {
+      expect(DICTIONARIES[code]['share.linkCopied'], code).toBeTruthy();
+    }
   });
 });

@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { config } from '../../shared/config.js';
 import { mountTeamPage } from '../../src/pages/team-page.js';
-import { TEAM_PAGE_COPY, ACCOUNT_COPY, TITLE_COPY, nicknameHint } from '../../src/ui/copy.js';
+import { TEAM_PAGE_COPY, ACCOUNT_COPY, TITLE_COPY, SHARE_COPY, nicknameHint } from '../../src/ui/copy.js';
 import { setLanguage, DICTIONARIES } from '../../src/ui/lang/index.js';
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -158,7 +158,8 @@ describe('mountTeamPage', () => {
     root.querySelector('.page-share__button').click();
     await flush();
     expect(copy).toHaveBeenCalledWith(text, expect.anything());
-    expect(document.querySelector('.copied-toast')).not.toBeNull();
+    expect(root.querySelector('.page-share__button .copied-flash').textContent).toBe(SHARE_COPY.linkCopied);
+    expect(root.querySelector('.page-share__button .copied-flash__detail')).toBeNull();
   });
 
   it('leaves the team on a second click and goes to the game', async () => {

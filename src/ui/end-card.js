@@ -4,17 +4,19 @@
 // hint, the text buttons (Share score, Leaderboard, Main menu), the two marks bottom left.
 // Confetti falls while it is open. Every motion is off under prefers-reduced-motion.
 //
-// showEndCard(root, model, options) returns { choice, setStatus, setTeam, showShareFallback }:
+// showEndCard(root, model, options) returns { choice, setStatus, setTeam, showCopied, showShareFallback }:
 //   choice             resolves the chosen button id and removes the screen; a `stay` button
 //                      (Share) calls onAction(id) instead and the screen stays
 //   setStatus(view)    the status line from endStatusView (src/ui/copy.js): parts and muted
 //   setTeam(tile, text) the team part after the status (a DOM node and "Los Gauchos rank 4"), or
 //                      setTeam(null) to hide it
+//   showCopied(ms)     Share score turns green and reads Copied for ms milliseconds
 //   showShareFallback(text) a selectable box with the Share text, only when the clipboard refused
 // model: endCard(...) from copy.js plus pieces [{ id, color }], logos [{ src, alt }], and
 // countUp (false on the second showing, the score is already known).
-import { formatScore, scoreLabel, signedPoints, piecesFoundLabel, pieceTileLabel, shareFallbackLine } from './copy.js';
+import { SHARE_COPY, formatScore, scoreLabel, signedPoints, piecesFoundLabel, pieceTileLabel, shareFallbackLine } from './copy.js';
 import { hexColor } from '../game/math.js';
+import { flashCopied } from './share.js';
 
 // Confetti pieces: a stable spread (a small linear congruential sequence, no Math.random) so the
 // screen looks the same every time and the tests can count them.
@@ -221,6 +223,10 @@ export function showEndCard(
     choice,
     setStatus,
     setTeam,
+    showCopied(ms) {
+      const button = elements.find((el) => el.dataset.id === 'share');
+      if (button) flashCopied(button, { label: SHARE_COPY.copied, ms, doc });
+    },
     // Only when the clipboard refused (spec 4.3): the failed line and the text to select by hand.
     showShareFallback(text) {
       share.textContent = shareFallbackLine(text);

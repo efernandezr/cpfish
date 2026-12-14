@@ -721,7 +721,7 @@ export function teamRankLine(team, { withBehind = true } = {}) {
 // The Share buttons (spec 4.4): what goes to the clipboard, the toast and the button labels.
 export let SHARE_COPY;
 onBuild(() => {
-  SHARE_COPY = { copied: t('share.copied'), button: t('share.button'), failed: t('share.failed') };
+  SHARE_COPY = { copied: t('share.copied'), linkCopied: t('share.linkCopied'), button: t('share.button'), failed: t('share.failed') };
 });
 // The failure line with the text the player copies by hand (src/ui/end-card.js, src/pages/team-page.js).
 export const shareFallbackLine = (text) => t('shareFallbackLine', { failed: SHARE_COPY.failed, text });

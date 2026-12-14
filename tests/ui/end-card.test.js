@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { showEndCard } from '../../src/ui/end-card.js';
-import { endCard, endStatusView, END_CARD } from '../../src/ui/copy.js';
+import { endCard, endStatusView, END_CARD, SHARE_COPY } from '../../src/ui/copy.js';
 
 let root;
 
@@ -126,6 +126,15 @@ describe('showEndCard', () => {
     expect(root.querySelector('.end__status').textContent).toBe('Practice dive, not on the board.');
     card.setStatus(endStatusView({ mode: 'online', pending: false, result: { state: 'flagged' }, score: 6450 }));
     expect(root.querySelector('.end__status').textContent).toBe('This run could not be ranked.');
+  });
+
+  it('turns Share score into Copied when the copy worked, and the card stays', () => {
+    const card = show();
+    card.showCopied(1800);
+    const share = root.querySelector('[data-id="share"]');
+    expect(share.querySelector('.copied-flash').textContent).toBe(SHARE_COPY.copied);
+    expect(share.classList.contains('is-copied')).toBe(true);
+    expect(root.querySelector('.end__share').hidden).toBe(true);
   });
 
   it('shows the Share fallback box only when asked', () => {

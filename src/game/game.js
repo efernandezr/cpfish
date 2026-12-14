@@ -71,7 +71,7 @@ import { showYou } from '../ui/first-run-you.js';
 import { showTeamStep } from '../ui/first-run-team.js';
 import { FIRST_RUN_STEPS, firstRunStart, afterAccount, teamNote, afterTeam, accountTab, howToPlayFirst, opensTitleAtOnce, joinOutcome, afterJoin } from './first-run.js';
 import { teamTile, teamTileSvg } from '../ui/team-icons.js';
-import { copyText, showCopied, LINK_ICON } from '../ui/share.js';
+import { copyText, LINK_ICON } from '../ui/share.js';
 import { titleView } from './title-state.js';
 import { bridgeView } from './bridge-state.js';
 import { createComms, newDive, receiveEvents, stepComms, defaultComms } from './comms.js';
@@ -557,14 +557,14 @@ export function createGame({ canvas, uiRoot, onFrame = () => {} }) {
     endScreen.setTeam(team ? teamTile(team, 24, { tileInk: config.teams.tileInk }) : null, team ? endTeamText(team) : '');
   }
 
-  // Share on the End card (spec 4.4): the dive's text to the clipboard and the Copied toast; when
+  // Share on the End card (spec 4.4): the dive's text to the clipboard and Copied on the button; when
   // the clipboard refused, a selectable box with the text under the buttons (Plan 4c spec 4.3).
   async function shareDive() {
     if (!endScreen) return;
     const team = account.mode === 'in' ? account.me?.team : null;
     const text = shareDiveText({ score: sentFinish?.score ?? scoreRun(run.counts, config), team }, window.location.origin);
     const copied = await copyText(text);
-    if (copied) showCopied(uiRoot, { ms: config.hud.toastMs });
+    if (copied) endScreen?.showCopied(config.hud.toastMs);
     else endScreen?.showShareFallback(text);
   }
 

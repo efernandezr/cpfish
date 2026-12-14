@@ -1037,7 +1037,6 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 10px;
   background: var(--color-panel);
-  overflow: hidden;
   font-size: 18px;
   font-weight: 700;
   outline: none;
@@ -1059,6 +1058,13 @@ body {
 
 .title-screen__item:first-child {
   border-left: 0;
+  border-radius: 9px 0 0 9px;
+}
+
+/* The menu does not clip (the address tag above Share shows outside it), so the end items carry
+   the bar's rounded corners themselves. */
+.title-screen__item:last-child {
+  border-radius: 0 9px 9px 0;
 }
 
 /* START DIVE, the primary item: the cursor glyph is part of its label. */
@@ -1152,6 +1158,15 @@ body {
 
   .title-screen__item.is-start {
     flex-basis: 100%;
+  }
+
+  /* Wrapped: START is the top row and Share the full-width bottom row. */
+  .title-screen__item:first-child {
+    border-radius: 9px 9px 0 0;
+  }
+
+  .title-screen__item:last-child {
+    border-radius: 0 0 9px 9px;
   }
 }
 
@@ -1639,19 +1654,64 @@ body {
   color: var(--color-muted);
 }
 
-.copied-toast {
-  position: fixed;
-  top: 12%;
-  left: 0;
-  right: 0;
-  z-index: 6;
-  text-align: center;
-  font-family: var(--font-hud);
-  font-size: 24px;
+/* The answer to a copy (option B, 2026-12-14): the pressed button turns green under a layer that
+   reads Link copied (or Copied) with a check, for config.hud.toastMs; src/ui/share.js flashCopied.
+   The title's Share also gets a glass tag with the address above its right edge. */
+.is-copied {
+  position: relative;
+}
+
+.copied-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: inherit;
+  background: #3fbf6f;
+  color: #06240f;
   font-weight: 800;
-  color: var(--color-gain);
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  white-space: nowrap;
   pointer-events: none;
+  animation: copied-flash-in 0.15s ease-out;
+}
+
+/* The End card's Share score is a text link with no box of its own: the layer grows into a pill. */
+.end__link > .copied-flash {
+  inset: -6px -12px;
+  border-radius: 999px;
+}
+
+.copied-flash__detail {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 10px);
+  padding: 6px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 8px;
+  background: rgba(8, 26, 41, 0.92);
+  color: var(--color-frame-text);
+  font-family: var(--font-hud);
+  font-size: 13px;
+  font-weight: 400;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: copied-flash-in 0.15s ease-out;
+}
+
+@keyframes copied-flash-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .copied-flash,
+  .copied-flash__detail {
+    animation: none;
+  }
 }
 
 .share-field {

@@ -260,13 +260,17 @@ describe('showTitleScreen', () => {
     expect(root.querySelector('.title-screen__team')).toBeNull();
   });
 
-  it('copies the game link from Share and shows Copied, staying on the title', async () => {
+  it('copies the game link from Share and turns the Share item into Link copied, staying on the title', async () => {
     const copy = vi.fn(async () => true);
     const { settled } = open({ copy, origin: 'https://test.example' });
     item('share').click();
     await flush();
     expect(copy).toHaveBeenCalledWith('https://test.example', expect.anything());
-    expect(root.querySelector('.copied-toast').textContent).toBe(SHARE_COPY.copied);
+    const flash = item('share').querySelector('.copied-flash');
+    expect(flash.textContent).toBe(SHARE_COPY.linkCopied);
+    expect(flash.getAttribute('role')).toBe('status');
+    expect(item('share').classList.contains('is-copied')).toBe(true);
+    expect(item('share').querySelector('.copied-flash__detail').textContent).toBe('test.example');
     expect(settled()).toBeNull();
     expect(root.querySelector('.title-screen')).not.toBeNull();
     expect(item('share').querySelector('svg')).not.toBeNull();
