@@ -81,3 +81,22 @@ describe('the language block', () => {
     expect(language).toBe('en');
   });
 });
+
+describe('formatRelative', () => {
+  const NOW = Date.parse('2026-12-14T12:00:00Z');
+  const before = (seconds) => new Date(NOW - seconds * 1000).toISOString();
+  it('picks the largest fitting unit in English', () => {
+    const { formatRelative } = createTranslator('en');
+    expect(formatRelative(before(2), NOW)).toBe('now');
+    expect(formatRelative(before(30), NOW)).toBe('30 seconds ago');
+    expect(formatRelative(before(5 * 60), NOW)).toBe('5 minutes ago');
+    expect(formatRelative(before(2 * 3600), NOW)).toBe('2 hours ago');
+    expect(formatRelative(before(86400), NOW)).toBe('yesterday');
+    expect(formatRelative(before(3 * 86400), NOW)).toBe('3 days ago');
+    expect(formatRelative(before(14 * 86400), NOW)).toBe('2 weeks ago');
+  });
+  it('speaks the language in force', () => {
+    expect(createTranslator('es').formatRelative(before(2 * 3600), NOW)).toBe('hace 2 horas');
+    expect(createTranslator('pt-BR').formatRelative(before(2 * 3600), NOW)).toBe('há 2 horas');
+  });
+});

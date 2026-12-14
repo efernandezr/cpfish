@@ -64,6 +64,9 @@ export function createApi({ timeoutMs, fetchFn = (...args) => globalThis.fetch(.
     sendEvent: (runId, event) => call('POST', `/api/runs/${encodeURIComponent(runId)}/events`, event, { keepalive: true }),
     // The boards; "you" on the players board comes from the session.
     leaderboard: (view) => call('GET', `/api/leaderboard?view=${encodeURIComponent(view)}`),
+    // The thank-you board (spec 2026-12-14): before is the id of the oldest note already shown.
+    thanks: (before = null) => call('GET', before ? `/api/thanks?before=${encodeURIComponent(before)}` : '/api/thanks'),
+    sendThanks: (body) => call('POST', '/api/thanks', { body }),
     // The admin page (spec 4.6): resource is teams, players, questions or settings.
     adminList: (resource, q = '') => call('GET', `/api/admin/${encodeURIComponent(resource)}${query(q)}`),
     adminCreate: (resource, body) => call('POST', `/api/admin/${encodeURIComponent(resource)}`, body),

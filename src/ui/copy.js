@@ -9,7 +9,7 @@
 // a value when it draws gets the new words. Functions here call t() when they run and need no
 // rebuild. No importer may copy a value from here into a module-level constant of its own.
 import { teamDisplayName } from '../../shared/team-rules.js';
-import { t, formatNumber, formatDate, formatTime, upper, onLanguageChange } from './lang/index.js';
+import { t, formatNumber, formatDate, formatTime, formatRelative, upper, onLanguageChange } from './lang/index.js';
 
 const builders = [];
 function onBuild(build) {
@@ -851,7 +851,7 @@ onBuild(() => {
 // The admin page (Plan 4 spec 4.6, admin.html, src/pages/admin-page.js; mockups 15 to 18).
 export const ADMIN_COPY = {
   pageTitle: 'Deep Harvest admin',
-  tabs: { teams: 'Teams', players: 'Players', questions: 'Questions', settings: 'Settings', report: 'Report' },
+  tabs: { teams: 'Teams', players: 'Players', questions: 'Questions', thanks: 'Notes', settings: 'Settings', report: 'Report' },
   tabsLabel: 'Admin sections',
   adminTag: 'admin',
   logOut: 'Log out',
@@ -925,6 +925,16 @@ export const ADMIN_COPY = {
   published: 'Published',
   publish: 'Publish',
   // Questions (Plan 4d spec 8)
+  thanksTitle: 'Thank-you notes',
+  thanksNote: 'Notes appear in the game as soon as they are sent. Players see them as Anonymous; only admins see who wrote them.',
+  thanksNoteHead: 'Note',
+  thanksAuthor: 'Written by',
+  thanksSent: 'Sent',
+  thanksAction: 'Action',
+  remove: 'Remove',
+  restore: 'Restore',
+  thanksCounts: (shown, removed) => `${shown} shown in the game · ${removed} removed`,
+  removedBy: (name) => `Removed by ${name}`,
   questionsTitle: 'Questions',
   question: 'Question',
   answers: 'Answers',
@@ -1014,6 +1024,44 @@ onBuild(() => {
     },
   };
 });
+
+// The thank-you board: the word on its plank, the Write pill and the card.
+export let THANKS_COPY;
+onBuild(() => {
+  THANKS_COPY = {
+    board: t('thanks.board'),
+    prompt: t('thanks.prompt'),
+    write: t('thanks.write'),
+    title: t('thanks.title'),
+    label: t('thanks.label'),
+    placeholder: t('thanks.placeholder'),
+    anonymous: t('thanks.anonymous'),
+    send: t('thanks.send'),
+    sending: t('thanks.sending'),
+    sent: t('thanks.sent'),
+    listTitle: t('thanks.listTitle'),
+    author: t('thanks.author'),
+    yours: t('thanks.yours'),
+    more: t('thanks.more'),
+    empty: t('thanks.empty'),
+    loadFailed: t('thanks.loadFailed'),
+    sendFailed: t('thanks.sendFailed'),
+    session: t('thanks.session'),
+    back: t('thanks.back'),
+    escHint: t('thanks.escHint'),
+    read: t('thanks.read'),
+    wallHint: t('thanks.wallHint'),
+    close: t('thanks.close'),
+  };
+});
+export const thanksCounter = (count, max) => t('thanks.counter', { count, max });
+export const thanksTotal = (count) => t('thanks.total', { count });
+export const thanksWallTotal = (count) => t('thanks.wallTotal', { count });
+export const thanksLimit = (count) => t('thanks.limit', { count });
+// "Anonymous · 2 hours ago": `then` and `now` are times.
+// "2 hours ago" alone, for a slip on the wall.
+export const thanksAgo = (then, now) => formatRelative(then, now);
+export const thanksMeta = (author, then, now) => t('thanks.meta', { author, ago: formatRelative(then, now) });
 
 // Built once now, and again on every language change. This listener is the first one added (this
 // file loads before any screen), so the screens that redraw on a change read the new words.

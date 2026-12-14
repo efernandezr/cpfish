@@ -42,10 +42,10 @@ describe.skipIf(!db)('db/migrations', () => {
     try {
       await client.query('drop schema public cascade');
       await client.query('create schema public');
-      expect(await migrate(client)).toEqual(['001_init.sql', '002_accounts_teams.sql', '003_rings.sql', '004_quiz.sql', '005_quiz_answers_outlive_questions.sql', '006_team_invites.sql']);
+      expect(await migrate(client)).toEqual(['001_init.sql', '002_accounts_teams.sql', '003_rings.sql', '004_quiz.sql', '005_quiz_answers_outlive_questions.sql', '006_team_invites.sql', '007_thank_notes.sql']);
       expect(await migrate(client)).toEqual([]);
       const { rows } = await client.query('select name from schema_migrations order by name');
-      expect(rows.map((row) => row.name)).toEqual(['001_init.sql', '002_accounts_teams.sql', '003_rings.sql', '004_quiz.sql', '005_quiz_answers_outlive_questions.sql', '006_team_invites.sql']);
+      expect(rows.map((row) => row.name)).toEqual(['001_init.sql', '002_accounts_teams.sql', '003_rings.sql', '004_quiz.sql', '005_quiz_answers_outlive_questions.sql', '006_team_invites.sql', '007_thank_notes.sql']);
     } finally {
       client.release();
     }
@@ -82,7 +82,7 @@ describe.skipIf(!db)('db/migrations', () => {
       expect(await migrate(client, { dir: before })).toEqual(['001_init.sql', '002_accounts_teams.sql']);
       const { rows: [player] } = await client.query("insert into players (email, password_hash, name) values ($1, 'scrypt$x$y', 'Ana') returning id", [email('ana')]);
       await client.query("insert into runs (player_id, status, score, eggs) values ($1, 'finished', 6450, 2)", [player.id]);
-      expect(await migrate(client)).toEqual(['003_rings.sql', '004_quiz.sql', '005_quiz_answers_outlive_questions.sql', '006_team_invites.sql']);
+      expect(await migrate(client)).toEqual(['003_rings.sql', '004_quiz.sql', '005_quiz_answers_outlive_questions.sql', '006_team_invites.sql', '007_thank_notes.sql']);
       const { rows } = await client.query('select p.name, r.score, r.eggs, r.rings, r.chain_rings, r.quiz_correct from runs r join players p on p.id = r.player_id');
       expect(rows).toEqual([{ name: 'Ana', score: 6450, eggs: 2, rings: 0, chain_rings: 0, quiz_correct: 0 }]);
     } finally {
@@ -101,7 +101,7 @@ describe.skipIf(!db)('db/migrations', () => {
       expect(await migrate(client, { dir: before })).toEqual(['001_init.sql', '002_accounts_teams.sql', '003_rings.sql']);
       const { rows: [player] } = await client.query("insert into players (email, password_hash, name) values ($1, 'scrypt$x$y', 'Ana') returning id", [email('ana')]);
       await client.query("insert into runs (player_id, status, score, rings, chain_rings) values ($1, 'finished', 6450, 12, 5)", [player.id]);
-      expect(await migrate(client)).toEqual(['004_quiz.sql', '005_quiz_answers_outlive_questions.sql', '006_team_invites.sql']);
+      expect(await migrate(client)).toEqual(['004_quiz.sql', '005_quiz_answers_outlive_questions.sql', '006_team_invites.sql', '007_thank_notes.sql']);
       const { rows } = await client.query('select score, rings, chain_rings, quiz_correct from runs');
       expect(rows).toEqual([{ score: 6450, rings: 12, chain_rings: 5, quiz_correct: 0 }]);
       // The new tables and their checks: a balloon 1 to 4, the right option 0 to 3, one answer per run and question.
@@ -135,7 +135,7 @@ describe.skipIf(!db)('db/migrations', () => {
         }
         const { rows: [ana] } = await client.query("insert into players (email, password_hash, name, team_id) select $1, 'scrypt$x$y', 'Ana', id from teams limit 1 returning created_at", [email('ana')]);
         await client.query("insert into players (email, password_hash, name) values ($1, 'scrypt$x$y', 'Solo')", [email('solo')]);
-        expect(await migrate(client)).toEqual(['006_team_invites.sql']);
+        expect(await migrate(client)).toEqual(['006_team_invites.sql', '007_thank_notes.sql']);
         const { rows } = await client.query('select invite_code, made_by_player from teams');
         expect(new Set(rows.map((row) => row.invite_code)).size).toBe(3);
         for (const row of rows) {

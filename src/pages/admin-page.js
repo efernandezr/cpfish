@@ -26,11 +26,11 @@ import { inviteLink } from '../../shared/invite-code.js';
 import { teamDisplayName, teamNameKey } from '../../shared/team-rules.js';
 import { windowState } from '../../shared/game-window.js';
 
-const TABS = ['teams', 'players', 'questions', 'settings', 'report'];
+const TABS = ['teams', 'players', 'questions', 'thanks', 'settings', 'report'];
 
 // The admin page, admin.html (Plan 4 spec 4.6, mockups 15 to 18): a header with the game logo and
-// pill tabs (Teams, Players, Questions, Settings, Report), and on the first four a list on
-// the left and a form panel on the right. Only an admin session gets in: without one the Log in card
+// pill tabs (Teams, Players, Questions, Notes, Settings, Report), and on the first three a list on
+// the left and a form panel on the right (Notes is a list only). Only an admin session gets in: without one the Log in card
 // opens, and a player who is not an admin gets a line saying so. api: src/net/api.js; config:
 // the shared config; fetchFn: for the CSV download (the report is not JSON); now: the clock.
 export async function mountAdminPage(root, { api, config, fetchFn = (...args) => globalThis.fetch(...args), now = () => new Date(), doc = document, origin = doc.defaultView?.location?.origin ?? window.location.origin }) {
@@ -554,6 +554,52 @@ export async function mountAdminPage(root, { api, config, fetchFn = (...args) =>
     return ADMIN_COPY.isOpen;
   }
 
+  // --- Notes (the thank-you board) ----------------------------------------------------------------
+
+  async function thanksTab(split) {
+    const answer = await api.adminList('thanks');
+    if (answer.status !== 200) return split.replaceWith(el('p', 'page-note', ADMIN_COPY.offline));
+    const rows = answer.body.rows;
+    const main = el('main', 'page-panel page-panel--list');
+    const head = el('div', 'page-panel__head');
+    const count = el('span', 'page-muted');
+    head.append(el('h1', '', ADMIN_COPY.thanksTitle), count);
+    const problem = errorLine();
+    const { node, body } = table([ADMIN_COPY.thanksNoteHead, ADMIN_COPY.thanksAuthor, ADMIN_COPY.thanksSent, ADMIN_COPY.thanksAction]);
+
+    // Every text goes in as textContent; a note body is never read as markup.
+    function draw() {
+      body.replaceChildren();
+      const removedCount = rows.filter((row) => row.removedAt).length;
+      count.textContent = ADMIN_COPY.thanksCounts(rows.length - removedCount, removedCount);
+      for (const row of rows) {
+        const action = el('span', 'admin-note__action');
+        if (row.removedAt) action.append(el('span', 'page-muted', ADMIN_COPY.removedBy(row.removedBy ?? '')), ' ');
+        action.append(
+          button(row.removedAt ? ADMIN_COPY.restore : ADMIN_COPY.remove, 'page-action', async () => {
+            const done = await api.adminUpdate('thanks', { id: row.id, removed: !row.removedAt });
+            if (done.status !== 200) {
+              problem.textContent = ADMIN_COPY.failed;
+              return;
+            }
+            problem.textContent = '';
+            Object.assign(row, done.body.row);
+            draw();
+          }),
+        );
+        const author = row.author.team ? `${row.author.name} · ${row.author.team}` : row.author.name;
+        const line = cells(body.insertRow(), [row.body, author, shortDate(row.createdAt), action]);
+        line.dataset.note = String(row.id);
+        line.cells[0].dataset.noteBody = '';
+        if (row.removedAt) line.className = 'is-removed';
+      }
+    }
+
+    main.append(head, el('p', 'page-muted', ADMIN_COPY.thanksNote), problem, node);
+    split.replaceChildren(main);
+    draw();
+  }
+
   async function settingsTab(split) {
     const answer = await api.adminList('settings');
     if (answer.status !== 200) return split.replaceWith(el('p', 'page-note', ADMIN_COPY.offline));
@@ -617,7 +663,7 @@ export async function mountAdminPage(root, { api, config, fetchFn = (...args) =>
     split.replaceChildren(main);
   }
 
-  const RENDER = { teams: teamsTab, players: playersTab, questions: questionsTab, settings: settingsTab, report: reportTab };
+  const RENDER = { teams: teamsTab, players: playersTab, questions: questionsTab, thanks: thanksTab, settings: settingsTab, report: reportTab };
 
   async function show() {
     const split = el('div', 'page-split page-split--admin');

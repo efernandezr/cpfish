@@ -48,7 +48,9 @@ export function spreadSlot(index, count) {
 // hundreds of them cost nothing on the CPU. The sway bends from the base
 // (multiplied by position.y squared) and freezes when uniforms.uTime stops
 // advancing, the same trick the crop field uses.
-export function createKelp(spots, rng, floor, kelp) {
+// `skip(spot)` hides a clump (zero size) without changing any random draw, so the layout of every
+// other clump is the same with or without it (the thank-you board's footprint uses this).
+export function createKelp(spots, rng, floor, kelp, skip = () => false) {
   const geometry = createKelpBladeGeometry(kelp);
   const material = new THREE.MeshStandardMaterial({ roughness: 0.8, side: THREE.DoubleSide, vertexColors: true });
   const uniforms = { uTime: { value: 0 } };
@@ -87,7 +89,8 @@ export function createKelp(spots, rng, floor, kelp) {
       const height = kelp.minHeight + rng() * (kelp.maxHeight - kelp.minHeight);
 
       rotation.setFromAxisAngle(up, rng() * Math.PI * 2);
-      scale.set(1, height, 1);
+      if (skip(spot)) scale.set(0, 0, 0);
+      else scale.set(1, height, 1);
       position.set(spot.x + Math.cos(angle) * offset, base, spot.z + Math.sin(angle) * offset);
       const slot = spreadSlot(i, count);
       mesh.setMatrixAt(slot, matrix.compose(position, rotation, scale));

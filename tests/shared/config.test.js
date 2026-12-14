@@ -677,6 +677,10 @@ describe('config', () => {
     expect(field.logoPlants.origin.z).toBeGreaterThan(field.board.thickness / 2 + field.screenGap + 1);
   });
 
+  it('has the thank-you board numbers', () => {
+    expect(config.thanks).toEqual({ maxChars: 200, perDay: 5, pageSize: 50, wallMaxTiltDeg: 2 });
+  });
+
   it('has the dive note timings from the design', () => {
     expect(config.notes).toEqual({
       firstDelaySec: 12,
@@ -920,5 +924,16 @@ describe('config languages', () => {
     expect(languages.fallback).toBe('en');
     expect(Object.keys(languages.numberLocales).sort()).toEqual([...languages.supported].sort());
     expect(Object.keys(languages.dateLocales).sort()).toEqual([...languages.supported].sort());
+  });
+});
+
+describe('config thankBoard', () => {
+  it('stands at least 9 from the spawn on the floor and its prompt circle misses the spawn', () => {
+    const { position, promptRadius, rearmFactor } = config.thankBoard;
+    const { spawn } = config.sub;
+    const distance = Math.hypot(position.x - spawn.x, position.z - spawn.z);
+    expect(distance).toBeGreaterThanOrEqual(9);
+    expect(distance).toBeGreaterThan(promptRadius);
+    expect(rearmFactor).toBeGreaterThan(1);
   });
 });

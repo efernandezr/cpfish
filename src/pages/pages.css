@@ -513,3 +513,19 @@ html.page body {
   font-size: 14px;
   color: var(--color-success);
 }
+
+.admin-table td .admin-note__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.admin-table td[data-note-body] {
+  overflow-wrap: anywhere;
+}
+
+.admin-table tr.is-removed td:first-child {
+  text-decoration: line-through;
+  opacity: 0.6;
+}

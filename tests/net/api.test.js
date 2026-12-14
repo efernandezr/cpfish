@@ -32,6 +32,19 @@ describe('createApi', () => {
     ]);
   });
 
+  it('reads and writes the thank-you notes', async () => {
+    const fetchFn = vi.fn(async () => answer(200, {}));
+    const api = createApi({ timeoutMs: 8000, fetchFn });
+    await api.thanks();
+    await api.thanks(42);
+    await api.sendThanks('Thanks, team');
+    expect(recorded(fetchFn)).toEqual([
+      ['/api/thanks', 'GET', undefined],
+      ['/api/thanks?before=42', 'GET', undefined],
+      ['/api/thanks', 'POST', { body: 'Thanks, team' }],
+    ]);
+  });
+
   it('has a call for every account and team route of the spec', async () => {
     const fetchFn = vi.fn(async () => answer(200, {}));
     const api = createApi({ timeoutMs: 8000, fetchFn });

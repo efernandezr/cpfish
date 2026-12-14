@@ -4,6 +4,7 @@ import { useTestDatabase } from './helpers/db.js';
 import { sendJson, getAs, read } from './helpers/requests.js';
 import { email, seedTeam, seedPlayer, seedRun, seedQuestion, setCaptain, TEST_PASSWORD } from './helpers/seed.js';
 import { GET, POST, PATCH, DELETE } from '../../api/admin/[resource].js';
+import { GET as thanksGet } from '../../api/thanks.js';
 import { POST as authPost, GET as authGet } from '../../api/auth/[action].js';
 
 const db = await useTestDatabase('admin');
@@ -16,7 +17,7 @@ const newTeam = { name: 'Data and Analytics', nickname: 'Sonar Squad', icon: 'co
 describe.skipIf(!db)('admin routes: who may call them', () => {
   it('answers 401 without a session and 403 to a player, for every resource and method', async () => {
     const ana = await seedPlayer(db.pool, { name: 'Ana Silva' });
-    for (const resource of ['teams', 'players', 'questions', 'settings']) {
+    for (const resource of ['teams', 'players', 'questions', 'thanks', 'settings']) {
       expect(await call('GET', resource, '', null)).toMatchObject({ status: 401, body: { error: 'auth' } });
       expect(await call('GET', resource, '', ana.cookie)).toMatchObject({ status: 403, body: { error: 'role' } });
     }
@@ -298,5 +299,65 @@ describe.skipIf(!db)('admin settings', () => {
     const fine = await call('PATCH', 'settings', { opensAt: '2026-11-24T09:00:00Z' }, boss.cookie);
     expect(fine.body.settings).toMatchObject({ opensAt: '2026-11-24T09:00:00.000Z', closesAt: '2026-12-07T18:00:00.000Z' });
     expect((await call('PATCH', 'settings', { closesAt: '' }, boss.cookie)).status).toBe(200);
+  });
+});
+
+describe.skipIf(!db)('admin thanks (the thank-you board)', () => {
+  const shown = async (cookie) => (await read(await thanksGet(getAs('/api/thanks', cookie)))).body.notes.map((note) => note.id);
+  const note = async (playerId, body) => (await db.pool.query('insert into thank_notes (player_id, body) values ($1, $2) returning id', [playerId, body])).rows[0].id;
+
+  it('lists every note newest first with its author and team, removed ones included', async () => {
+    const boss = await admin();
+    const team = await seedTeam(db.pool, { name: 'Martech' });
+    const ana = await seedPlayer(db.pool, { name: 'Ana Silva', teamId: team.id });
+    const bob = await seedPlayer(db.pool, { name: 'Bob Lone', session: false });
+    const first = await note(ana.id, 'Thanks, team');
+    const second = await note(bob.id, 'Great year');
+    const answer = await call('GET', 'thanks', '', boss.cookie);
+    expect(answer).toMatchObject({ status: 200, cache: 'no-store' });
+    expect(answer.body.rows).toEqual([
+      { id: second, body: 'Great year', createdAt: expect.any(String), removedAt: null, author: { name: 'Bob Lone', team: null }, removedBy: null },
+      { id: first, body: 'Thanks, team', createdAt: expect.any(String), removedAt: null, author: { name: 'Ana Silva', team: 'Martech' }, removedBy: null },
+    ]);
+  });
+
+  it('removes a note from the game, restores it, and checks the input', async () => {
+    const boss = await admin();
+    const ana = await seedPlayer(db.pool, { name: 'Ana Silva' });
+    const id = await note(ana.id, 'Thank you all');
+    expect(await shown(ana.cookie)).toEqual([id]);
+    const removed = await call('PATCH', 'thanks', { id, removed: true }, boss.cookie);
+    expect(removed.status).toBe(200);
+    expect(removed.body.row).toMatchObject({ id, body: 'Thank you all', removedAt: expect.any(String), removedBy: 'Org Admin', author: { name: 'Ana Silva', team: null } });
+    expect(await shown(ana.cookie)).toEqual([]);
+    expect((await call('GET', 'thanks', '', boss.cookie)).body.rows[0].removedBy).toBe('Org Admin');
+    const restored = await call('PATCH', 'thanks', { id, removed: false }, boss.cookie);
+    expect(restored.body.row).toMatchObject({ id, removedAt: null, removedBy: null });
+    expect(await shown(ana.cookie)).toEqual([id]);
+    expect(await call('PATCH', 'thanks', { id, removed: 'yes' }, boss.cookie)).toMatchObject({ status: 400, body: { error: 'removed' } });
+    expect(await call('PATCH', 'thanks', { id: 9999, removed: true }, boss.cookie)).toMatchObject({ status: 404, body: { error: 'note' } });
+    expect(await call('PATCH', 'thanks', { id: 'abc', removed: true }, boss.cookie)).toMatchObject({ status: 404, body: { error: 'note' } });
+  });
+
+  it('does not re-stamp a note that is already removed, and answers 404 for an id past int4', async () => {
+    const boss = await admin();
+    const other = await seedPlayer(db.pool, { name: 'Second Admin', role: 'admin' });
+    const ana = await seedPlayer(db.pool, { name: 'Ana Silva' });
+    const id = await note(ana.id, 'Thank you all');
+    const first = await call('PATCH', 'thanks', { id, removed: true }, boss.cookie);
+    const again = await call('PATCH', 'thanks', { id, removed: true }, other.cookie);
+    expect(again.status).toBe(200);
+    expect(again.body.row.removedAt).toBe(first.body.row.removedAt);
+    expect(again.body.row.removedBy).toBe(first.body.row.removedBy);
+    expect(await call('PATCH', 'thanks', { id: 2147483648, removed: true }, boss.cookie)).toMatchObject({ status: 404, body: { error: 'note' } });
+  });
+
+  it('keeps players out and takes neither POST nor DELETE', async () => {
+    const boss = await admin();
+    const ana = await seedPlayer(db.pool, { name: 'Ana Silva' });
+    const id = await note(ana.id, 'Hello');
+    expect(await call('PATCH', 'thanks', { id, removed: true }, ana.cookie)).toMatchObject({ status: 403, body: { error: 'role' } });
+    expect(await call('DELETE', 'thanks', { id }, boss.cookie)).toMatchObject({ status: 405, body: { error: 'method' } });
+    expect(await call('POST', 'thanks', { body: 'x' }, boss.cookie)).toMatchObject({ status: 405, body: { error: 'method' } });
   });
 });

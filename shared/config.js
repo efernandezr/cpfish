@@ -1152,6 +1152,32 @@ export const config = {
   // within eggZoneRadius of a Golden Egg not yet found, 'jellyfish' within jellyRadius of a jellyfish
   // (Plan 4b).
   notes: { firstDelaySec: 12, intervalSec: 25, minGapSec: 8, showSec: 6, typeCharsPerSec: 40, swarmAlertExtra: 4, eggZoneRadius: 16, jellyRadius: 12 },
+  // The thank-you board (spec 2026-12-14): a note is one line of at most maxChars characters, a player
+  // sends at most perDay in 24 hours, the list loads pageSize notes at a time.
+  thanks: { maxChars: 200, perDay: 5, pageSize: 50, wallMaxTiltDeg: 2 },
+  // The corkboard in the tank (spec 2026-12-14, look A): two posts, a cork face in a wooden frame,
+  // paper slips pinned at small angles and a plank with the word on top. position and faces are floor
+  // coordinates; the front turns toward faces. promptRadius is measured on the floor plane and
+  // rearmFactor is how far (times promptRadius) the sub must go before the Write pill can show again
+  // after a note. size: the overall width and height, the depth, the frame's border, the posts' width and height, the face's
+  // bottom edge above the floor, the plank's height and overhang. slips: count, size, tilt (radians) and the seed of their layout.
+  thankBoard: {
+    position: { x: -9, z: 37 },
+    faces: { x: 0, z: 42 },
+    promptRadius: 6,
+    rearmFactor: 1.5,
+    size: { width: 5, height: 4.5, depth: 0.4, frame: 0.22, postWidth: 0.3, postHeight: 2.6, faceBottom: 0.9, plankHeight: 0.8, plankOverhang: 0.2, faceDepth: 0.14 },
+    slips: { count: 9, width: 0.7, height: 0.55, maxTilt: 0.14, seed: 20261214, lift: 0.02 },
+    plank: { canvasWidth: 512, canvasHeight: 128, fontSize: 84, font: 'Rubik, Arial, sans-serif' },
+    colors: {
+      frame: 0x8a5a2b,
+      plank: 0x7a4e28,
+      posts: 0x6b4423,
+      cork: 0xc4925a,
+      slips: [0xfff3b0, 0xffc4d8, 0xbff3ee, 0xffffff, 0xffd89a, 0xd8f5b8],
+      text: '#ffe9b8',
+    },
+  },
   // Sound (Plan 2b, Task 3; Plan 4i). src/audio/sound.js runs two sources on the same player
   // shell (src/audio/player.js): the song, src/audio/music.js playing src/audio/sea-theme.js, and
   // the water, src/audio/water.js. Gains run 0 to 1: masterGain normally, duckGain while a team
