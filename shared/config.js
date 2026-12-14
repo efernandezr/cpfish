@@ -30,8 +30,10 @@ const OPEN_BARN_LENGTH = 11;
 export const config = {
   brand: BRAND,
   // The loading screen (Task 15): the bar runs at least minSec and until the first frame is
-  // drawn, holding at holdAt while it waits; then the layer fades out over fadeSec.
-  loading: { minSec: 5, fadeSec: 0.6, holdAt: 0.9 },
+  // drawn, holding at holdAt while it waits; then the layer fades out over fadeSec. Back from the
+  // team page (net.storageKeys.quickReturn in the tab), no banner and no minimum: a plain layer
+  // until the first frame, then a returnFadeSec fade into the title.
+  loading: { minSec: 5, fadeSec: 0.6, holdAt: 0.9, returnFadeSec: 0.3 },
   // The player's language (onboarding spec): the rule lives in src/game/language.js, the early
   // lines in index.html keep the same order (tests/ui/index-language.test.js).
   languages: {
@@ -1135,7 +1137,7 @@ export const config = {
     maxQueue: 60,
     // me: the last `me` answer (Plan 4); queue: the events waiting
     // to be sent; invite: a ?join= code not answered yet (team invites, kept in sessionStorage).
-    storageKeys: { me: 'deep-harvest-me', queue: 'deep-harvest-queue', checkpoint: 'deep-harvest-checkpoint', invite: 'deep-harvest-invite', firstRun: 'deep-harvest-first-run' },
+    storageKeys: { me: 'deep-harvest-me', queue: 'deep-harvest-queue', checkpoint: 'deep-harvest-checkpoint', invite: 'deep-harvest-invite', firstRun: 'deep-harvest-first-run', quickReturn: 'deep-harvest-quick-return' },
     // Partial dives (2026-12-11, src/net/checkpoint.js): the open dive's counts are kept under
     // storageKeys.checkpoint and refreshed every pingSec; one not refreshed for checkpointStaleSec
     // belongs to a dive that ended with no exit, and goes to the server as its finish.

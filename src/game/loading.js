@@ -2,6 +2,12 @@
 // `holdAt` over `minSec`, holds there while the game is still getting ready, and fills once both
 // the minimum time has passed and the game has drawn its first frame (`ready`).
 
+// The loading settings for this page load: back from the team page (quickReturn), no minimum
+// time and the short fade; otherwise the settings as they are.
+export function loadingSettings(loading, quickReturn) {
+  return quickReturn ? { ...loading, minSec: 0, fadeSec: loading.returnFadeSec } : loading;
+}
+
 export function loadingDone(elapsedSec, ready, { minSec }) {
   return ready && elapsedSec >= minSec;
 }

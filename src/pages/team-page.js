@@ -20,7 +20,7 @@ import { showAccountScreen } from '../ui/account-screen.js';
 import { createLanguagePill } from '../ui/language-pill.js';
 import { switchLanguage } from '../ui/language-switch.js';
 import { language as pageLanguage, onLanguageChange } from '../ui/lang/index.js';
-import { browserStorage, clearMe } from '../net/session.js';
+import { browserStorage, browserSession, clearMe, markQuickReturn } from '../net/session.js';
 import { inviteLink } from '../../shared/invite-code.js';
 import { teamDisplayName, teamSubName, cleanTeamName, validNickname } from '../../shared/team-rules.js';
 
@@ -30,7 +30,8 @@ import { teamDisplayName, teamSubName, cleanTeamName, validNickname } from '../.
 // click confirms either) and Edit nickname. Without a session the Account card opens first; a
 // player without a team gets a line pointing back to the game. api: src/net/api.js; config: the
 // shared config; copy: the clipboard helper (a fake in tests); storage: the game's localStorage, where
-// a leave clears the kept `me`. Resolves once the first view shows.
+// a leave clears the kept `me`; tabStorage: the tab's sessionStorage, where Back to the game and a
+// leave mark the quick return (src/net/session.js). Resolves once the first view shows.
 // A language change (the header's pill, Task 11b) redraws the page in place from the answers it
 // has, with no new request: the nickname typed so far and the focus on the pill stay.
 export async function mountTeamPage(
@@ -45,6 +46,7 @@ export async function mountTeamPage(
       doc.defaultView.location.href = url;
     },
     storage = browserStorage(),
+    tabStorage = browserSession(),
     language = pageLanguage,
     onPickLanguage = (code) => switchLanguage(code, { storage: browserStorage(), location: doc.defaultView.location, history: doc.defaultView.history, doc, languages: config.languages }),
   },
@@ -66,6 +68,8 @@ export async function mountTeamPage(
     back.className = 'page-header__link';
     back.href = '/';
     back.textContent = TEAM_PAGE_COPY.back;
+    // The game opens on the menu at its first frame, without the loading banner (main.js).
+    back.addEventListener('click', () => markQuickReturn(tabStorage, config.net.storageKeys.quickReturn));
     bar.append(logo, back);
     const pillSlot = doc.createElement('span');
     pillSlot.className = 'page-header__language';
@@ -310,6 +314,7 @@ export async function mountTeamPage(
         // The game's kept copy of `me` still names the team: without it the game waits for a fresh
         // `me` and lands on step 3 of the first run (onboarding spec 4.1).
         clearMe(storage, config.net.storageKeys.me);
+        markQuickReturn(tabStorage, config.net.storageKeys.quickReturn);
         navigate('/');
         return;
       }

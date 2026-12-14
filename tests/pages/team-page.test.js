@@ -3,6 +3,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { config } from '../../shared/config.js';
 import { mountTeamPage } from '../../src/pages/team-page.js';
+import { fakeStorage } from '../net/fake-storage.js';
 import { TEAM_PAGE_COPY, ACCOUNT_COPY, TITLE_COPY, SHARE_COPY, nicknameHint } from '../../src/ui/copy.js';
 import { setLanguage, DICTIONARIES } from '../../src/ui/lang/index.js';
 
@@ -165,7 +166,8 @@ describe('mountTeamPage', () => {
   it('leaves the team on a second click and goes to the game', async () => {
     const api = fakeApi('ana', { leaveTeam: vi.fn(async () => ({ status: 204, body: null })) });
     const navigate = vi.fn();
-    await mountTeamPage(root, { api, config, navigate });
+    const tabStorage = fakeStorage();
+    await mountTeamPage(root, { api, config, navigate, tabStorage });
     const leave = root.querySelector('.page-leave');
     expect(leave.textContent).toBe(TEAM_PAGE_COPY.leave);
     leave.click();
@@ -175,6 +177,18 @@ describe('mountTeamPage', () => {
     await flush();
     expect(api.leaveTeam).toHaveBeenCalledTimes(1);
     expect(navigate).toHaveBeenCalledWith('/');
+    expect(tabStorage.data.get(config.net.storageKeys.quickReturn)).toBe('1');
+  });
+
+  it('marks the quick return when Back to the game is clicked', async () => {
+    const tabStorage = fakeStorage();
+    await mountTeamPage(root, { api: fakeApi('ana'), config, tabStorage });
+    const back = root.querySelector('.page-header__link');
+    expect(back.getAttribute('href')).toBe('/');
+    expect(tabStorage.data.has(config.net.storageKeys.quickReturn)).toBe(false);
+    back.addEventListener('click', (event) => event.preventDefault());
+    back.click();
+    expect(tabStorage.data.get(config.net.storageKeys.quickReturn)).toBe('1');
   });
 
   it("clears the game's kept me after a leave, and keeps it when the leave fails", async () => {

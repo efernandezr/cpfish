@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { browserStorage, browserSession, loadMe, saveMe, clearMe, loadInvite, saveInvite, clearInvite, loadFirstRunMark, saveFirstRunMark } from '../../src/net/session.js';
+import { browserStorage, browserSession, loadMe, saveMe, clearMe, loadInvite, saveInvite, clearInvite, loadFirstRunMark, saveFirstRunMark, markQuickReturn, takeQuickReturn } from '../../src/net/session.js';
 import { fakeStorage, refusingStorage } from './fake-storage.js';
 
 describe('the cached me', () => {
@@ -59,5 +59,22 @@ describe('the first-run mark', () => {
     expect(loadFirstRunMark(refusingStorage, 'fr')).toBe(false);
     expect(() => saveFirstRunMark(refusingStorage, 'fr')).not.toThrow();
     expect(loadFirstRunMark(null, 'fr')).toBe(false);
+  });
+});
+
+describe('the quick return mark', () => {
+  it('is read once: the first take says true and removes it', () => {
+    const tab = fakeStorage();
+    expect(takeQuickReturn(tab, 'qr')).toBe(false);
+    markQuickReturn(tab, 'qr');
+    expect(tab.data.get('qr')).toBe('1');
+    expect(takeQuickReturn(tab, 'qr')).toBe(true);
+    expect(takeQuickReturn(tab, 'qr')).toBe(false);
+  });
+
+  it('a storage that throws or is missing means a full loading screen', () => {
+    expect(() => markQuickReturn(refusingStorage, 'qr')).not.toThrow();
+    expect(takeQuickReturn(refusingStorage, 'qr')).toBe(false);
+    expect(takeQuickReturn(null, 'qr')).toBe(false);
   });
 });

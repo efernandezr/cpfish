@@ -8,6 +8,8 @@ import { CANVAS_LABEL, TITLE_COPY } from './ui/copy.js';
 import { createGame } from './game/game.js';
 import { seasonFromUrl, withSeason } from './game/season.js';
 import { driveLoadingScreen } from './ui/loading-screen.js';
+import { loadingSettings } from './game/loading.js';
+import { browserSession, takeQuickReturn } from './net/session.js';
 import { language, onLanguageChange } from './ui/lang/index.js';
 
 function boot() {
@@ -23,8 +25,10 @@ function boot() {
   label();
   onLanguageChange(label);
   const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false;
-  // The loading screen is already painted from index.html; from here its bar moves.
-  const loading = driveLoadingScreen(document.getElementById('loading'), config.loading, { reducedMotion });
+  // The loading screen is already painted from index.html; from here its bar moves. Back from the
+  // team page it is a plain layer (index.html) that leaves at the first frame.
+  const quickReturn = takeQuickReturn(browserSession(), config.net.storageKeys.quickReturn);
+  const loading = driveLoadingScreen(document.getElementById('loading'), loadingSettings(config.loading, quickReturn), { reducedMotion });
 
   const gpu = detectGpu(document);
   if (!gpu.webgl2) {

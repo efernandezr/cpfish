@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { config } from '../../shared/config.js';
-import { loadingProgress, loadingDone } from '../../src/game/loading.js';
+import { loadingProgress, loadingDone, loadingSettings } from '../../src/game/loading.js';
 
 const { loading } = config;
 
@@ -39,5 +39,19 @@ describe('loadingDone', () => {
     expect(loadingDone(loading.minSec, false, loading)).toBe(false);
     expect(loadingDone(loading.minSec - 0.1, true, loading)).toBe(false);
     expect(loadingDone(loading.minSec, true, loading)).toBe(true);
+  });
+});
+
+describe('loadingSettings', () => {
+  it('keeps the settings on a normal load', () => {
+    expect(loadingSettings(loading, false)).toBe(loading);
+  });
+
+  it('back from the team page: no minimum, the short fade, done at the first frame', () => {
+    const quick = loadingSettings(loading, true);
+    expect(quick).toEqual({ ...loading, minSec: 0, fadeSec: loading.returnFadeSec });
+    expect(loadingDone(0, false, quick)).toBe(false);
+    expect(loadingDone(0, true, quick)).toBe(true);
+    expect(loading.minSec).toBe(5);
   });
 });

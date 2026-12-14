@@ -21,6 +21,27 @@ export function browserSession() {
   }
 }
 
+// Back from the team page to the game (2026-12-14): the page marks this tab just before it goes,
+// and the game reads the mark once at boot (it removes it), so the loading screen skips its banner
+// and minimum time. index.html reads the same key to paint the plain layer before the bundle runs.
+export function markQuickReturn(tabStorage, key) {
+  try {
+    tabStorage?.setItem(key, '1');
+  } catch {
+    // Refused: the game shows the full loading screen, as on any visit.
+  }
+}
+
+export function takeQuickReturn(tabStorage, key) {
+  try {
+    const marked = tabStorage?.getItem(key) === '1';
+    tabStorage?.removeItem(key);
+    return marked;
+  } catch {
+    return false;
+  }
+}
+
 // Only a copy of the last `me` answer, for the title while the server is down. The session itself
 // is the HttpOnly cookie, which JavaScript never reads.
 

@@ -104,6 +104,13 @@
         height: 40px;
         width: auto;
       }
+      /* Back from the team page (the script after the layer): the water colour only, no banner and
+         no bar, until the game's first frame. */
+      .loading.is-quick .loading__art,
+      .loading.is-quick .loading__shade,
+      .loading.is-quick .loading__bottom {
+        display: none;
+      }
       @media (prefers-reduced-motion: reduce) {
         .loading,
         .loading__fill {
@@ -139,6 +146,12 @@
         </div>
       </div>
     </div>
+    <!-- Back from the team page: the key is config.net.storageKeys.quickReturn (tests/ui/index-quick-return.test.js); src/main.js removes it. -->
+    <script>
+      try {
+        if (sessionStorage.getItem('deep-harvest-quick-return') === '1') document.getElementById('loading').classList.add('is-quick');
+      } catch (error) {}
+    </script>
     <!-- Early language lines: src/game/language.js is the source; tests/ui/index-language.test.js keeps them equal. -->
     <script data-lang-rule>
       try {
